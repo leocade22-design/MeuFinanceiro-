@@ -215,12 +215,10 @@ fs.mkdirSync(OUT, { recursive: true });
   await tiro('transferencia', '#modalTransferencia .modal-content');
   await page.evaluate(()=>fecharModal('modalTransferencia')); await page.waitForTimeout(300);
 
-  // 13) ajustes
+  // 13) ajustes: tudo recolhido, com o card Preferências no meio
   await abrir('Ajustes');
-  await secao('sons', true);
   await page.waitForTimeout(300);
   await tiro('ajustes', '#abaConfig');
-  await secao('sons', false);
 
   // 14) o seletor de contatos no empréstimo
   await abrir('Lançamentos');
@@ -463,7 +461,7 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.evaluate(()=>{ localStorage.setItem(CONFIG_SOM.despesa.ligado, '1'); renderizarSons(); });
   await secao('sons', true);
   await secao('som-receita', true);
-  await page.evaluate(()=>{ document.getElementById('corpo-sons').closest('.card').id = 'cardSonsTela'; });
+  await page.evaluate(()=>{ document.getElementById('corpo-sons').closest('.secao-pref').id = 'cardSonsTela'; });
   await tiro('sons', '#cardSonsTela');
   await secao('som-receita', false);
   await secao('sons', false);
@@ -529,7 +527,8 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.waitForFunction(()=>document.querySelectorAll('#miniaturasObs .miniatura-foto').length === 2);
   await page.evaluate(()=>{ salvarObsModal(); document.getElementById('conta').value = 'PicPay'; atualizarVisibilidadeForma();
     document.getElementById('formaModo').value = 'Pix'; document.getElementById('categoria').value = 'Alimentação';
-    const d = new Date(obterDataBrasilia() + 'T12:00:00'); d.setDate(d.getDate() - 3);
+    // 3 dias atrás, sem sair do mês (a lista do passo 33 mostra só o mês atual)
+    const d = new Date(obterDataBrasilia() + 'T12:00:00'); d.setDate(Math.max(1, d.getDate() - 3));
     document.getElementById('dataCompra').value = d.toISOString().slice(0, 10); executarSalvarLancamento(96); });
   await page.waitForFunction(()=>lancamentos.some(l => l.descricao === 'Quiosque na praia' && temFotos(l)));
   await page.waitForTimeout(300);
@@ -572,7 +571,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
   // 35b) temas: escuros à esquerda, claros à direita
   await secao('tema', true);
-  await page.evaluate(()=>{ document.getElementById('corpo-tema').closest('.card').id = 'cardTemaTela'; });
+  await page.evaluate(()=>{ document.getElementById('corpo-tema').closest('.secao-pref').id = 'cardTemaTela'; });
   await tiro('temas', '#cardTemaTela');
   await secao('tema', false);
 
@@ -591,9 +590,81 @@ fs.mkdirSync(OUT, { recursive: true });
   await tiro('contato_genero', '#modalContatoCobranca .modal-content');
   await page.evaluate(()=>fecharModal('modalContatoCobranca'));
 
-  // 36) letra, modo e ajuda
+  // 36) o card Preferências, com a parte Acessibilidade aberta
   await secao('acessibilidade', true);
-  await tiro('acessibilidade', '#cardAcessibilidade');
+  await tiro('acessibilidade', '#cardPreferencias');
+  await secao('acessibilidade', false);
+
+  // 36b) grupo novo: viagem internacional e pessoas
+  await page.evaluate(()=>{
+    abrirNovoGrupo();
+    document.getElementById('inputNomeGrupo').value = 'Chile 2027';
+    const chk = document.getElementById('chkViagemInternacional'); chk.checked = true; atualizarBlocoMoeda();
+    escolherMoedaGrupo('CLP');
+    mostrarPessoasGrupo(); alternarPessoaGrupo('Ana');
+  });
+  await page.waitForTimeout(300);
+  await tiro('grupo_novo', '#modalNovoGrupo .modal-content');
+  await page.evaluate(()=>document.getElementById('btnSalvarNovoGrupo').click());
+  await page.waitForTimeout(300);
+
+  // 36c) a carteira de câmbio: duas compras e um gasto em pesos
+  await page.evaluate(()=>{
+    const g = grupos.find(x => x.nome === 'Chile 2027');
+    const dd = n => { const x = new Date(obterDataBrasilia() + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+    transferencias.unshift(
+      { id: 9101, data: dd(-3), origem: 'Itaú', destino: g.carteira, valor: '500,00', moedaValor: 100000, moeda: 'CLP', cotacao: 0.005, grupoId: g.id, cambio: 'compra' },
+      { id: 9102, data: dd(-1), origem: 'Itaú', destino: g.carteira, valor: '600,00', moedaValor: 100000, moeda: 'CLP', cotacao: 0.006, grupoId: g.id, cambio: 'compra' });
+    salvarTransferencias();
+    lancamentos.unshift({ id: 9201, tipo: 'despesa', descricao: 'Empanadas', conta: g.carteira, formaModo: 'Dinheiro', numParcelas: '1',
+      categoria: 'Alimentação', observacao: '', data: dd(0), valor: '110,00', grupoViagemId: g.id, grupoViagemNome: g.nome,
+      emprestimoPara: '', emprestimoQuitado: false, valorMoeda: 20000, moeda: 'CLP', cotacao: 0.0055 });
+    salvarLocalStorage(); atualizarTudo();
+    abrirModalGrupo(g.id);
+    document.querySelector('#carteiraDoGrupo details').open = true;
+  });
+  await page.waitForTimeout(400);
+  await tiro('carteira_grupo', '#modalPanorama .modal-content');
+  await page.evaluate(()=>fecharModal('modalPanorama'));
+  await abrir('Lançamentos');
+  await page.evaluate(()=>{
+    cancelarEdicao();
+    const g = grupos.find(x => x.nome === 'Chile 2027');
+    document.getElementById('descricao').value = 'Café da manhã';
+    const sel = document.getElementById('conta'); sel.value = g.carteira; sel.dispatchEvent(new Event('change'));
+    const c = document.getElementById('valor'); c.value = '6500'; c.dispatchEvent(new Event('input'));
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(300);
+  await tiro('carteira_lancamento', '#cardFormLancamento');
+  await page.evaluate(()=>{
+    cancelarEdicao();
+    const g = grupos.find(x => x.nome === 'Chile 2027');
+    transferencias = transferencias.filter(t => t.id !== 9101 && t.id !== 9102); salvarTransferencias();
+    lancamentos = lancamentos.filter(l => l.id !== 9201); salvarLocalStorage();
+    grupos = grupos.filter(x => x !== g); salvarGrupos(); popularSelectsContas(); atualizarTudo();
+  });
+
+  // 36d) ajuste de saldo digitado errado: tocar nele abre a correção
+  await abrir('Ajustes');
+  await page.evaluate(()=>{
+    // um ajuste de verdade (+ R$ 50,03 digitado no lugar de + R$ 30,03), desfeito depois do print
+    const c = contas.find(x => x.nome === 'Itaú');
+    window.__antesDoAjuste = { correcoes: correcoesSaldo.slice(), saldoInicial: c.saldoInicial, saldoInicialEm: c.saldoInicialEm };
+    const antes = Math.round(saldoHojeDaConta('Itaú') * 100) / 100;
+    registrarCorrecaoSaldo('Itaú', antes, antes + 50.03, 50.03);
+    moverPontoDePartida(c, 50.03); salvarContas(); atualizarTudo();
+    abrirHistoricoCorrecoes();
+    abrirEdicaoAjuste(correcoesSaldo[0].id);
+    const v = document.getElementById('valorAjusteCerto');
+    v.value = String(Math.round((antes + 30.03) * 100)); v.dispatchEvent(new Event('input'));
+  });
+  await page.waitForTimeout(300);
+  await tiro('ajuste_editar', '#modalEditarAjuste .modal-content');
+  await page.evaluate(()=>{ fecharModal('modalEditarAjuste'); fecharModal('modalCorrecoesSaldo');
+    const c = contas.find(x => x.nome === 'Itaú'); const a = window.__antesDoAjuste;
+    c.saldoInicial = a.saldoInicial; if (a.saldoInicialEm) c.saldoInicialEm = a.saldoInicialEm; else delete c.saldoInicialEm;
+    correcoesSaldo = a.correcoes; salvarCorrecoes(); salvarContas(); atualizarTudo(); });
 
   // 37) o Modo Simples na aba Faturas (o nome da aba muda pra "Meu mês")
   await page.evaluate(()=>{ escolherModo(true); mudarAba('abaFaturas', document.querySelector('.nav-tab[onclick*="abaFaturas"]')); window.scrollTo(0, 0); });
