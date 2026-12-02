@@ -851,6 +851,32 @@
     .resumo-som { font-weight:500; font-size:12.5px; }
     .corpo-subsecao-som { padding-top:6px; }
 
+    /* Carteira de câmbio: prévia no formulário e bloco no detalhe do grupo */
+    .previa-carteira { font-size:12px; color:var(--texto-medio); line-height:1.5; margin:6px 2px 0; }
+    .previa-carteira strong { color:var(--texto-forte); }
+    .previa-carteira.alerta { color:var(--amarelo); }
+    .carteira-grupo { border:1px solid var(--borda); border-radius:12px; padding:12px 12px 10px; margin-bottom:12px;
+      background:color-mix(in srgb, var(--azul) 6%, var(--campo)); }
+    .carteira-grupo .rotulo-carteira { font-size:10.5px; color:var(--texto-medio); text-transform:uppercase; letter-spacing:.4px; }
+    .carteira-grupo .saldo-carteira { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:4px; flex-wrap:wrap; }
+    .carteira-grupo .saldo-carteira strong { font-size:20px; color:var(--texto-forte); }
+    .carteira-grupo .saldo-carteira span { font-size:13px; color:var(--texto-medio); }
+    .carteira-grupo .nota-carteira { font-size:11.5px; color:var(--texto-fraco); margin-top:2px; }
+    .carteira-grupo .botoes-carteira { display:flex; gap:8px; margin-top:10px; }
+    .carteira-grupo .botoes-carteira .btn-backup { flex:1; padding:10px; min-height:44px; font-size:13px; }
+    .carteira-grupo details { margin-top:10px; font-size:12px; }
+    .carteira-grupo summary { cursor:pointer; color:var(--texto-medio); padding:6px 0; }
+    .mov-carteira { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--borda-fraca); color:var(--texto); }
+    .mov-carteira small { display:block; color:var(--texto-fraco); font-size:11px; }
+
+    /* Preferências: um card, quatro seções recolhíveis com linha divisória */
+    .secao-pref { border-top:1px solid var(--borda-fraca); margin-top:4px; }
+    .secao-pref:first-of-type { margin-top:8px; }
+    .cabeca-pref { min-height:48px; padding:8px 0; }
+    .titulo-pref { font-size:14.5px; font-weight:700; color:var(--texto-forte); display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; min-width:0; }
+    .resumo-pref { font-size:11.5px; font-weight:500; color:var(--texto-fraco); }
+    .corpo-pref { padding:2px 0 10px; }
+
     .backup-actions { display:flex; gap:8px; flex-wrap:wrap; }
     .backup-actions .btn-cancelar { flex:1; margin-top:0; }
     .btn-backup { width:100%; padding:12px; border:1px solid var(--borda); border-radius:10px; background:var(--campo); color:var(--texto); font-weight:700; cursor:pointer; }
@@ -996,7 +1022,9 @@
             <label for="valor" id="labelValor">Valor</label>
             <!-- Sem botão escrito aqui: equiparCamposComCalculadora() cola o mesmo
                  botão em todo campo de dinheiro do app, este inclusive. -->
-            <input type="text" id="valor" placeholder="R$ 0,00" oninput="mascaraMoeda(this)" inputmode="numeric">
+            <input type="text" id="valor" placeholder="R$ 0,00" oninput="mascaraMoedaDoValor(this)" inputmode="numeric">
+            <!-- Pagando com a carteira da viagem: quanto dá em reais e quanto sobra -->
+            <p id="previaCarteira" class="previa-carteira escondido" aria-live="polite"></p>
           </div>
           <div class="row-botoes-form">
             <button type="submit" id="btnSubmit" class="btn-salvar">Salvar</button>
@@ -1612,99 +1640,98 @@
         </div>
       </div>
 
-      <!-- LETRA, MODO E AJUDA: entre Contatos de cobrança e Aparência, junto do
-           que mexe no jeito de ver o app. Tudo vale só neste aparelho. -->
-      <div class="card" id="cardAcessibilidade">
-        <button type="button" class="card-header-toggle" onclick="alternarSecao('acessibilidade')">
-          <div style="display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;flex-wrap:wrap;">
-            <h3 style="font-size:16px;">Letra, modo e ajuda</h3>
-            <span id="resumoFechado-acessibilidade" class="escondido" style="font-size:11.5px;color:var(--texto-fraco);"></span>
-          </div>
-          <span class="chevron-sec" id="chevron-acessibilidade">▸</span>
-        </button>
-        <div id="corpo-acessibilidade" class="escondido" style="margin-top:12px;">
-          <div class="rotulo-opcao">Modo do app</div>
-          <div class="seletor-opcoes" role="group" aria-label="Modo do app">
-            <button type="button" data-modo="completo" aria-pressed="true" onclick="escolherModo(false)">Completo</button>
-            <button type="button" data-modo="simples" aria-pressed="false" onclick="escolherModo(true)">Simples</button>
-          </div>
-          <p class="nota-opcao">O Simples aumenta a letra e os botões, deixa o contraste mais forte e mostra na frente só o essencial: lançar, o saldo e a fatura do mês. O resto continua no app, só recolhido. Trocar de modo não apaga nada.</p>
-          <div class="rotulo-opcao">Tamanho da letra</div>
-          <div class="seletor-opcoes" role="group" aria-label="Tamanho da letra">
-            <button type="button" data-letra="normal" aria-pressed="true" onclick="escolherTamanhoLetra('normal')">Normal</button>
-            <button type="button" data-letra="grande" aria-pressed="false" onclick="escolherTamanhoLetra('grande')" style="font-size:15px;">Grande</button>
-            <button type="button" data-letra="extra" aria-pressed="false" onclick="escolherTamanhoLetra('extra')" style="font-size:17px;">Extra grande</button>
-          </div>
-          <label class="linha-opcao">
-            <input type="checkbox" id="chkAltoContraste" onchange="alternarAltoContraste(this.checked)">
-            <span>Alto contraste<small>textos e bordas mais fortes, em qualquer tema</small></span>
-          </label>
-          <label class="linha-opcao">
-            <input type="checkbox" id="chkGestoAbas" checked onchange="alternarGestoAbas(this.checked)">
-            <span>Trocar de aba arrastando o dedo<small>desligado, só tocando no nome da aba (vale também pra trocar o mês no Resumo)</small></span>
-          </label>
-          <div class="rotulo-opcao" style="margin-top:16px;">Ajuda</div>
-          <div class="botoes-ajuda">
-            <button type="button" class="btn-backup" onclick="abrirTutorial()">Ver o tutorial de novo</button>
-            <button type="button" class="btn-backup" onclick="abrirGuia('backup')">Como salvar uma cópia dos dados</button>
-            <button type="button" class="btn-backup" onclick="abrirGuia('instalar')">Como pôr o app na tela inicial</button>
+      <!-- PREFERÊNCIAS: o que mexe no jeito de ver e ouvir o app, num card só.
+           Eram quatro (Letra/modo/ajuda, Aparência, Sons e Ordem dos cards).
+           Cada assunto é uma seção recolhível independente, e todas nascem
+           fechadas. As chaves das seções são as mesmas de antes (acessibilidade,
+           tema, sons, ordemCards). Tudo vale só neste aparelho. A Ajuda foi pro
+           card Manual e novidades. -->
+      <div class="card" id="cardPreferencias">
+        <h3 style="font-size:16px;">Preferências</h3>
+        <p style="color:var(--texto-medio);font-size:12px;margin:4px 0 2px;">Vale só neste aparelho. Seus dados não mudam.</p>
+
+        <div class="secao-pref">
+          <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('tema')">
+            <span class="titulo-pref">Aparência</span>
+            <span class="chevron-sec" id="chevron-tema">▸</span>
+          </button>
+          <div id="corpo-tema" class="escondido corpo-pref">
+            <div id="cabecalhoTemas" class="cabecalho-temas" aria-hidden="true"></div>
+            <div id="listaTemas" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="chkTravarZoom" onchange="alternarTravaDeZoom()" aria-label="Travar o zoom da tela" style="width:auto;margin:0;">
+              <span>Travar o zoom da tela</span>
+            </label>
+            <p style="color:var(--texto-tenue);font-size:11px;margin-top:6px;line-height:1.45;">
+              No iPhone, um toque duplo sem querer dá zoom — e, com o app instalado na tela
+              inicial, não tem barra de endereço pra desfazer: fica torto até você ajustar com
+              os dedos. Ligando aqui, a tela para de dar zoom. Deixe desligado se você usa o
+              zoom pra enxergar melhor.
+            </p>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <button type="button" class="card-header-toggle" onclick="alternarSecao('tema')">
-          <h3 style="font-size:16px;">Aparência</h3>
-          <span class="chevron-sec" id="chevron-tema">▸</span>
-        </button>
-        <div id="corpo-tema" class="escondido" style="margin-top:10px;">
-          <p style="color:var(--texto-medio);font-size:12px;margin-bottom:12px;">Vale só neste aparelho. Seus dados não mudam.</p>
-          <div id="cabecalhoTemas" class="cabecalho-temas" aria-hidden="true"></div>
-          <div id="listaTemas" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
-          <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;cursor:pointer;">
-            <input type="checkbox" id="chkTravarZoom" onchange="alternarTravaDeZoom()" aria-label="Travar o zoom da tela" style="width:auto;margin:0;">
-            <span>Travar o zoom da tela</span>
-          </label>
-          <p style="color:var(--texto-tenue);font-size:11px;margin-top:6px;line-height:1.45;">
-            No iPhone, um toque duplo sem querer dá zoom — e, com o app instalado na tela
-            inicial, não tem barra de endereço pra desfazer: fica torto até você ajustar com
-            os dedos. Ligando aqui, a tela para de dar zoom. Deixe desligado se você usa o
-            zoom pra enxergar melhor.
-          </p>
+        <div class="secao-pref">
+          <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('acessibilidade')">
+            <span class="titulo-pref">Acessibilidade
+              <span id="resumoFechado-acessibilidade" class="escondido resumo-pref"></span>
+            </span>
+            <span class="chevron-sec" id="chevron-acessibilidade">▸</span>
+          </button>
+          <div id="corpo-acessibilidade" class="escondido corpo-pref">
+            <div class="rotulo-opcao" style="margin-top:0;">Modo do app</div>
+            <div class="seletor-opcoes" role="group" aria-label="Modo do app">
+              <button type="button" data-modo="completo" aria-pressed="true" onclick="escolherModo(false)">Completo</button>
+              <button type="button" data-modo="simples" aria-pressed="false" onclick="escolherModo(true)">Simples</button>
+            </div>
+            <p class="nota-opcao">O Simples aumenta a letra e os botões, deixa o contraste mais forte e mostra na frente só o essencial: lançar, o saldo e a fatura do mês. O resto continua no app, só recolhido. Trocar de modo não apaga nada.</p>
+            <div class="rotulo-opcao">Tamanho da letra</div>
+            <div class="seletor-opcoes" role="group" aria-label="Tamanho da letra">
+              <button type="button" data-letra="normal" aria-pressed="true" onclick="escolherTamanhoLetra('normal')">Normal</button>
+              <button type="button" data-letra="grande" aria-pressed="false" onclick="escolherTamanhoLetra('grande')" style="font-size:15px;">Grande</button>
+              <button type="button" data-letra="extra" aria-pressed="false" onclick="escolherTamanhoLetra('extra')" style="font-size:17px;">Extra grande</button>
+            </div>
+            <label class="linha-opcao">
+              <input type="checkbox" id="chkAltoContraste" onchange="alternarAltoContraste(this.checked)">
+              <span>Alto contraste<small>textos e bordas mais fortes, em qualquer tema</small></span>
+            </label>
+            <label class="linha-opcao">
+              <input type="checkbox" id="chkGestoAbas" checked onchange="alternarGestoAbas(this.checked)">
+              <span>Trocar de aba arrastando o dedo<small>desligado, só tocando no nome da aba (vale também pra trocar o mês no Resumo)</small></span>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <div class="card">
-        <button type="button" class="card-header-toggle" onclick="alternarSecao('sons')">
-          <h3 style="font-size:16px;">Sons</h3>
-          <span class="chevron-sec" id="chevron-sons">▸</span>
-        </button>
-        <div id="corpo-sons" class="escondido" style="margin-top:10px;">
-          <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;">Cada tipo de lançamento tem os seus sons. Toque no tipo pra abrir; dentro, toque na linha pra ouvir e no ✓ pra tirar ou botar o som no sorteio: a cada lançamento, um dos marcados daquele tipo toca.</p>
-          <div id="listaSons"></div>
-          <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer;">
-            <input type="checkbox" id="chkVibrar" onchange="alternarVibracao()" aria-label="Vibrar ao salvar" style="width:auto;margin:0;">
-            <span>Vibrar ao salvar</span>
-          </label>
-          <p style="color:var(--texto-tenue);font-size:11px;margin-top:6px;line-height:1.45;">
-            Despesa: um toque seco. Transferência: dois toques. Receita: uma vibração
-            mais longa, oscilando — a mão sente o mesmo que o ouvido escuta.
-          </p>
+        <div class="secao-pref">
+          <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('sons')">
+            <span class="titulo-pref">Sons</span>
+            <span class="chevron-sec" id="chevron-sons">▸</span>
+          </button>
+          <div id="corpo-sons" class="escondido corpo-pref">
+            <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;">Cada tipo de lançamento tem os seus sons. Toque no tipo pra abrir; dentro, toque na linha pra ouvir e no ✓ pra tirar ou botar o som no sorteio: a cada lançamento, um dos marcados daquele tipo toca.</p>
+            <div id="listaSons"></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="chkVibrar" onchange="alternarVibracao()" aria-label="Vibrar ao salvar" style="width:auto;margin:0;">
+              <span>Vibrar ao salvar</span>
+            </label>
+            <p style="color:var(--texto-tenue);font-size:11px;margin-top:6px;line-height:1.45;">
+              Despesa: um toque seco. Transferência: dois toques. Receita: uma vibração
+              mais longa, oscilando — a mão sente o mesmo que o ouvido escuta.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <!-- ORDEM DOS CARDS: um card só, com a aba escolhida no topo. Eram dois
-           (Faturas e Gráficos); aba nova com cards ordenáveis entra sozinha no
-           seletor (ver abasComOrdem). -->
-      <div class="card" id="cardOrdemCards">
-        <button type="button" class="card-header-toggle" onclick="alternarSecao('ordemCards')">
-          <h3 style="font-size:16px;">Ordem dos cards</h3>
-          <span class="chevron-sec" id="chevron-ordemCards">▸</span>
-        </button>
-        <div id="corpo-ordemCards" class="escondido" style="margin-top:10px;">
-          <div class="seletor-opcoes" id="seletorAbaOrdem" role="group" aria-label="Aba dos cards"></div>
-          <p id="dicaOrdemCards" style="font-size:12px;color:var(--texto-medio);margin:4px 0 10px;"></p>
-          <div id="ordemCardsLista"></div>
+        <!-- Ordem dos cards: a aba escolhida no topo (ver abasComOrdem). -->
+        <div class="secao-pref" id="cardOrdemCards">
+          <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('ordemCards')">
+            <span class="titulo-pref">Ordem dos cards</span>
+            <span class="chevron-sec" id="chevron-ordemCards">▸</span>
+          </button>
+          <div id="corpo-ordemCards" class="escondido corpo-pref">
+            <div class="seletor-opcoes" id="seletorAbaOrdem" role="group" aria-label="Aba dos cards"></div>
+            <p id="dicaOrdemCards" style="font-size:12px;color:var(--texto-medio);margin:4px 0 10px;"></p>
+            <div id="ordemCardsLista"></div>
+          </div>
         </div>
       </div>
 
@@ -1742,6 +1769,12 @@
             <button type="button" class="btn-backup" onclick="abrirNovidades()">O que mudou</button>
           </div>
           <p style="font-size:11.5px;color:var(--texto-medio);margin-top:10px;">Ou <a href="manual/manual.html" target="_blank" rel="noopener" style="color:var(--acento-claro);">leia o manual online</a>, sem baixar.</p>
+          <div class="rotulo-opcao" style="margin-top:16px;">Ajuda</div>
+          <div class="botoes-ajuda" id="botoesAjuda">
+            <button type="button" class="btn-backup" onclick="abrirTutorial()">Ver o tutorial de novo</button>
+            <button type="button" class="btn-backup" onclick="abrirGuia('backup')">Como salvar uma cópia dos dados</button>
+            <button type="button" class="btn-backup" onclick="abrirGuia('instalar')">Como pôr o app na tela inicial</button>
+          </div>
         </div>
       </div>
 
@@ -1877,24 +1910,87 @@
 
       <!-- Rodapé de ações (visível só no modal de grupo) -->
       <div id="rodapeGrupo" class="escondido" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--borda);display:flex;gap:10px;">
-        <button type="button" class="btn-cancelar" style="flex:1;" onclick="abrirRenomearGrupo()">Renomear</button>
+        <button type="button" class="btn-cancelar" style="flex:1;" onclick="abrirEditarGrupo()">Editar</button>
         <button type="button" class="btn-cancelar" style="flex:1;color:var(--vermelho);border-color:rgba(239,83,80,0.35);" onclick="excluirGrupoAtual()">Excluir grupo</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL DE RENOMEAR GRUPO -->
-  <div id="modalRenomearGrupo" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalRenomearGrupo')">
+  <!-- NOVO GRUPO / EDITAR GRUPO
+       Era um prompt() só com o nome (e um modal à parte pra renomear). Agora é
+       uma janela: nome obrigatório; viagem internacional e pessoas são opcionais
+       e ficam fora do caminho de quem só quer um grupo comum. A mesma janela
+       edita um grupo que já existe (botão Editar no detalhe do grupo). -->
+  <div id="modalNovoGrupo" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalNovoGrupo')">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Renomear grupo</h3>
-        <button class="btn-fechar" onclick="fecharModal('modalRenomearGrupo')">&times;</button>
+        <h3 id="tituloModalNovoGrupo">Novo grupo</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalNovoGrupo')">&times;</button>
       </div>
       <div class="form-group">
-        <label for="inputNovoNomeGrupo">Novo nome</label>
-        <input type="text" id="inputNovoNomeGrupo" placeholder="Ex: Viagem Ubatuba, Show X">
+        <label for="inputNomeGrupo">Nome</label>
+        <input type="text" id="inputNomeGrupo" placeholder="Ex: Viagem Ubatuba, Show X" autocomplete="off"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();salvarNovoGrupo();}">
       </div>
-      <button type="button" class="btn-salvar" onclick="salvarRenomearGrupo()">Salvar</button>
+      <label class="linha-opcao" id="linhaViagemInternacional" style="margin-top:0;">
+        <input type="checkbox" id="chkViagemInternacional" onchange="atualizarBlocoMoeda()">
+        <span>Viagem internacional<small>gastos numa moeda de fora, com carteira de câmbio</small></span>
+      </label>
+      <div id="blocoMoedaGrupo" class="escondido" style="margin-bottom:6px;">
+        <div class="rotulo-opcao" style="margin-top:2px;">Moeda</div>
+        <div class="seletor-opcoes seletor-relacao" id="seletorMoedaGrupo" role="group" aria-label="Moeda da viagem">
+          <button type="button" data-moeda="CLP" aria-pressed="false" onclick="escolherMoedaGrupo('CLP')">Peso chileno</button>
+          <button type="button" data-moeda="USD" aria-pressed="false" onclick="escolherMoedaGrupo('USD')">Dólar</button>
+          <button type="button" data-moeda="EUR" aria-pressed="false" onclick="escolherMoedaGrupo('EUR')">Euro</button>
+          <button type="button" data-moeda="outra" aria-pressed="false" onclick="escolherMoedaGrupo('outra')">Outra</button>
+        </div>
+        <input type="text" id="inputOutraMoeda" class="escondido" placeholder="Qual moeda? Ex: Sol peruano" autocomplete="off" style="margin-top:8px;">
+        <p id="notaMoedaFixa" class="nota-opcao escondido"></p>
+      </div>
+      <div id="blocoPessoasGrupo" style="margin:6px 0 14px;">
+        <button type="button" class="link-obs" id="linkPessoasGrupo" onclick="mostrarPessoasGrupo()">+ adicionar pessoas</button>
+        <div id="wrapPessoasGrupo" class="escondido">
+          <div class="rotulo-opcao" style="margin-top:4px;">Quem vai junto</div>
+          <p class="nota-opcao" style="margin-top:0;margin-bottom:8px;">Gasto deste grupo já vem dividido com quem está marcado. No lançamento, é só desmarcar quem não entra naquele gasto.</p>
+          <div id="listaPessoasGrupo" class="chips-destino"></div>
+        </div>
+      </div>
+      <button type="button" class="btn-salvar" id="btnSalvarNovoGrupo" onclick="salvarNovoGrupo()">Criar grupo</button>
+    </div>
+  </div>
+
+  <!-- CÂMBIO DA VIAGEM: comprar a moeda (conta → carteira) ou trocar de volta
+       (carteira → conta). As duas são transferências: o dinheiro continua seu. -->
+  <div id="modalCambio" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalCambio')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="tituloCambio">Comprar câmbio</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalCambio')">&times;</button>
+      </div>
+      <p id="textoCambio" class="nota-opcao" style="margin:0 0 12px;"></p>
+      <div class="form-group">
+        <label for="cambioData">Data</label>
+        <input type="date" id="cambioData">
+      </div>
+      <div class="form-group" id="wrapCambioMoedaVolta">
+        <label for="cambioMoedaVolta" id="labelCambioMoedaVolta">Quanto você trocou</label>
+        <input type="text" id="cambioMoedaVolta" inputmode="numeric" autocomplete="off" oninput="mascaraCampoCambio(this)">
+      </div>
+      <div class="form-group">
+        <label for="cambioConta" id="labelCambioConta">Saiu de qual conta</label>
+        <select id="cambioConta"></select>
+      </div>
+      <div class="form-group">
+        <label for="cambioReais" id="labelCambioReais">Quanto saiu em reais</label>
+        <input type="text" id="cambioReais" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off" oninput="mascaraMoeda(this); atualizarPreviaCambio()">
+      </div>
+      <div class="form-group" id="wrapCambioMoedaCompra">
+        <label for="cambioMoedaCompra" id="labelCambioMoedaCompra">Quanto entrou na carteira</label>
+        <input type="text" id="cambioMoedaCompra" inputmode="numeric" autocomplete="off" oninput="mascaraCampoCambio(this)">
+      </div>
+      <p id="previaCambio" class="previa-carteira" aria-live="polite"></p>
+      <button type="button" class="btn-salvar" id="btnSalvarCambio" onclick="salvarCambio()">Registrar compra</button>
     </div>
   </div>
 
@@ -1924,10 +2020,32 @@
       <p style="color:var(--texto-tenue);font-size:11.5px;margin-bottom:12px;line-height:1.45;">
         Cada vez que você acertou o saldo de uma conta pelo valor do banco. Não são lançamentos —
         nada aqui entra como receita ou despesa. É o registro pra você encontrar de onde veio uma
-        diferença.
+        diferença. Digitou errado? Toque no ajuste pra corrigir o valor ou excluir.
       </p>
       <div id="listaCorrecoesSaldo"></div>
       <button type="button" class="btn-backup danger" style="margin-top:14px;" onclick="limparHistoricoCorrecoes()">Limpar histórico</button>
+    </div>
+  </div>
+
+  <!-- UM AJUSTE DE SALDO: corrigir o valor digitado errado (o ajuste é refeito
+       no lugar, sem empilhar outro) ou excluir (desfaz o ajuste inteiro). -->
+  <div id="modalEditarAjuste" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalEditarAjuste')">
+    <div class="modal-content" style="max-width:360px;">
+      <div class="modal-header">
+        <h3 id="tituloEditarAjuste">Ajuste de saldo</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalEditarAjuste')">&times;</button>
+      </div>
+      <p id="textoEditarAjuste" style="color:var(--texto-medio);font-size:12.5px;margin-bottom:12px;line-height:1.5;"></p>
+      <div class="form-group" id="wrapValorAjuste">
+        <label for="valorAjusteCerto">Saldo certo do banco naquele dia</label>
+        <input type="text" id="valorAjusteCerto" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off"
+               oninput="mascaraMoedaComSinal(this); previaEditarAjuste();">
+      </div>
+      <p id="previaEditarAjuste" style="font-size:12px;margin-bottom:14px;line-height:1.45;color:var(--texto-fraco);"></p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-backup danger" style="flex:1;margin:0;" onclick="excluirAjusteSaldo()">Excluir ajuste</button>
+        <button type="button" class="btn-salvar" style="flex:1;margin:0;" id="btnSalvarAjuste" onclick="salvarEdicaoAjuste()">Salvar correção</button>
+      </div>
     </div>
   </div>
 
@@ -3784,7 +3902,24 @@
           opt.textContent = c.nome;
           sel.appendChild(opt);
         });
-        if (atual && contas.some(c => c.nome === atual)) sel.value = atual;
+        // Viagem aberta com moeda de fora: a carteira dela entra na lista do
+        // lançamento, depois das contas (ver CARTEIRA DE CÂMBIO)
+        if (idSel === 'conta') {
+          const viagens = grupos.filter(g => g.moeda && g.carteira && g.status === 'aberto');
+          if (viagens.length) {
+            const og = document.createElement('optgroup');
+            og.label = 'Carteira da viagem';
+            og.dataset.carteiras = '1';
+            viagens.forEach(g => {
+              const opt = document.createElement('option');
+              opt.value = g.carteira;
+              opt.textContent = g.carteira;
+              og.appendChild(opt);
+            });
+            sel.appendChild(og);
+          }
+        }
+        if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
       });
 
       /* O filtro dos gráficos é o único com "todas" na frente. Ele entra aqui pra
@@ -4262,8 +4397,8 @@
     }
 
     /* TUTORIAL DE PRIMEIRO USO
-       Quatro telas, pula quando quiser, e volta em Ajustes → Letra, modo e
-       ajuda. Só abre sozinho em instalação nova (sem nenhum lançamento):
+       Quatro telas, pula quando quiser, e volta em Ajustes → Manual e
+       novidades → Ajuda. Só abre sozinho em instalação nova (sem nenhum lançamento):
        quem já usa o app não precisa de aula. */
     const ICONE_TUTORIAL = d => `<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const TELAS_TUTORIAL = [
@@ -4278,7 +4413,7 @@
         texto: 'Tudo fica guardado só neste celular. De vez em quando, vá em <strong>Ajustes → Backup → Exportar</strong> e guarde o arquivo no Drive, ou mande pra você mesmo no WhatsApp. O app avisa quando for hora.' },
       { icone: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
         titulo: 'Do seu jeito',
-        texto: 'Em <strong>Ajustes → Letra, modo e ajuda</strong> você aumenta a letra e liga o <strong>Modo Simples</strong>, com menos coisa na tela. Este tutorial também fica lá, pra ver de novo.' }
+        texto: 'Em <strong>Ajustes → Preferências → Acessibilidade</strong> você aumenta a letra e liga o <strong>Modo Simples</strong>, com menos coisa na tela. Este tutorial fica em <strong>Ajustes → Manual e novidades</strong>, pra ver de novo.' }
     ];
     let passoAtualTutorial = 0;
 
@@ -5504,6 +5639,8 @@
     }
 
     function salvarEmprestimoModal() {
+      rateioVeioDoGrupo = '';   // daqui pra frente a escolha é sua, o grupo não mexe mais
+      rateioMexidoNaMao = true;
       const bruto = document.getElementById('emprestimoTemp').value.trim();
       const nomes = nomesEmprestimo(bruto);
       sincronizarIncluiVoce(nomes.length);   // o que está marcado na tela agora é a resposta
@@ -5529,6 +5666,13 @@
     }
 
     function limparEmprestimoModal() {
+      rateioVeioDoGrupo = '';
+      rateioMexidoNaMao = true;
+      zerarEmprestimoDoFormulario();
+      fecharModal('modalEmprestimo');
+    }
+
+    function zerarEmprestimoDoFormulario() {
       document.getElementById('emprestimoTemp').value = '';
       document.getElementById('emprestimoVenceTemp').value = '';
       document.getElementById('emprestimoPara').value = '';
@@ -5542,7 +5686,6 @@
       modoRateioEscolhido = 'igual';
       atualizarLinkEmprestimo();
       atualizarPreviaRateio();
-      fecharModal('modalEmprestimo');
     }
 
     // Monta a lista de devedores de UM lançamento (uma parcela, por exemplo).
@@ -5942,16 +6085,126 @@
       } else {
         box.innerHTML = correcoesSaldo.map(x => {
           const subiu = x.diferenca > 0;
-          return `<div class="item-lancamento" style="cursor:default;">
+          return `<div class="item-lancamento" style="cursor:pointer;" role="button" tabindex="0" data-ajuste="${x.id}"
+                onclick="abrirEdicaoAjuste(${x.id})" onkeydown="if(event.key==='Enter')abrirEdicaoAjuste(${x.id})">
               <div class="item-info">
-                <strong style="font-size:13px;">${x.conta}</strong>
-                <div style="font-size:11px;color:var(--texto-fraco);">${(x.data || '').split('-').reverse().join('/')} · de ${fmtOculto(x.antes)} para ${fmtOculto(x.depois)}</div>
+                <strong style="font-size:13px;">${esc(x.conta)}</strong>
+                <div style="font-size:11px;color:var(--texto-fraco);">${(x.data || '').split('-').reverse().join('/')} · de ${fmtOculto(x.antes)} para ${fmtOculto(x.depois)}${x.corrigidoEm ? ' · corrigido em ' + x.corrigidoEm.split('-').reverse().join('/') : ''}</div>
               </div>
               <span style="color:${subiu ? 'var(--verde)' : 'var(--vermelho)'};font-size:13px;">${subiu ? '+' : '−'} ${fmtOculto(Math.abs(x.diferenca))}</span>
             </div>`;
         }).join('');
       }
       document.getElementById('modalCorrecoesSaldo').classList.remove('escondido');
+    }
+
+    /* CORRIGIR OU EXCLUIR UM AJUSTE
+       Todo ajuste mexeu no ponto de partida da conta pela diferença dele
+       (saldoInicial += diferenca). Então dá pra refazer um ajuste digitado
+       errado sem criar outro por cima:
+         corrigir: o saldo do banco certo daquele dia vira o novo "depois", a
+                   diferença é refeita e só o que mudou entra no ponto de partida;
+         excluir:  a diferença inteira sai do ponto de partida, como se o ajuste
+                   nunca tivesse existido.
+       O "antes" (o que o app mostrava naquele dia) não muda: é história. */
+    let ajusteEditandoId = null;
+
+    function saldoHojeDaConta(nome) {
+      const h = new Date(obterDataBrasilia() + 'T12:00:00');
+      return resumoDoMes(h.getMonth(), h.getFullYear()).porContaAcumulado[nome] || 0;
+    }
+
+    function moverPontoDePartida(c, delta) {
+      const novo = parseValComSinal(c.saldoInicial) + delta;
+      c.saldoInicial = (novo < 0 ? '-' : '') + Math.abs(novo).toFixed(2).replace('.', ',');
+      if (!c.saldoInicialEm) c.saldoInicialEm = primeiraDataDaConta(c.nome) || obterDataBrasilia();
+    }
+
+    function comSinal(v) { return (v > 0 ? '+ ' : v < 0 ? '− ' : '') + fmtVal(Math.abs(v)); }
+
+    function abrirEdicaoAjuste(id) {
+      const x = correcoesSaldo.find(a => a.id === id);
+      if (!x) return;
+      ajusteEditandoId = id;
+      const c = contas.find(cc => cc.nome === x.conta);
+      const dia = (x.data || '').split('-').reverse().join('/');
+      document.getElementById('tituloEditarAjuste').textContent = 'Ajuste de saldo — ' + x.conta;
+      document.getElementById('textoEditarAjuste').innerHTML = c
+        ? `Em ${dia}, o app mostrava <strong>${fmtVal(x.antes)}</strong> e você informou <strong>${fmtVal(x.depois)}</strong> `
+          + `(${comSinal(x.diferenca)}). Se digitou errado, ponha abaixo o saldo certo do banco: o ajuste é refeito, sem criar outro. `
+          + `Excluir desfaz o ajuste inteiro.`
+        : `A conta "${esc(x.conta)}" não existe mais com esse nome, então não há saldo pra mexer: dá só pra tirar o registro.`;
+      document.getElementById('wrapValorAjuste').classList.toggle('escondido', !c);
+      document.getElementById('btnSalvarAjuste').classList.toggle('escondido', !c);
+      document.getElementById('valorAjusteCerto').value = (x.depois < 0 ? '-' : '') + fmtVal(Math.abs(x.depois));
+      document.getElementById('previaEditarAjuste').textContent = '';
+      document.getElementById('modalEditarAjuste').classList.remove('escondido');
+    }
+
+    function previaEditarAjuste() {
+      const x = correcoesSaldo.find(a => a.id === ajusteEditandoId);
+      const el = document.getElementById('previaEditarAjuste');
+      if (!x || !el) return;
+      const bruto = document.getElementById('valorAjusteCerto').value.trim();
+      if (!bruto) { el.textContent = ''; return; }
+      const novaDif = Math.round((parseValComSinal(bruto) - x.antes) * 100) / 100;
+      const delta = Math.round((novaDif - x.diferenca) * 100) / 100;
+      if (Math.abs(delta) < 0.005) {
+        el.style.color = 'var(--texto-fraco)';
+        el.textContent = 'É o mesmo valor de antes: nada muda.';
+        return;
+      }
+      el.style.color = delta > 0 ? 'var(--verde)' : 'var(--vermelho)';
+      el.textContent = (Math.abs(novaDif) < 0.005
+        ? 'Sem diferença nenhuma, o ajuste deixa de existir. '
+        : 'O ajuste passa a ser de ' + comSinal(novaDif) + ' (era ' + comSinal(x.diferenca) + '). ')
+        + 'Hoje, o saldo da conta ' + x.conta + ' ' + (delta > 0 ? 'sobe ' : 'desce ') + fmtVal(Math.abs(delta))
+        + ' e fica ' + fmtVal(saldoHojeDaConta(x.conta) + delta) + '.';
+    }
+
+    function salvarEdicaoAjuste() {
+      const x = correcoesSaldo.find(a => a.id === ajusteEditandoId);
+      if (!x) return;
+      const c = contas.find(cc => cc.nome === x.conta);
+      if (!c) return;
+      const bruto = document.getElementById('valorAjusteCerto').value.trim();
+      if (!bruto) { avisar('valorInvalido', 'Digite o saldo certo do banco naquele dia.'); return; }
+      const depois = Math.round(parseValComSinal(bruto) * 100) / 100;
+      const novaDif = Math.round((depois - x.antes) * 100) / 100;
+      const delta = Math.round((novaDif - x.diferenca) * 100) / 100;
+      if (Math.abs(delta) < 0.005) { fecharModal('modalEditarAjuste'); return; }
+      moverPontoDePartida(c, delta);
+      if (Math.abs(novaDif) < 0.005) {
+        correcoesSaldo = correcoesSaldo.filter(a => a.id !== x.id);
+      } else {
+        x.depois = depois;
+        x.diferenca = novaDif;
+        x.corrigidoEm = obterDataBrasilia();
+      }
+      salvarContas();
+      salvarCorrecoes();
+      fecharModal('modalEditarAjuste');
+      atualizarTudo();
+      renderizarListaContas();
+      abrirHistoricoCorrecoes();
+    }
+
+    function excluirAjusteSaldo() {
+      const x = correcoesSaldo.find(a => a.id === ajusteEditandoId);
+      if (!x) return;
+      const c = contas.find(cc => cc.nome === x.conta);
+      const pergunta = c
+        ? 'Excluir este ajuste da conta ' + x.conta + '?\n\nO saldo ' + (x.diferenca > 0 ? 'desce ' : 'sobe ') + fmtVal(Math.abs(x.diferenca))
+          + ' e fica ' + fmtVal(saldoHojeDaConta(x.conta) - x.diferenca) + ', como se o ajuste não tivesse acontecido.'
+        : 'Tirar este registro? Nenhum saldo muda.';
+      if (!confirm(pergunta)) return;
+      if (c) { moverPontoDePartida(c, -x.diferenca); salvarContas(); }
+      correcoesSaldo = correcoesSaldo.filter(a => a.id !== x.id);
+      salvarCorrecoes();
+      fecharModal('modalEditarAjuste');
+      atualizarTudo();
+      renderizarListaContas();
+      abrirHistoricoCorrecoes();
     }
 
     function limparHistoricoCorrecoes() {
@@ -8257,6 +8510,10 @@
         'Pronto — os números voltaram a ser verdade.',
         'Revisado. O ganho que aparece agora é o de hoje.'
       ] },
+      semCambio: { emoji: '💱', detalhe: 'Abra o grupo da viagem (aba Faturas → Grupos de gastos) e registre a compra de câmbio.', frases: [
+        'Sem compra de câmbio, não sei quanto vale esse dinheiro.',
+        'A carteira ainda está vazia: falta lançar a compra da moeda.'
+      ] },
       semValor: { emoji: '🤨', detalhe: 'Preencha o campo Valor antes de salvar.', frases: [
         'Você é pateta ou o quê? Salvar lançamento sem valor?',
         'Um gasto de R$ 0,00? Me poupe.',
@@ -9010,6 +9267,7 @@
       const escolher = (id) => {
         document.getElementById('grupoViagem').value = id;
         atualizarLinkGrupo();
+        aplicarRateioDoGrupo();
         fecharModal('modalGrupoVinculo');
       };
 
@@ -9036,16 +9294,7 @@
       novo.type = 'button';
       novo.className = 'btn-opcao-balao';
       novo.textContent = '+ criar novo grupo';
-      novo.onclick = () => {
-        const nome = prompt('Nome do novo grupo (ex: Viagem Ubatuba, Show X):');
-        if (!nome) return;
-        const g = { id: 'gr' + Date.now(), nome, status: 'aberto', dataCriacao: obterDataBrasilia() };
-        grupos.push(g);
-        salvarGrupos();
-        renderizarGrupos();
-        popularSelectGrupos(g.id);
-        escolher(g.id);
-      };
+      novo.onclick = () => abrirNovoGrupo(g => escolher(g.id));
       box.appendChild(novo);
     }
 
@@ -9057,13 +9306,46 @@
     function onMudarGrupoSelect() {
       const sel = document.getElementById('grupoViagem');
       if (sel.value === '__novo__') {
-        const nome = prompt('Nome do grupo (ex: Viagem Ubatuba, Show X):');
-        if (!nome) { sel.value = ''; return; }
-        const novo = { id: 'gr' + Date.now(), nome, status: 'aberto', dataCriacao: obterDataBrasilia() };
-        grupos.push(novo);
-        salvarGrupos();
-        popularSelectGrupos(novo.id);
+        sel.value = '';
+        abrirNovoGrupo(g => { popularSelectGrupos(g.id); aplicarRateioDoGrupo(); });
+        return;
       }
+      aplicarRateioDoGrupo();
+    }
+
+    /* RATEIO QUE VEM DO GRUPO
+       Grupo com participantes: o gasto novo já nasce dividido com eles (você
+       incluído, em partes iguais), e você desmarca quem não entra naquele gasto
+       no próprio "empréstimo". Só em despesa nova e só se ninguém foi escolhido
+       ainda: o que você marcou na mão nunca é trocado. Enquanto você não mexer,
+       trocar de grupo (ou virar receita) troca ou tira o rateio junto. */
+    let rateioVeioDoGrupo = '';      // o grupo que marcou o rateio sozinho
+    let rateioMexidoNaMao = false;   // você deu OK (ou "Não é empréstimo") na janela: o grupo não mexe mais
+
+    function aplicarRateioDoGrupo() {
+      if (rateioMexidoNaMao) return;
+      if (rateioVeioDoGrupo) {
+        rateioVeioDoGrupo = '';
+        zerarEmprestimoDoFormulario();
+      }
+      if (tipoAtual !== 'despesa') return;
+      if (document.getElementById('idEditando').value) return;
+      if (document.getElementById('emprestimoPara').value.trim()) return;
+      const id = document.getElementById('grupoViagem').value;
+      const g = grupos.find(x => x.id === id);
+      const pessoas = (g && Array.isArray(g.participantes)) ? nomesEmprestimo(g.participantes.join(', ')) : [];
+      if (!pessoas.length) return;
+      document.getElementById('emprestimoPara').value = pessoas.join(', ');
+      document.getElementById('emprestimoVence').value = '';
+      document.getElementById('emprestimoTipo').value = '';
+      document.getElementById('emprestimoRateioIncluiVoce').value = '1';
+      // uma pessoa só: meio a meio (sem isto, ela deveria o valor inteiro)
+      document.getElementById('emprestimoDividirComigo').value = pessoas.length === 1 ? '1' : '';
+      document.getElementById('emprestimoCotas').value = '';
+      document.getElementById('emprestimoParcelas').value = '1';
+      modoRateioEscolhido = 'igual';
+      rateioVeioDoGrupo = id;
+      atualizarLinkEmprestimo();
     }
 
     function carregarDescricoes(tipo) {
@@ -9085,10 +9367,19 @@
     }
 
     function atualizarVisibilidadeForma() {
+      ajustarValorPraCarteira();
       const conta = document.getElementById('conta').value;
       const gF = document.getElementById('grupoFormaModo');
       const gP = document.getElementById('grupoParcelas');
       const sel = document.getElementById('formaModo');
+
+      // Carteira da viagem é dinheiro na mão: sem cartão, sem parcela
+      if (tipoAtual === 'despesa' && grupoDaCarteira(conta)) {
+        gF.classList.add('escondido');
+        gP.classList.add('escondido');
+        sel.value = 'Dinheiro';
+        return;
+      }
 
       if (tipoAtual !== 'despesa') {
         gF.classList.add('escondido');
@@ -9120,6 +9411,136 @@
       verificarParcelamento(sel.value);
     }
 
+    /* VALOR NA MOEDA DA VIAGEM
+       Escolher a carteira em Conta / Cartão troca o campo Valor pra moeda dela
+       (o número digitado antes era em outra moeda e é apagado), vincula o grupo
+       da viagem e mostra embaixo quanto dá em reais. */
+    let carteiraNoValor = '';   // carteira que o campo Valor está usando ('' = reais)
+
+    function ajustarValorPraCarteira() {
+      const sel = document.getElementById('conta');
+      if (!sel) return;
+      const og = sel.querySelector('optgroup[data-carteiras]');
+      if (og) [...og.children].forEach(o => { o.hidden = tipoAtual !== 'despesa'; o.disabled = tipoAtual !== 'despesa'; });
+      // receita não sai da carteira: volta pra primeira conta
+      if (tipoAtual !== 'despesa' && grupoDaCarteira(sel.value)) sel.value = primeiraConta();
+      const g = tipoAtual === 'despesa' ? grupoDaCarteira(sel.value) : null;
+      const nome = g ? g.carteira : '';
+      const campo = document.getElementById('valor');
+      const label = document.getElementById('labelValor');
+      if (nome !== carteiraNoValor) {
+        const saindoDaCarteira = !!carteiraNoValor;
+        carteiraNoValor = nome;
+        campo.value = '';
+        if (g) {
+          // a carteira é da viagem: o gasto entra no grupo dela
+          const selG = document.getElementById('grupoViagem');
+          if (selG && selG.value !== g.id && [...selG.options].some(o => o.value === g.id)) {
+            selG.value = g.id;
+            atualizarLinkGrupo();
+            aplicarRateioDoGrupo();
+          }
+        } else if (saindoDaCarteira && label) {
+          label.textContent = 'Valor';
+        }
+      }
+      if (g) {
+        if (label) label.textContent = 'Valor em ' + g.moeda.unidade;
+        campo.placeholder = valorParaCampoNaMoeda(0, g.moeda);
+      } else {
+        campo.placeholder = 'R$ 0,00';
+      }
+      atualizarPreviaCarteira();
+    }
+
+    // Edição de gasto de viagem já encerrada: a carteira não está mais na lista
+    function garantirOpcaoCarteira(nome) {
+      const g = grupoDaCarteira(nome);
+      const sel = document.getElementById('conta');
+      if (!g || !sel || [...sel.options].some(o => o.value === nome)) return;
+      let og = sel.querySelector('optgroup[data-carteiras]');
+      if (!og) {
+        og = document.createElement('optgroup');
+        og.label = 'Carteira da viagem';
+        og.dataset.carteiras = '1';
+        sel.appendChild(og);
+      }
+      const opt = document.createElement('option');
+      opt.value = nome;
+      opt.textContent = nome;
+      og.appendChild(opt);
+    }
+
+    function mascaraMoedaDoValor(campo) {
+      const g = grupoDaCarteira(carteiraNoValor);
+      if (g) mascaraNaMoeda(campo, g.moeda);
+      else mascaraMoeda(campo);
+      atualizarPreviaCarteira();
+    }
+
+    /* O que o formulário vai gravar quando o Valor está na moeda da viagem.
+       Editando um gasto que já era desta carteira, vale a cotação DELE: o
+       custo do que foi gasto não muda porque você corrigiu a descrição. */
+    function carteiraDoFormulario() {
+      const g = grupoDaCarteira(carteiraNoValor);
+      if (!g) return null;
+      const valorMoeda = lerValorNaMoeda(document.getElementById('valor').value, g.moeda);
+      const idEd = parseInt(document.getElementById('idEditando').value, 10) || null;
+      const editado = idEd ? lancamentos.find(l => l.id === idEd) : null;
+      if (editado && editado.conta === g.carteira && editado.cotacao > 0) {
+        return { g, valorMoeda, cotacao: editado.cotacao, reais: arredondarCentavos(valorMoeda * editado.cotacao),
+                 est: estadoDaCarteira(g, idEd), daEdicao: true };
+      }
+      return Object.assign({ g, valorMoeda }, custoNaCarteira(g, valorMoeda, idEd));
+    }
+
+    function atualizarPreviaCarteira() {
+      const box = document.getElementById('previaCarteira');
+      if (!box) return;
+      const r = carteiraDoFormulario();
+      box.classList.toggle('escondido', !r);
+      box.classList.remove('alerta');
+      if (!r) return;
+      const m = r.g.moeda;
+      if (r.semCompra) {
+        box.classList.add('alerta');
+        box.innerHTML = 'Lance primeiro a compra de câmbio no grupo <strong>' + esc(r.g.nome) + '</strong> (aba Faturas → Grupos de gastos): é ela que diz quanto o ' + esc(m.singular || m.unidade) + ' custou.';
+        return;
+      }
+      if (!r.valorMoeda) {
+        box.innerHTML = 'Na carteira: <strong>' + fmtNaMoeda(r.est.moeda, m) + '</strong> · cotação média ' + fmtCotacao(r.est.media);
+        return;
+      }
+      const origem = r.daEdicao ? 'a deste gasto' : (r.falta ? 'o que faltou na carteira foi pela última compra' : 'média da carteira');
+      let html = '≈ <strong>' + fmtVal(r.reais) + '</strong> · cotação ' + fmtCotacao(r.cotacao) + ' (' + origem + ')';
+      if (r.falta) {
+        box.classList.add('alerta');
+        html += '<br>A carteira tem ' + fmtNaMoeda(Math.max(r.est.moeda, 0), m) + ': vai ficar negativa em '
+          + fmtNaMoeda(r.falta, m) + '. Se faltou lançar uma compra de câmbio, lance no grupo que a carteira se acerta.';
+      } else {
+        html += '<br>Fica na carteira: ' + fmtNaMoeda(r.est.moeda - r.valorMoeda, m);
+      }
+      box.innerHTML = html;
+    }
+
+    function carimbarCarteira(l, cart) {
+      if (cart && !cart.semCompra && cart.valorMoeda > 0) {
+        l.valorMoeda = cart.valorMoeda;
+        l.moeda = cart.g.moeda.codigo || cart.g.moeda.nome;
+        l.cotacao = Math.round(cart.cotacao * 1e6) / 1e6;
+      } else {
+        delete l.valorMoeda; delete l.moeda; delete l.cotacao;
+      }
+    }
+
+    // "350 pesos · cotação R$ 0,0049" (pro lançamento pago com a carteira)
+    function textoNaMoeda(l) {
+      if (!l || l.valorMoeda == null) return '';
+      const g = grupoDaCarteira(l.conta) || grupos.find(x => x.id === l.grupoViagemId && x.moeda);
+      const m = g ? g.moeda : { unidade: l.moeda || '', casas: 2 };
+      return fmtNaMoeda(l.valorMoeda, m) + ' · cotação ' + fmtCotacao(l.cotacao);
+    }
+
     function alternarTipo(tipo) {
       tipoAtual = tipo;
       const btnR = document.getElementById('btnReceita');
@@ -9148,6 +9569,8 @@
         atualizarDestinoInvestimento();
       }
       carregarDescricoes(tipo);
+      // rateio que veio do grupo segue o tipo: em receita viraria "devo a"
+      if (rateioVeioDoGrupo || tipo === 'despesa') aplicarRateioDoGrupo();
     }
 
     /* Um botão por grupo de investimento (vira aporte). Aparece quando a
@@ -9495,7 +9918,7 @@
             linhaT.innerHTML = `
               <div class="item-info">
                 <strong style="color:var(--texto-forte);">${item.conta} <span style="color:var(--azul);">→</span> ${item.contaDestino}</strong>
-                <div style="font-size:11px;color:var(--texto-fraco);">transferência entre contas</div>
+                <div style="font-size:11px;color:var(--texto-fraco);">${item.detalhe ? esc(item.detalhe) : 'transferência entre contas'}</div>
               </div>
               <div class="item-acoes">
                 <span class="valor-transferencia">⇄ R$ ${item.valor}</span>
@@ -9532,6 +9955,7 @@
           const partes = [];
           if (!eReceita && item.categoria) partes.push(item.categoria);
           if (indireto) partes.push(indiretoQuitado ? 'pagaram por você · quitado' : 'pagaram por você');
+          else if (item.valorMoeda != null) partes.push(textoNaMoeda(item));   // a carteira da viagem, na moeda dela
           else if (item.conta) partes.push(item.conta);
           if (aPagarItem) partes.push('a pagar');
           if (numP > 1 && !jaTemParcela) partes.push(numP + 'x');
@@ -9573,6 +9997,7 @@
       document.getElementById('infoAcoesLancamento').innerHTML = `
         <span class="${eReceita ? 'valor-receita' : 'valor-despesa'}" style="font-size:19px;font-weight:bold;">${eReceita ? '+' : '-'} R$ ${item.valor}</span>
         <div style="font-size:12px;color:var(--texto-fraco);margin-top:2px;">${dataFmt}${item.conta ? ' • ' + item.conta : (ehEmprestimoIndireto(item) ? ' • pagaram por você' : '')}${item.categoria ? ' • ' + item.categoria : ''}</div>
+        ${item.valorMoeda != null ? `<div style="font-size:12px;color:var(--texto-medio);margin-top:2px;">${esc(textoNaMoeda(item))}</div>` : ''}
         ${item.observacao ? `<div class="observacao-mini">${item.observacao}</div>` : ''}
       `;
       const btnParcelas = document.getElementById('btnGerenciarParcelas');
@@ -9725,10 +10150,20 @@
     function salvarLancamento(event) {
       event.preventDefault();
       const idEditando = document.getElementById('idEditando').value;
-      const valorBruto = document.getElementById('valor').value.replace('R$', '').trim();
-      if (!valorBruto) { avisar('semValor'); return; }
-      const valorTotal = parseVal(valorBruto);
-      if (!valorTotal || valorTotal <= 0) { avisar('valorInvalido'); return; }
+      const cart = carteiraDoFormulario();
+      let valorTotal;
+      if (cart) {
+        // na moeda da viagem: o que vale é o valor convertido pela carteira
+        if (!cart.valorMoeda) { avisar('semValor'); return; }
+        if (cart.semCompra) { avisar('semCambio'); return; }
+        valorTotal = cart.reais;
+        if (!(valorTotal > 0)) { avisar('valorInvalido'); return; }
+      } else {
+        const valorBruto = document.getElementById('valor').value.replace('R$', '').trim();
+        if (!valorBruto) { avisar('semValor'); return; }
+        valorTotal = parseVal(valorBruto);
+        if (!valorTotal || valorTotal <= 0) { avisar('valorInvalido'); return; }
+      }
       // sem conta cadastrada (instalação nova) não há onde o lançamento entrar
       if (!ehLancamentoIndireto() && !contas.length) { avisar('semConta'); abrirCadastroDeContas(); return; }
       if (tipoAtual === 'despesa' && !document.getElementById('formaModo').value) { avisar('semForma'); return; }
@@ -9776,7 +10211,10 @@
       elTipo.textContent = tipoAtual === 'receita' ? 'Receita' : 'Despesa';
       elTipo.className = tipoAtual === 'receita' ? 'valor-receita' : 'valor-despesa';
       document.getElementById('confirmLancDescricao').textContent = descricao;
-      document.getElementById('confirmLancValor').textContent = numParcelas > 1
+      const cartConf = carteiraDoFormulario();
+      document.getElementById('confirmLancValor').textContent = cartConf
+        ? fmtNaMoeda(cartConf.valorMoeda, cartConf.g.moeda) + ' ≈ R$ ' + valorTotal.toFixed(2).replace('.', ',')
+        : numParcelas > 1
         ? numParcelas + 'x de R$ ' + (valorTotal / numParcelas).toFixed(2).replace('.', ',') + ' (total R$ ' + valorTotal.toFixed(2).replace('.', ',') + ')'
         : 'R$ ' + valorTotal.toFixed(2).replace('.', ',');
       // a forma aparece sempre: com Pix e Dinheiro na lista, escondê-la em conta
@@ -9798,6 +10236,10 @@
 
     function executarSalvarLancamento(valorTotal) {
       const idEditando = document.getElementById('idEditando').value;
+      const cartDoForm = carteiraDoFormulario();   // gasto na moeda da viagem (ou null)
+      // na moeda da viagem, o campo Valor não está em reais: o valor é o convertido
+      if (cartDoForm && !cartDoForm.semCompra) valorTotal = cartDoForm.reais;
+      let idCriado = null;
       const descricao = document.getElementById('descricao').value.trim() || (tipoAtual === 'receita' ? 'Receita' : 'Despesa');
       // Indireto não tem conta: nada passou por lugar nenhum.
       const conta = ehLancamentoIndireto() ? '' : document.getElementById('conta').value;
@@ -9986,6 +10428,7 @@
         }
       } else {
         const idNovo = novoIdLancamento();
+        idCriado = idNovo;
         chaveDasFotos = 'l:' + idNovo;
         lancamentos.unshift({
           id: idNovo,
@@ -10001,6 +10444,11 @@
           emprestimoQuitado: false
         });
       }
+
+      // valor original na moeda e a cotação usada, pro detalhe ("350 pesos · cotação R$ 0,0049")
+      const alvoCarteira = idEditando ? lancamentos.find(l => l.id === parseInt(idEditando, 10))
+        : (idCriado ? lancamentos.find(l => l.id === idCriado) : null);
+      if (alvoCarteira) carimbarCarteira(alvoCarteira, cartDoForm);
 
       salvarLocalStorage();
       // DESTINO = TIPO DE ATIVO: o lançamento normal já foi criado acima do
@@ -10045,6 +10493,7 @@
       document.getElementById('idEditando').value = item.id;
       alternarTipo(item.tipo);
       document.getElementById('descricao').value = item.descricao;
+      garantirOpcaoCarteira(item.conta);
       document.getElementById('conta').value = item.conta;
       document.getElementById('dataCompra').value = item.data;
       document.getElementById('observacao').value = item.observacao || '';
@@ -10105,6 +10554,13 @@
         const selCat = document.getElementById('categoria');
         garantirOpcaoCategoria(selCat, item.categoria);
         selCat.value = item.categoria || categoriaPadrao();
+        // gasto pago com a carteira da viagem volta na moeda dela
+        const gCart = grupoDaCarteira(item.conta);
+        if (gCart && item.valorMoeda != null) {
+          atualizarVisibilidadeForma();
+          document.getElementById('valor').value = valorParaCampoNaMoeda(item.valorMoeda, gCart.moeda);
+          atualizarPreviaCarteira();
+        }
       }
 
       // Parcela já pertencente a uma compra parcelada: nº de parcelas fica travado
@@ -10139,6 +10595,8 @@
       document.getElementById('emprestimoCotas').value = '';
       document.getElementById('emprestimoParcelas').value = '1';
       modoRateioEscolhido = 'igual';
+      rateioVeioDoGrupo = '';
+      rateioMexidoNaMao = false;
       atualizarLinkEmprestimo();
       const selNumParcelas = document.getElementById('numParcelas');
       const avisoParcela = document.getElementById('avisoParcelaGrupo');
@@ -10582,8 +11040,18 @@
         valor: t.valor,
         descricao: t.origem + ' → ' + t.destino,
         conta: t.origem,
-        contaDestino: t.destino
+        contaDestino: t.destino,
+        detalhe: textoDoCambio(t)
       };
+    }
+
+    // "câmbio · 100.000 pesos · R$ 0,0050" (compra) ou "câmbio de volta · ..."
+    function textoDoCambio(t) {
+      if (!t || t.moedaValor == null) return '';
+      const g = grupoDaCarteira(t.destino) || grupoDaCarteira(t.origem);
+      const m = g ? g.moeda : { unidade: t.moeda || '', casas: 2 };
+      const volta = g ? t.origem === g.carteira : t.cambio === 'volta';
+      return (volta ? 'câmbio de volta · ' : 'câmbio · ') + fmtNaMoeda(t.moedaValor, m) + ' · ' + fmtCotacao(t.cotacao);
     }
 
     let transferenciaSelecionadaId = null;
@@ -10604,6 +11072,16 @@
       const alvo = transferencias.find(t => t.id === transferenciaSelecionadaId);
       if (alvo) mandarPraLixeira(alvo, 'transferencia');
       transferencias = transferencias.filter(t => t.id !== transferenciaSelecionadaId);
+      // troca de volta do câmbio: a perda (ou o ganho) que nasceu dela vai junto
+      if (alvo) {
+        const filhos = lancamentos.filter(l => l.cambioDe === alvo.id);
+        if (filhos.length) {
+          filhos.forEach(l => mandarPraLixeira(l, 'lancamento'));
+          lancamentos = lancamentos.filter(l => l.cambioDe !== alvo.id);
+          salvarLocalStorage();
+          atualizarTudo();
+        }
+      }
       transferenciaSelecionadaId = null;
       salvarTransferencias();
       fecharModal('modalAcoesTransferencia');
@@ -12930,7 +13408,7 @@
         .sort((a, b) => b[1] - a[1])
         .map(([conta, saldo]) => `
           <div class="linha-subtotal" onclick="fecharModal('modalResumoFatura');exibirLancamentosDetalhadosFatura('conta', ${mes}, ${ano}, '${conta.replace(/'/g, "\\'")}')">
-            <span>${conta}</span>
+            <span>${conta}${grupoDaCarteira(conta) ? ` <small style="color:var(--texto-fraco);">${valoresOcultos ? '' : esc(fmtNaMoeda(estadoDaCarteira(grupoDaCarteira(conta)).moeda, grupoDaCarteira(conta).moeda))}</small>` : ''}</span>
             <span style="display:flex;align-items:center;gap:10px;">
               <strong style="color:${saldo >= 0 ? 'var(--verde)' : 'var(--vermelho)'};">${fmtOculto(saldo)}</strong>
               ${ehMesAtual && contas.some(c => c.nome === conta)
@@ -14758,7 +15236,13 @@
         });
         delete contatos[de];
       }
-      salvarLocalStorage(); salvarFixos(); salvarLixeira(); salvarContatos();
+      // quem vai junto num grupo também troca de nome (sem duplicar)
+      grupos.forEach(g => {
+        if (!Array.isArray(g.participantes)) return;
+        g.participantes = g.participantes.map(n => (textoSeguro(n) === alvo ? para : n))
+          .filter((n, i, arr) => arr.findIndex(x => textoSeguro(x) === textoSeguro(n)) === i);
+      });
+      salvarLocalStorage(); salvarFixos(); salvarLixeira(); salvarContatos(); salvarGrupos();
     }
 
     /* REMOVER TEM QUE REMOVER DE VERDADE
@@ -14787,6 +15271,16 @@
 
       if (contatos[nome]) { delete contatos[nome]; salvarContatos(); }
       if (quantos) removerPessoaDosLancamentos(nome);
+      // e sai dos grupos em que ia junto
+      let mexeuGrupo = false;
+      grupos.forEach(g => {
+        if (!Array.isArray(g.participantes)) return;
+        const antes = g.participantes.length;
+        g.participantes = g.participantes.filter(n => textoSeguro(n) !== textoSeguro(nome));
+        if (g.participantes.length !== antes) mexeuGrupo = true;
+        if (!g.participantes.length) delete g.participantes;
+      });
+      if (mexeuGrupo) salvarGrupos();
       fecharModal('modalContatoCobranca');
       renderizarContatos();
       renderizarEmprestimos();
@@ -17133,6 +17627,7 @@
               : 'Saiu de',
             indireto && !l.conta ? 'ninguém — pagaram por você' : l.conta)}
         ${linhaDetalhe('Como foi pago', indireto && !l.conta ? '—' : formaPorExtenso(l.formaModo))}
+        ${l.valorMoeda != null ? linhaDetalhe('Na moeda', textoNaMoeda(l)) : ''}
         ${fatura ? linhaDetalhe('Cai na fatura de', NOMES_MESES[fatura.mes] + '/' + String(fatura.ano).slice(2), 'var(--amarelo)') : ''}
         ${linhaDetalhe('Categoria', l.categoria)}
         ${linhaDetalhe('Parcela', rotuloParcela(l))}
@@ -20144,6 +20639,8 @@
       const linha = (g) => {
         const { bruto, recebido, liquido, aReceber } = resumoGrupo(g.id);
         const contexto = [];
+        if (Array.isArray(g.participantes) && g.participantes.length) contexto.push('com ' + juntarComE(g.participantes));
+        if (g.moeda) contexto.push(g.moeda.nome);
         if (recebido > 0) contexto.push('de ' + fmtOculto(bruto));
         if (aReceber > 0) contexto.push(fmtOculto(aReceber) + ' a receber');
         const div = document.createElement('div');
@@ -20193,12 +20690,7 @@
     }
 
     function criarGrupoRapido() {
-      const nome = prompt('Nome do novo grupo (ex: Viagem Ubatuba, Show X):');
-      if (!nome) return;
-      grupos.push({ id: 'gr' + Date.now(), nome, status: 'aberto', dataCriacao: obterDataBrasilia() });
-      salvarGrupos();
-      renderizarGrupos();
-      if (document.getElementById('grupoViagem')) popularSelectGrupos(document.getElementById('grupoViagem').value);
+      abrirNovoGrupo();
     }
 
     function alternarStatusGrupo(id) {
@@ -20208,6 +20700,8 @@
       salvarGrupos();
       renderizarGrupos();
       popularSelectGrupos();
+      // viagem encerrada some de Conta / Cartão; o saldo da carteira fica como histórico
+      if (g.carteira) popularSelectsContas();
     }
 
     // Peso de cada categoria dentro do modal do grupo. Só despesa: reembolso
@@ -20281,6 +20775,12 @@
       document.getElementById('subtituloModal').classList.add('escondido');
 
       titulo.textContent = g.nome;
+      // quem vai junto e a moeda, numa linha embaixo do nome
+      const sub = document.getElementById('subtituloModal');
+      const detalhes = [];
+      if (Array.isArray(g.participantes) && g.participantes.length) detalhes.push('com ' + juntarComE(g.participantes));
+      if (g.moeda) detalhes.push(g.moeda.nome + (g.moeda.codigo ? ' (' + g.moeda.codigo + ')' : ''));
+      if (detalhes.length) { sub.textContent = detalhes.join(' · '); sub.classList.remove('escondido'); }
       corpo.innerHTML = '';
       const itens = lancamentos.filter(l => l.grupoViagemId === id);
       let totaisCatParaPizza = {};
@@ -20426,7 +20926,7 @@
               <div class="item-lancamento" onclick="abrirDetalheLancamentoPorId(${item.id})" style="padding:6px 0;">
                 <div class="item-info">
                   <span style="font-size:13px;">${item.descricao}</span>
-                  <div style="font-size:10px;color:var(--texto-fraco);">${dataFmt}${item.conta ? ' • ' + item.conta : ''}</div>
+                  <div style="font-size:10px;color:var(--texto-fraco);">${dataFmt}${item.valorMoeda != null ? ' • ' + esc(textoNaMoeda(item)) : (item.conta ? ' • ' + item.conta : '')}</div>
                   ${eReceita ? '' : legendaRateio([item])}
                 </div>
                 <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
@@ -20448,38 +20948,504 @@
           if (elPizza) renderizarPizza(elPizza, totaisCatParaPizza, PALETA);
         }
       }
+      // viagem com moeda de fora: a carteira vem antes de tudo
+      if (g.moeda && g.carteira) corpo.insertAdjacentHTML('afterbegin', blocoCarteiraDoGrupo(g));
       modal.classList.remove('escondido');
     }
 
-    /* RENOMEAR E EXCLUIR GRUPO (VIA MODAL DO GRUPO) */
-    function abrirRenomearGrupo() {
-      const g = grupos.find(x => x.id === grupoModalAtualId);
-      if (!g) return;
-      document.getElementById('inputNovoNomeGrupo').value = g.nome;
-      document.getElementById('modalRenomearGrupo').classList.remove('escondido');
+    /* A CARTEIRA NO DETALHE DO GRUPO
+       Saldo na moeda e em reais, a cotação média e o que foi comprado ou
+       trocado de volta. Grupo encerrado continua mostrando a carteira (é
+       histórico) e ainda deixa trocar de volta o que sobrou. */
+    function blocoCarteiraDoGrupo(g) {
+      const m = g.moeda;
+      const est = estadoDaCarteira(g);
+      const oculto = v => (valoresOcultos ? '•••' : v);
+      const aberto = g.status === 'aberto';
+      const movs = est.movimentos.slice().reverse().map(({ tipo, t }) => {
+        const dia = (t.data || '').split('-').reverse().join('/');
+        const compra = tipo === 'compra';
+        const recebido = t.recebido != null ? parseVal(t.recebido) : null;
+        return `<div class="mov-carteira">
+          <span>${compra ? 'Comprou' : 'Trocou de volta'} ${oculto(esc(fmtNaMoeda(t.moedaValor, m)))}
+            <small>${dia} · ${esc(compra ? t.origem : t.destino)} · ${fmtCotacao(t.cotacao)}</small></span>
+          <strong>${compra ? oculto(fmtVal(parseVal(t.valor))) : oculto(fmtVal(recebido != null ? recebido : parseVal(t.valor)))}</strong>
+        </div>`;
+      }).join('');
+      const negativa = est.moeda < -1e-9;
+      return `
+        <div class="carteira-grupo" id="carteiraDoGrupo">
+          <div class="rotulo-carteira">Carteira · ${esc(m.nome)}</div>
+          <div class="saldo-carteira">
+            <strong style="${negativa ? 'color:var(--amarelo);' : ''}">${oculto(esc(fmtNaMoeda(est.moeda, m)))}</strong>
+            <span>≈ ${oculto(fmtVal(est.reais))}</span>
+          </div>
+          <div class="nota-carteira">${est.compras
+            ? 'cotação média ' + fmtCotacao(est.media) + ' · ' + (est.compras === 1 ? '1 compra' : est.compras + ' compras')
+            : 'Nenhuma compra ainda. Lance aqui o câmbio que você comprou: os gastos em ' + esc(m.unidade) + ' saem dele.'}${negativa ? ' · ficou negativa: falta lançar uma compra' : ''}</div>
+          <div class="botoes-carteira">
+            ${aberto ? `<button type="button" class="btn-backup" onclick="abrirCambio('compra')">Comprar ${esc(m.unidade)}</button>` : ''}
+            ${est.moeda > 1e-9 ? `<button type="button" class="btn-backup" onclick="abrirCambio('volta')">Trocar de volta</button>` : ''}
+          </div>
+          ${movs ? `<details><summary>Compras e trocas (${est.movimentos.length})</summary>${movs}</details>` : ''}
+        </div>`;
     }
 
-    function salvarRenomearGrupo() {
-      const novoNome = document.getElementById('inputNovoNomeGrupo').value.trim();
-      if (!novoNome) { avisar('semNome'); return; }
+    /* JANELA DE CÂMBIO
+       compra: conta → carteira, com os reais que saíram e a moeda que entrou
+       (a cotação sai da divisão). volta: carteira → conta. Os pesos saem pelo
+       custo médio; se os reais que entraram forem outros, a diferença vira um
+       lançamento no grupo ("Perda no câmbio" ou "Ganho no câmbio"). */
+    let cambioModo = 'compra';
+
+    function abrirCambio(modo) {
+      const g = grupos.find(x => x.id === grupoModalAtualId);
+      if (!g || !g.moeda) return;
+      cambioModo = modo === 'volta' ? 'volta' : 'compra';
+      const m = g.moeda;
+      const volta = cambioModo === 'volta';
+      const est = estadoDaCarteira(g);
+      document.getElementById('tituloCambio').textContent = volta ? 'Trocar de volta pra reais' : 'Comprar ' + m.unidade;
+      document.getElementById('textoCambio').textContent = volta
+        ? 'O que sobrou da viagem volta pra uma conta. Na carteira tem ' + fmtNaMoeda(est.moeda, m) + '.'
+        : 'Os reais saem da conta e viram ' + m.unidade + ' na carteira da viagem. Não é gasto: o dinheiro continua seu.';
+      document.getElementById('cambioData').value = obterDataBrasilia();
+      const sel = document.getElementById('cambioConta');
+      sel.innerHTML = contas.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+      if (contas.length) sel.value = primeiraConta();
+      document.getElementById('labelCambioConta').textContent = volta ? 'Entrou em qual conta' : 'Saiu de qual conta';
+      document.getElementById('labelCambioReais').textContent = volta ? 'Quanto entrou em reais' : 'Quanto saiu em reais';
+      document.getElementById('labelCambioMoedaCompra').textContent = 'Quantos ' + m.unidade + ' entraram';
+      document.getElementById('labelCambioMoedaVolta').textContent = 'Quantos ' + m.unidade + ' você trocou';
+      document.getElementById('wrapCambioMoedaCompra').classList.toggle('escondido', volta);
+      document.getElementById('wrapCambioMoedaVolta').classList.toggle('escondido', !volta);
+      document.getElementById('cambioReais').value = '';
+      document.getElementById('cambioMoedaCompra').value = '';
+      document.getElementById('cambioMoedaCompra').placeholder = valorParaCampoNaMoeda(0, m);
+      // a volta já sugere o saldo inteiro: é o caso comum
+      document.getElementById('cambioMoedaVolta').value = volta && est.moeda > 0 ? valorParaCampoNaMoeda(est.moeda, m) : '';
+      document.getElementById('cambioMoedaVolta').placeholder = valorParaCampoNaMoeda(0, m);
+      document.getElementById('btnSalvarCambio').textContent = volta ? 'Registrar a troca' : 'Registrar compra';
+      atualizarPreviaCambio();
+      document.getElementById('modalCambio').classList.remove('escondido');
+    }
+
+    function mascaraCampoCambio(campo) {
+      const g = grupos.find(x => x.id === grupoModalAtualId);
+      if (g && g.moeda) mascaraNaMoeda(campo, g.moeda);
+      atualizarPreviaCambio();
+    }
+
+    function lerCambio() {
+      const g = grupos.find(x => x.id === grupoModalAtualId);
+      if (!g || !g.moeda) return null;
+      const m = g.moeda;
+      const volta = cambioModo === 'volta';
+      const reais = parseVal(document.getElementById('cambioReais').value.replace('R$', '').trim()) || 0;
+      const qtd = lerValorNaMoeda(document.getElementById(volta ? 'cambioMoedaVolta' : 'cambioMoedaCompra').value, m);
+      const est = estadoDaCarteira(g);
+      const r = { g, m, volta, reais, qtd, est };
+      if (volta && qtd > 0) {
+        r.custo = Math.abs(qtd - est.moeda) < 1e-9 ? est.reais : arredondarCentavos(qtd * est.media);
+        r.diferenca = arredondarCentavos(reais - r.custo);
+      }
+      return r;
+    }
+
+    function atualizarPreviaCambio() {
+      const box = document.getElementById('previaCambio');
+      const r = lerCambio();
+      if (!box || !r) return;
+      box.classList.remove('alerta');
+      if (!r.volta) {
+        box.innerHTML = r.reais > 0 && r.qtd > 0
+          ? '1 ' + esc(r.m.singular || r.m.unidade) + ' = <strong>' + fmtCotacao(r.reais / r.qtd) + '</strong> · a carteira fica com ' + esc(fmtNaMoeda(r.est.moeda + r.qtd, r.m))
+          : 'Preencha os dois valores: a cotação sai da divisão.';
+        return;
+      }
+      if (!(r.qtd > 0)) { box.textContent = 'Quanto da moeda você trocou?'; return; }
+      if (r.qtd > r.est.moeda + 1e-9) {
+        box.classList.add('alerta');
+        box.textContent = 'A carteira só tem ' + fmtNaMoeda(r.est.moeda, r.m) + '.';
+        return;
+      }
+      let html = esc(fmtNaMoeda(r.qtd, r.m)) + ' custaram <strong>' + fmtVal(r.custo) + '</strong> (cotação média ' + fmtCotacao(r.est.media) + ').';
+      if (r.reais > 0) {
+        if (Math.abs(r.diferenca) < 0.005) html += ' Voltaram os mesmos ' + fmtVal(r.reais) + '.';
+        else if (r.diferenca < 0) html += ' Voltaram ' + fmtVal(r.reais) + ': perda de <strong>' + fmtVal(-r.diferenca) + '</strong> no câmbio, que entra no grupo como despesa "Perda no câmbio".';
+        else html += ' Voltaram ' + fmtVal(r.reais) + ': ganho de <strong>' + fmtVal(r.diferenca) + '</strong> no câmbio, que entra no grupo como receita "Ganho no câmbio".';
+      }
+      box.innerHTML = html;
+    }
+
+    function categoriaDeViagem() {
+      return categorias.find(c => /viage/i.test(c)) || categoriaPadrao();
+    }
+
+    function salvarCambio() {
+      const r = lerCambio();
+      if (!r) return;
+      const conta = document.getElementById('cambioConta').value;
+      const data = document.getElementById('cambioData').value || obterDataBrasilia();
+      if (!conta) { avisar('semConta'); return; }
+      if (!(r.reais > 0) || !(r.qtd > 0)) { avisar('valorInvalido', 'Preencha quanto em reais e quanto em ' + r.m.unidade + '.'); return; }
+      const g = r.g;
+      const moedaCod = g.moeda.codigo || g.moeda.nome;
+      const fmt2 = v => v.toFixed(2).replace('.', ',');
+      if (!r.volta) {
+        transferencias.unshift({
+          id: Date.now(), data, origem: conta, destino: g.carteira, valor: fmt2(r.reais),
+          moedaValor: r.qtd, moeda: moedaCod, cotacao: Math.round(r.reais / r.qtd * 1e6) / 1e6,
+          grupoId: g.id, cambio: 'compra'
+        });
+      } else {
+        if (r.qtd > r.est.moeda + 1e-9) { avisar('valorInvalido', 'A carteira só tem ' + fmtNaMoeda(r.est.moeda, r.m) + '.'); return; }
+        const t = {
+          id: Date.now(), data, origem: g.carteira, destino: conta, valor: fmt2(r.custo),
+          moedaValor: r.qtd, moeda: moedaCod, cotacao: Math.round(r.est.media * 1e6) / 1e6,
+          grupoId: g.id, cambio: 'volta', recebido: fmt2(r.reais)
+        };
+        transferencias.unshift(t);
+        // a diferença entre o que os pesos custaram e o que voltou é perda ou ganho de verdade
+        if (Math.abs(r.diferenca) >= 0.01) {
+          const perda = r.diferenca < 0;
+          const formas = formasDaConta(conta);
+          lancamentos.unshift({
+            id: novoIdLancamento(),
+            tipo: perda ? 'despesa' : 'receita',
+            descricao: perda ? 'Perda no câmbio' : 'Ganho no câmbio',
+            conta,
+            formaModo: formas.includes('À Vista / Débito') ? 'À Vista / Débito' : (formas.find(f => !eCredito(f)) || 'À Vista / Débito'),
+            numParcelas: '1',
+            categoria: perda ? categoriaDeViagem() : '',
+            observacao: fmtNaMoeda(r.qtd, r.m) + ' trocados por ' + fmtVal(r.reais) + '; custaram ' + fmtVal(r.custo) + '.',
+            data,
+            valor: fmt2(Math.abs(r.diferenca)),
+            grupoViagemId: g.id, grupoViagemNome: g.nome,
+            cambioDe: t.id
+          });
+          salvarLocalStorage();
+        }
+      }
+      salvarTransferencias();
+      tocarSom('transferencia');
+      vibrar('transferencia');
+      fecharModal('modalCambio');
+      atualizarTudo();
+      atualizarPreviaCarteira();
+      abrirModalGrupo(g.id);
+    }
+
+    /* RENOMEAR E EXCLUIR GRUPO (VIA MODAL DO GRUPO) */
+    /* JANELA DE GRUPO (criar e editar)
+       Nome é o único obrigatório. "Viagem internacional" pede a moeda; as
+       pessoas ficam atrás de um link discreto, porque a maioria dos grupos é só
+       um rótulo pra somar gastos. Grupo sem moeda e sem pessoas é exatamente o
+       grupo de sempre. */
+    // casas: o peso chileno não tem centavo na prática (ninguém paga 350,50 pesos)
+    const MOEDAS_VIAGEM = {
+      CLP: { codigo: 'CLP', nome: 'Peso chileno', unidade: 'pesos', singular: 'peso', curto: 'Pesos', casas: 0, prefixo: 'CLP' },
+      USD: { codigo: 'USD', nome: 'Dólar', unidade: 'dólares', singular: 'dólar', curto: 'Dólares', casas: 2, prefixo: 'US$' },
+      EUR: { codigo: 'EUR', nome: 'Euro', unidade: 'euros', singular: 'euro', curto: 'Euros', casas: 2, prefixo: '€' }
+    };
+    let grupoFormId = null;        // null = criando
+    let grupoFormMoeda = '';       // 'CLP' | 'USD' | 'EUR' | 'outra' | ''
+    let grupoFormPessoas = [];
+    let grupoFormDepois = null;    // quem abriu a janela e quer o grupo novo de volta
+
+    // A moeda trava depois que a carteira teve movimento: trocar de peso pra
+    // dólar com câmbio já comprado deixaria as cotações sem sentido.
+    function moedaDoGrupoTravada(g) {
+      if (!g || !g.moeda || !g.carteira) return false;
+      return carteiraTemMovimento(g);
+    }
+
+    function abrirNovoGrupo(depois) {
+      grupoFormId = null;
+      grupoFormDepois = typeof depois === 'function' ? depois : null;
+      prepararJanelaGrupo(null);
+    }
+
+    function abrirEditarGrupo() {
       const g = grupos.find(x => x.id === grupoModalAtualId);
       if (!g) return;
-      g.nome = novoNome;
-      // Atualiza o nome nos lançamentos vinculados
-      lancamentos.forEach(l => { if (l.grupoViagemId === g.id) l.grupoViagemNome = novoNome; });
+      grupoFormId = g.id;
+      grupoFormDepois = null;
+      prepararJanelaGrupo(g);
+    }
+
+    function prepararJanelaGrupo(g) {
+      document.getElementById('tituloModalNovoGrupo').textContent = g ? 'Editar grupo' : 'Novo grupo';
+      document.getElementById('btnSalvarNovoGrupo').textContent = g ? 'Salvar' : 'Criar grupo';
+      document.getElementById('inputNomeGrupo').value = g ? g.nome : '';
+      const m = g && g.moeda;
+      grupoFormMoeda = !m ? '' : (MOEDAS_VIAGEM[m.codigo] ? m.codigo : 'outra');
+      document.getElementById('inputOutraMoeda').value = (m && grupoFormMoeda === 'outra') ? m.nome : '';
+      document.getElementById('chkViagemInternacional').checked = !!m;
+      const travada = moedaDoGrupoTravada(g);
+      document.getElementById('chkViagemInternacional').disabled = travada;
+      document.querySelectorAll('#seletorMoedaGrupo [data-moeda]').forEach(b => { b.disabled = travada; });
+      document.getElementById('inputOutraMoeda').disabled = travada;
+      const nota = document.getElementById('notaMoedaFixa');
+      nota.textContent = travada ? 'A moeda não muda depois que a carteira teve movimento.' : '';
+      nota.classList.toggle('escondido', !travada);
+      grupoFormPessoas = (g && Array.isArray(g.participantes)) ? g.participantes.slice() : [];
+      // pessoas: recolhido por padrão; já aberto se o grupo tem gente
+      document.getElementById('wrapPessoasGrupo').classList.toggle('escondido', !grupoFormPessoas.length);
+      document.getElementById('linkPessoasGrupo').classList.toggle('escondido', grupoFormPessoas.length > 0);
+      atualizarBlocoMoeda();
+      renderizarPessoasGrupo();
+      document.getElementById('modalNovoGrupo').classList.remove('escondido');
+      if (!g && matchMedia('(min-width: 700px)').matches) document.getElementById('inputNomeGrupo').focus();
+    }
+
+    function atualizarBlocoMoeda() {
+      const ligado = document.getElementById('chkViagemInternacional').checked;
+      document.getElementById('blocoMoedaGrupo').classList.toggle('escondido', !ligado);
+      document.querySelectorAll('#seletorMoedaGrupo [data-moeda]').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.moeda === grupoFormMoeda ? 'true' : 'false');
+      });
+      document.getElementById('inputOutraMoeda').classList.toggle('escondido', grupoFormMoeda !== 'outra');
+    }
+
+    function escolherMoedaGrupo(codigo) {
+      grupoFormMoeda = codigo;
+      atualizarBlocoMoeda();
+      if (codigo === 'outra') document.getElementById('inputOutraMoeda').focus();
+    }
+
+    function mostrarPessoasGrupo() {
+      document.getElementById('linkPessoasGrupo').classList.add('escondido');
+      document.getElementById('wrapPessoasGrupo').classList.remove('escondido');
+      renderizarPessoasGrupo();
+    }
+
+    // Só quem o app já conhece (contatos de cobrança e quem já apareceu num
+    // empréstimo). A janela não cadastra ninguém.
+    function renderizarPessoasGrupo() {
+      const box = document.getElementById('listaPessoasGrupo');
+      if (!box) return;
+      const todos = nomesConhecidos();
+      // quem está no grupo e saiu dos contatos continua aqui, pra poder tirar
+      grupoFormPessoas.forEach(n => { if (!todos.some(t => textoSeguro(t) === textoSeguro(n))) todos.push(n); });
+      if (!todos.length) {
+        box.innerHTML = '<p class="nota-opcao" style="margin:0;">Nenhum contato ainda. Cadastre em Ajustes → Contatos de cobrança.</p>';
+        return;
+      }
+      const marcado = n => grupoFormPessoas.some(p => textoSeguro(p) === textoSeguro(n));
+      box.innerHTML = todos.map(n => `<button type="button" class="chip-destino${marcado(n) ? ' on' : ''}"
+          aria-pressed="${marcado(n) ? 'true' : 'false'}" data-pessoa="${esc(n)}"
+          onclick="alternarPessoaGrupo(this.dataset.pessoa)">${marcado(n) ? '✓ ' : ''}${esc(n)}</button>`).join('');
+    }
+
+    function alternarPessoaGrupo(nome) {
+      const fora = grupoFormPessoas.filter(p => textoSeguro(p) !== textoSeguro(nome));
+      grupoFormPessoas = fora.length < grupoFormPessoas.length ? fora : grupoFormPessoas.concat(nome);
+      renderizarPessoasGrupo();
+    }
+
+    function moedaDaJanela() {
+      if (!document.getElementById('chkViagemInternacional').checked) return null;
+      if (grupoFormMoeda === 'outra') {
+        const nome = document.getElementById('inputOutraMoeda').value.trim().replace(/\s+/g, ' ');
+        if (!nome) return { erro: 'Escreva o nome da moeda.' };
+        return { codigo: '', nome, unidade: nome.toLowerCase(), singular: nome.toLowerCase(), curto: nome, casas: 2, prefixo: '' };
+      }
+      if (MOEDAS_VIAGEM[grupoFormMoeda]) return Object.assign({}, MOEDAS_VIAGEM[grupoFormMoeda]);
+      return { erro: 'Escolha a moeda da viagem.' };
+    }
+
+    function salvarNovoGrupo() {
+      const nome = document.getElementById('inputNomeGrupo').value.trim().replace(/\s+/g, ' ');
+      if (!nome) { avisar('semNome', 'O grupo precisa de um nome.'); return; }
+      const g0 = grupoFormId ? grupos.find(x => x.id === grupoFormId) : null;
+      const travada = moedaDoGrupoTravada(g0);
+      const moeda = travada ? g0.moeda : moedaDaJanela();
+      if (moeda && moeda.erro) { avisar('semNome', moeda.erro); return; }
+      const pessoas = nomesEmprestimo(grupoFormPessoas.join(', '));
+
+      if (g0) {
+        const renomeou = g0.nome !== nome;
+        g0.nome = nome;
+        if (!travada) {
+          if (moeda) g0.moeda = moeda;
+          else { delete g0.moeda; delete g0.carteira; }
+        }
+        if (pessoas.length) g0.participantes = pessoas; else delete g0.participantes;
+        // o nome também mora nos lançamentos vinculados
+        if (renomeou) lancamentos.forEach(l => { if (l.grupoViagemId === g0.id) l.grupoViagemNome = nome; });
+        // e no nome da carteira, que é a "conta" dos gastos na moeda de fora
+        if (g0.moeda) renomearCarteira(g0, nomeDeCarteiraNovo(g0));
+        salvarGrupos();
+        salvarLocalStorage();
+        fecharModal('modalNovoGrupo');
+        renderizarDashboard();
+        renderizarGrupos();
+        renderizarLancamentos();
+        popularSelectGrupos(document.getElementById('grupoViagem').value);
+        popularSelectsContas();   // a carteira entra (ou sai) da lista de contas
+        abrirModalGrupo(g0.id);   // o detalhe aberto atrás já mostra o que mudou
+        return;
+      }
+
+      const g = { id: 'gr' + Date.now(), nome, status: 'aberto', dataCriacao: obterDataBrasilia() };
+      if (moeda) { g.moeda = moeda; g.carteira = nomeDeCarteiraNovo(g); }
+      if (pessoas.length) g.participantes = pessoas;
+      grupos.push(g);
+      if (g.carteira) popularSelectsContas();
       salvarGrupos();
-      salvarLocalStorage();
-      fecharModal('modalRenomearGrupo');
-      fecharModal('modalPanorama');
-      renderizarDashboard();
       renderizarGrupos();
-      renderizarLancamentos();
+      const depois = grupoFormDepois;
+      grupoFormDepois = null;
+      fecharModal('modalNovoGrupo');
+      popularSelectGrupos(depois ? g.id : document.getElementById('grupoViagem').value);
+      if (depois) depois(g);
+    }
+
+    /* CARTEIRA DE CÂMBIO
+       Grupo de viagem com moeda de fora tem uma carteira: o dinheiro já trocado.
+       Ela funciona como uma conta em REAIS com nome próprio ("Pesos · Chile
+       2027"): comprar câmbio é transferência da conta pra carteira (o saldo
+       total não muda), e gasto na moeda sai dela pelo custo médio. Por ser uma
+       "conta" de nome único, o saldo por conta, o resumo e o relatório já a
+       enxergam sem código à parte. Em pesos, o saldo dela é a soma das compras
+       menos os gastos e as trocas de volta. */
+    function grupoDaCarteira(nome) {
+      return nome ? grupos.find(g => g.moeda && g.carteira === nome) || null : null;
+    }
+
+    function nomeDeCarteiraNovo(g) {
+      const curto = (g.moeda && g.moeda.curto) || 'Carteira';
+      const base = curto.charAt(0).toUpperCase() + curto.slice(1) + ' · ' + g.nome;
+      const usado = n => contas.some(c => c.nome === n) || grupos.some(o => o !== g && o.carteira === n);
+      let nome = base, k = 2;
+      while (usado(nome)) nome = base + ' (' + (k++) + ')';
+      return nome;
+    }
+
+    // Renomear o grupo renomeia a carteira em todo lugar onde ela é "conta"
+    function renomearCarteira(g, novo) {
+      const velho = g.carteira;
+      if (velho === novo) return;
+      if (!velho) { g.carteira = novo; popularSelectsContas(); return; }
+      g.carteira = novo;
+      const trocar = l => { if (l.conta === velho) l.conta = novo; };
+      lancamentos.forEach(trocar);
+      lixeira.forEach(trocar);
+      transferencias.forEach(t => {
+        if (t.origem === velho) t.origem = novo;
+        if (t.destino === velho) t.destino = novo;
+      });
+      salvarTransferencias(); salvarLixeira();
+      popularSelectsContas();
+    }
+
+    function carteiraTemMovimento(g) {
+      if (!g || !g.carteira) return false;
+      return transferencias.some(t => t.origem === g.carteira || t.destino === g.carteira)
+        || lancamentos.some(l => l.conta === g.carteira);
+    }
+
+    function casasDaMoeda(m) { return m && m.casas != null ? m.casas : 2; }
+
+    // 350 -> "350 pesos"; 1 -> "1 peso"; 25.5 -> "25,50 dólares"
+    function fmtNaMoeda(n, m) {
+      const casas = casasDaMoeda(m);
+      const inteiro = Math.abs(n - Math.round(n)) < 1e-9;
+      const txt = Number(n).toLocaleString('pt-BR', { minimumFractionDigits: inteiro ? 0 : casas, maximumFractionDigits: casas });
+      const un = Math.abs(n) === 1 ? (m.singular || m.unidade) : m.unidade;
+      return txt + ' ' + (un || '');
+    }
+
+    // Peso vale fração de centavo: a cotação mostra 4 casas quando é menor que R$ 1
+    function fmtCotacao(c) {
+      if (!(c > 0)) return '—';
+      return 'R$ ' + c.toLocaleString('pt-BR', { minimumFractionDigits: c < 1 ? 4 : 2, maximumFractionDigits: c < 1 ? 4 : 2 });
+    }
+
+    function arredondarCentavos(v) { return Math.round(v * 100) / 100; }
+
+    /* O estado da carteira AGORA, em moeda e em reais. A cotação média é o
+       custo médio do que sobrou (reais ÷ moeda): cada gasto sai por ela, e por
+       isso a carteira chega a zero nos dois ao mesmo tempo. `ignorarId` tira um
+       lançamento da conta (o que está sendo editado). */
+    function estadoDaCarteira(g, ignorarId) {
+      let moeda = 0, reais = 0, ultimaCotacao = 0, ultimaData = '', compras = 0;
+      const movimentos = [];
+      transferencias.forEach(t => {
+        if (t.moedaValor == null) return;
+        const v = parseVal(t.valor);
+        if (t.destino === g.carteira) {
+          moeda += t.moedaValor; reais += v; compras++;
+          if ((t.data || '') >= ultimaData) { ultimaData = t.data || ''; ultimaCotacao = t.cotacao || (v / t.moedaValor); }
+          movimentos.push({ tipo: 'compra', t });
+        } else if (t.origem === g.carteira) {
+          moeda -= t.moedaValor; reais -= v;
+          movimentos.push({ tipo: 'volta', t });
+        }
+      });
+      lancamentos.forEach(l => {
+        if (l.conta !== g.carteira || l.id === ignorarId) return;
+        const sinal = l.tipo === 'receita' ? 1 : -1;
+        if (l.valorMoeda != null) moeda += sinal * l.valorMoeda;
+        reais += sinal * parseVal(l.valor);
+      });
+      const temMoeda = moeda > 1e-9;
+      const media = temMoeda && reais > 0 ? reais / moeda : ultimaCotacao;
+      movimentos.sort((a, b) => ((a.t.data || '') < (b.t.data || '') ? -1 : 1));
+      return { moeda, reais: arredondarCentavos(reais), media, ultimaCotacao, compras, movimentos };
+    }
+
+    /* Quanto um gasto de `valorMoeda` custa em reais, saindo desta carteira.
+       Gasto que esvazia a carteira leva o resto dos reais (sem sobra de
+       centavo). Gasto maior que a carteira: o que ela tem sai pelo custo médio
+       e o que faltou, pela cotação da última compra — e o formulário avisa. A
+       carteira fica negativa até você lançar a compra esquecida; lançada a
+       compra, ela volta a zero. */
+    function custoNaCarteira(g, valorMoeda, ignorarId) {
+      const est = estadoDaCarteira(g, ignorarId);
+      if (!(est.ultimaCotacao > 0)) return { semCompra: true, est };
+      if (Math.abs(valorMoeda - est.moeda) < 1e-9 && est.reais > 0) {
+        return { reais: est.reais, cotacao: est.media, est };
+      }
+      if (valorMoeda > est.moeda + 1e-9) {
+        // o que a carteira tem sai pelo custo dela; só o que faltou vai pela última compra
+        const coberto = Math.max(est.moeda, 0);
+        const falta = valorMoeda - coberto;
+        const reais = arredondarCentavos((coberto > 0 ? Math.max(est.reais, 0) : 0) + falta * est.ultimaCotacao);
+        return { reais, cotacao: reais / valorMoeda, falta, est };
+      }
+      return { reais: arredondarCentavos(valorMoeda * est.media), cotacao: est.media, est };
+    }
+
+    // Campo de valor na moeda de fora: só dígitos, com as casas da moeda
+    function mascaraNaMoeda(campo, m) {
+      const dig = campo.value.replace(/\D/g, '');
+      if (!dig) { campo.value = ''; return; }
+      const casas = casasDaMoeda(m);
+      const n = parseInt(dig, 10) / Math.pow(10, casas);
+      campo.value = (m.prefixo ? m.prefixo + ' ' : '') + n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    }
+
+    function lerValorNaMoeda(texto, m) {
+      const dig = String(texto || '').replace(/\D/g, '');
+      if (!dig) return 0;
+      return parseInt(dig, 10) / Math.pow(10, casasDaMoeda(m));
+    }
+
+    function valorParaCampoNaMoeda(n, m) {
+      const campo = { value: String(Math.round(n * Math.pow(10, casasDaMoeda(m)))) };
+      mascaraNaMoeda(campo, m);
+      return campo.value;
     }
 
     function excluirGrupoAtual() {
       const g = grupos.find(x => x.id === grupoModalAtualId);
       if (!g) return;
-      if (!confirm('Excluir o grupo "' + g.nome + '"? Os lançamentos continuam salvos, só perdem o vínculo com ele.')) return;
+      const avisoCarteira = carteiraTemMovimento(g)
+        ? ' A carteira "' + g.carteira + '" continua no seu saldo, com as compras e os gastos que já tem.'
+        : '';
+      if (!confirm('Excluir o grupo "' + g.nome + '"? Os lançamentos continuam salvos, só perdem o vínculo com ele.' + avisoCarteira)) return;
       grupos = grupos.filter(x => x.id !== grupoModalAtualId);
       lancamentos.forEach(l => {
         if (l.grupoViagemId === grupoModalAtualId) { l.grupoViagemId = ''; l.grupoViagemNome = ''; }
@@ -20491,6 +21457,7 @@
       renderizarGrupos();
       renderizarLancamentos();
       popularSelectGrupos('');
+      if (g.carteira) popularSelectsContas();
     }
 /* =========================================
    SISTEMA DE LANÇAMENTO POR VOZ (NLP Simples)
@@ -21160,13 +22127,21 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.11.18-2';
+    const APP_VERSION = '2026.12.02-1';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.02-1', data: '02/12/2026', itens: [
+        'Ajustes mais enxuto: Aparência, Acessibilidade (modo, letra, contraste e gesto), Sons e Ordem dos cards viraram um card só, "Preferências", com cada assunto recolhível. Os botões de ajuda (tutorial, como salvar uma cópia, como instalar) foram pro card Manual e novidades.',
+        'Grupo novo agora abre uma janela, no lugar da caixinha de texto: nome, e se quiser, "Viagem internacional" com a moeda (Peso chileno, Dólar, Euro ou outra) e "+ adicionar pessoas". O botão Renomear do grupo virou Editar, com tudo isso.',
+        'Pessoas no grupo: gasto vinculado a um grupo com gente já vem dividido com elas (meio a meio com uma pessoa, em partes iguais com várias). É só desmarcar no "empréstimo" quem não entra naquele gasto. Grupo sem pessoas funciona como sempre.',
+        'Carteira de câmbio: em viagem com moeda de fora, o detalhe do grupo tem a carteira. "Comprar pesos" tira os reais de uma conta e guarda a cotação de cada compra (é transferência, não gasto). No lançamento, escolha a carteira em Conta / Cartão e digite em pesos: o app converte pela cotação média e mostra quanto sobra.',
+        'A carteira conta no seu saldo, como uma conta. Sobrou moeda? "Trocar de volta" devolve pra uma conta, e a diferença pro que os pesos custaram vira "Perda no câmbio" (ou "Ganho no câmbio") no grupo.',
+        'Ajustes de saldo: toque num ajuste pra corrigir o valor digitado errado (o mesmo ajuste é refeito, sem criar outro) ou pra excluir e desfazer.'
+      ] },
       { versao: '2026.11.18-2', data: '18/11/2026', itens: [
         'Cobrança com cara de gente: ao tocar em Cobrar, abre uma janela com o tom, a mensagem pronta (dá pra editar) e os botões "Outra versão" e "Abrir no WhatsApp". Nada é enviado sozinho.',
         'Quatro tons: Leve, Neutro, Zoeira e Firme. O app sugere pela quantidade de cobranças sem pagamento (1ª leve, 2ª mais direta, 3ª em diante firme, contando os "+1 mês"), e quem escolhe é você.',

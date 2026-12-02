@@ -50,9 +50,9 @@ iniciar('18 · letra, modo simples, tema fofo e ajuda', async t => {
     && localStorage.getItem('meu_financeiro_tutorial_visto_v1') === '1'), 'Pular fecha e não pergunta de novo');
   await t.recarregar(p);
   t.ok(await p.evaluate(() => document.getElementById('modalTutorial').classList.contains('escondido')), 'recarregar o app não reabre o tutorial');
-  await p.evaluate(() => { __aba('abaConfig'); document.querySelector('#corpo-acessibilidade .botoes-ajuda button').click(); });
+  await p.evaluate(() => { __aba('abaConfig'); document.querySelector('#corpo-manual #botoesAjuda button').click(); });
   t.ok(await p.evaluate(() => !document.getElementById('modalTutorial').classList.contains('escondido') && __texto('#passoTutorial') === '1 de 4'),
-    'dá pra rever o tutorial em Ajustes → Letra, modo e ajuda');
+    'dá pra rever o tutorial em Ajustes → Manual e novidades → Ajuda');
   await p.evaluate(() => fecharTutorial());
 
   // quem já usa o app (tem lançamento) não leva aula

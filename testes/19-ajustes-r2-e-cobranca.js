@@ -57,7 +57,8 @@ iniciar('19 · ajustes da rodada 2 e agente de cobrança', async t => {
 
   t.secao('ORDEM DE AJUSTES');
   const ordem = await p.evaluate(() => [...document.querySelectorAll('#abaConfig > .card h3')].map(h => h.textContent.trim()));
-  const esperada = ['Contas e categorias', 'Grupos de investimento', 'Contatos de cobrança', 'Letra, modo e ajuda', 'Aparência', 'Sons', 'Ordem dos cards'];
+  // (rodada de 01/12: Letra/modo, Aparência, Sons e Ordem dos cards viraram o card Preferências)
+  const esperada = ['Contas e categorias', 'Grupos de investimento', 'Contatos de cobrança', 'Preferências', 'Lançamentos excluídos', 'Manual e novidades', 'Backup e restauração'];
   t.ok(esperada.every((x, i) => ordem[i] === x), 'Ajustes na ordem nova: ' + ordem.slice(0, 7).join(' · '));
 
   t.secao('TEMAS: 10, ESCUROS À ESQUERDA E CLAROS À DIREITA');
@@ -95,9 +96,9 @@ iniciar('19 · ajustes da rodada 2 e agente de cobrança', async t => {
     const botoes = [...document.querySelectorAll('#seletorAbaOrdem button')].map(b => b.textContent.trim());
     escolherAbaDaOrdem('abaFaturas');
     return { faturas, graficos, botoes, velhos: !!document.getElementById('corpo-ordemFaturas') || !!document.getElementById('corpo-ordemGraficos'),
-      cards: [...document.querySelectorAll('#abaConfig > .card h3')].filter(h => /Ordem dos cards|Cards da aba/.test(h.textContent)).length };
+      cards: [...document.querySelectorAll('#abaConfig > .card h3, #abaConfig .titulo-pref')].filter(h => /Ordem dos cards|Cards da aba/.test(h.textContent)).length };
   });
-  t.ok(ordemCards.cards === 1 && !ordemCards.velhos && ordemCards.botoes.join('|') === 'Faturas|Gráficos', 'um card "Ordem dos cards" com o seletor Faturas | Gráficos no topo');
+  t.ok(ordemCards.cards === 1 && !ordemCards.velhos && ordemCards.botoes.join('|') === 'Faturas|Gráficos', 'uma seção "Ordem dos cards" só, com o seletor Faturas | Gráficos no topo');
   t.ok(ordemCards.faturas.slice(0, 5).join(',') === 'grupos,fixos,emprestimos,pagamentoFatura,lancamentosMes' && ordemCards.graficos.slice(0, 2).join(',') === 'metas,indicadores',
     'a ordem que já estava salva em cada aba continua a mesma');
 

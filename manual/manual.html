@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.11.18-2 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.02-1 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -106,7 +106,7 @@
       <strong>Instale na tela inicial.</strong> Abra o link no Chrome → menu <code>⋮</code> → <em>Instalar app</em> (ou <em>Adicionar à tela inicial</em>).
       Assim ele vira um ícone como qualquer outro app, abre em tela cheia e funciona offline. No iPhone: botão de
       compartilhar → <em>Adicionar à Tela de Início</em>. O passo a passo também está no app, em
-      <strong>Ajustes → Letra, modo e ajuda → Como pôr o app na tela inicial</strong>.
+      <strong>Ajustes → Manual e novidades → Como pôr o app na tela inicial</strong>.
     </div>
   </div>
 </section>
@@ -135,7 +135,7 @@
       de uma aba encostavam nos da outra.
       <br><br>Embaixo das abas aparece a dica <em>“arraste o dedo pro lado na tela pra trocar de aba”</em>.
       Ela some na primeira vez que você usa o gesto (ou no ✕). Se o gesto atrapalhar — trocar de aba
-      sem querer ao rolar a tela —, desligue em <strong>Ajustes → Letra, modo e ajuda</strong>: aí só
+      sem querer ao rolar a tela —, desligue em <strong>Ajustes → Preferências → Acessibilidade</strong>: aí só
       troca tocando no nome.
     </div>
     <div class="nota">
@@ -1167,6 +1167,54 @@
     <p>Crie um grupo (“Viagem Ubatuba”, “Aniversário”, “Reforma”) e marque os gastos que pertencem a ele
        na hora de lançar. O app soma tudo, mostra por categoria e permite fechar o grupo quando acabar.</p>
     <p>Funciona junto com os empréstimos: se você pagou a pousada e vai dividir depois, marque as duas coisas.</p>
+    <h3>Criar e editar um grupo</h3>
+    <p>O <strong>+ Novo grupo</strong> abre uma janela. Só o <strong>nome</strong> é obrigatório; o resto fica
+       fora do caminho de quem quer só um rótulo pra somar gastos:</p>
+    <ul>
+      <li><strong>Viagem internacional</strong> — ligando, aparece a moeda: <em>Peso chileno</em>, <em>Dólar</em>,
+          <em>Euro</em> ou <em>Outra</em> (você escreve o nome). O grupo ganha uma carteira de câmbio (veja abaixo).</li>
+      <li><strong>+ adicionar pessoas</strong> — um link discreto que mostra os seus contatos de cobrança pra marcar
+          quem vai junto. Não cadastra ninguém novo: quem não está lá entra antes por Ajustes → Contatos de cobrança.</li>
+    </ul>
+    <p>Dentro do grupo, o botão <strong>Editar</strong> (era <em>Renomear</em>) abre a mesma janela: dá pra trocar
+       o nome, pôr ou tirar pessoas e, enquanto a carteira não tiver movimento, mudar a moeda.</p>
+    <div class="tela metade"><img src="img/grupo_novo.png" alt="Janela Novo grupo com viagem internacional e pessoas"></div>
+    <div class="legenda">A janela de grupo novo, com a viagem internacional ligada e uma pessoa marcada.</div>
+    <h3>Pessoas no grupo: o rateio já vem marcado</h3>
+    <p>Gasto novo vinculado a um grupo com pessoas já nasce dividido com elas, você incluído: com uma pessoa,
+       <strong>meio a meio</strong>; com várias, em <strong>partes iguais</strong>. O link do empréstimo mostra
+       quem está marcado (<em>empréstimo: Bia</em>).</p>
+    <p>Nem todo gasto da viagem é dividido: passagem cada um paga a sua, e a lembrancinha que você comprou pra
+       você é só sua. Nesses, toque no <em>empréstimo</em> e <strong>desmarque</strong> quem não entra — o gasto
+       continua no grupo, só não vira cobrança. Trocar de grupo troca as pessoas junto, virar receita tira o
+       rateio, e editar um gasto antigo nunca ganha rateio sozinho. Grupo sem pessoas funciona como sempre.</p>
+    <h3>Viagem com moeda de fora: a carteira de câmbio</h3>
+    <p>Grupo de viagem internacional tem uma <strong>carteira</strong>: o dinheiro que você já trocou. Ela aparece
+       no topo do detalhe do grupo, com o saldo na moeda, quanto isso vale em reais e a cotação média.</p>
+    <ul>
+      <li><strong>Comprar pesos</strong> (ou dólares, euros) — você diz de qual conta saiu, quantos reais e quanto
+          entrou na moeda; a cotação sai da divisão e fica guardada em cada compra. Não é gasto: é uma
+          <strong>transferência</strong> da conta pra carteira, e o seu saldo total não muda.</li>
+      <li><strong>Gastar na moeda</strong> — no lançamento, escolha a carteira em <em>Conta / Cartão</em>
+          (<em>Pesos · Chile 2027</em>). O grupo é vinculado sozinho, a Forma/Modo some (é dinheiro na mão) e o
+          Valor passa a ser em pesos, com a conta em reais logo embaixo: <em>≈ R$ 110,00 · cotação R$ 0,0055</em>.
+          O lançamento guarda os dois, e a lista mostra <em>20.000 pesos · cotação R$ 0,0055</em>.</li>
+      <li><strong>A cotação é a média</strong> do que está na carteira: duas compras, uma a R$ 0,0050 e outra a
+          R$ 0,0060, dão R$ 0,0055. Gastar tudo o que sobrou leva exatamente os reais que restavam.</li>
+      <li><strong>Gastou mais do que tinha?</strong> O app deixa lançar e avisa: o que a carteira tinha sai pela
+          média e o que faltou, pela cotação da última compra. Ela fica negativa até você lançar a compra de
+          câmbio esquecida.</li>
+      <li><strong>Trocar de volta</strong> — o que sobrou volta pra uma conta. Se os reais que voltaram forem
+          menos do que os pesos custaram, a diferença entra no grupo como a despesa <em>Perda no câmbio</em>
+          (ou a receita <em>Ganho no câmbio</em>, se voltou mais).</li>
+    </ul>
+    <p>Gasto no cartão de débito ou crédito lá fora continua como sempre: você lança em reais, na conta do
+       cartão, e vincula ao grupo. A carteira conta no seu saldo como uma conta (aparece no resumo do mês, com
+       os pesos ao lado). Encerrou a viagem? A carteira sai da lista de contas do lançamento, mas continua no
+       detalhe do grupo como histórico, e o <em>Trocar de volta</em> segue ali.</p>
+    <div class="tela metade"><img src="img/carteira_grupo.png" alt="Carteira de câmbio no detalhe do grupo"></div>
+    <div class="tela metade"><img src="img/carteira_lancamento.png" alt="Lançamento em pesos com a conversão em reais"></div>
+    <div class="legenda">A carteira no detalhe do grupo, com as duas compras, e um gasto lançado em pesos.</div>
     <div class="nota">
       <strong>Quem fechou sai da frente.</strong> Grupo encerrado dobra pra dentro de um bloco
       <strong>Grupos encerrados</strong>, no final do mesmo card — a viagem que ainda está rolando
@@ -1401,26 +1449,28 @@
     <ul>
       <li><strong>Contas e cartões</strong> — cadastre seus bancos, marque quais têm crédito e informe o dia de fechamento e vencimento de cada cartão. Isso é o que faz a fatura cair no mês certo.</li>
       <li><strong>Saldo inicial</strong> — dentro de cada conta. É quanto ela já tinha quando você começou a usar o app. Entra no saldo e em mais lugar nenhum: não vira receita, não aparece em “recebido”, nos gráficos nem nas perguntas. Pode ser negativo.</li>
-      <li><strong>Corrigir saldo</strong> — toque na conta em <em>Contas e cartões</em> e escolha <em>Corrigir saldo</em>. Você digita o saldo que o banco mostra agora e o app acerta a diferença sozinho, <strong>sem criar lançamento nenhum</strong>. É o jeito certo de fazer o app bater com a realidade — a antiga “receita de ajuste” mentia em recebido e nos gráficos só pra consertar um número. Também dá pra corrigir direto da aba Faturas: no resumo do mês, cada conta tem um <em>corrigir</em> ao lado (item 5).</li>
+      <li><strong>Corrigir saldo</strong> — toque na conta em <em>Contas e cartões</em> e escolha <em>Corrigir saldo</em>. Você digita o saldo que o banco mostra agora e o app acerta a diferença sozinho, <strong>sem criar lançamento nenhum</strong>. É o jeito certo de fazer o app bater com a realidade — a antiga “receita de ajuste” mentia em recebido e nos gráficos só pra consertar um número. Também dá pra corrigir direto da aba Faturas: no resumo do mês, cada conta tem um <em>corrigir</em> ao lado (item 5).
+      <br><br><strong>Digitou errado?</strong> Em <em>Ajustes de saldo</em> (o histórico dos ajustes), toque no ajuste: dá pra <strong>corrigir o valor</strong> — você põe o saldo certo do banco daquele dia e o mesmo ajuste é refeito, sem empilhar outro por cima — ou <strong>excluir</strong>, que desfaz o ajuste inteiro. A janela mostra antes como o saldo de hoje fica.</li>
       <li><strong>Categorias</strong> — crie, renomeie, reordene. Marque com ★ as que você mais usa para elas subirem no formulário.
           Ao <strong>excluir</strong> uma categoria que ainda tem lançamentos, o app pergunta o que fazer com eles:
           <em>mover para</em> outra categoria (os gastos fixos e consórcios vão junto, então os boletos futuros
           já nascem na nova) ou deixar os antigos com o nome velho no histórico. Categoria apagada
           não volta sozinha — só se você criar de novo com o mesmo nome.</li>
-      <li><strong>Letra, modo e ajuda</strong> — tamanho da letra, Modo Simples, alto contraste, o gesto de trocar de aba, o tutorial e os passo a passo (veja abaixo). Fica logo antes de Aparência.</li>
-      <li><strong>Ordem dos cards</strong> — um card só, com a aba escolhida no topo (<em>Faturas | Gráficos</em>). Arraste pelas listrinhas para deixar no topo o que você olha primeiro, e <strong>desmarque o card que você não usa</strong> pra ele sumir da aba. Nada é apagado: marcou de novo, ele volta, com tudo em dia. O card fixo de cada aba (Resumo, Período) não entra: ele é sempre o primeiro. Antes eram dois cards, um por aba; a ordem que você tinha salvo continua a mesma.
+      <li><strong>Preferências</strong> — um card só com quatro partes recolhidas, que abrem e fecham cada uma por si: <em>Aparência</em> (temas e travar o zoom), <em>Acessibilidade</em> (Modo Simples, tamanho da letra, alto contraste e o gesto de trocar de aba), <em>Sons</em> e <em>Ordem dos cards</em>. Eram quatro cards; tudo continua funcionando igual, só mais junto. Fechado, a Acessibilidade mostra o modo e a letra em uso.</li>
+      <li><strong>Manual e novidades</strong> — o manual em PDF, o que mudou em cada versão e, embaixo, a <strong>Ajuda</strong>: ver o tutorial de novo, como salvar uma cópia dos dados e como pôr o app na tela inicial.</li>
+      <li><strong>Ordem dos cards</strong> — dentro de Preferências, com a aba escolhida no topo (<em>Faturas | Gráficos</em>). Arraste pelas listrinhas para deixar no topo o que você olha primeiro, e <strong>desmarque o card que você não usa</strong> pra ele sumir da aba. Nada é apagado: marcou de novo, ele volta, com tudo em dia. O card fixo de cada aba (Resumo, Período) não entra: ele é sempre o primeiro. Antes eram dois cards, um por aba; a ordem que você tinha salvo continua a mesma.
       <br><br><em>Investimentos</em> não tem essa tela: os aportes e consórcios são uma lista só (ver capítulo 13), ordenada pela atividade mais recente. Cada item vem <strong>recolhido</strong>, com o valor no cabeçalho; toque pra abrir os detalhes.</li>
       <li><strong>Grupos de investimento</strong> — Tesouro, fundos, poupança, ações: cada grupo vira um card na aba <em>Investim.</em> Fica logo depois de <em>Contas e cartões</em> porque é o mesmo assunto — o cadastro de onde o dinheiro mora.</li>
       <li><strong>Contatos de cobrança</strong> — a agenda de quem você empresta, com gênero, apelido e relação de cada um (item 9). Cadastre pelo <em>+ Novo contato</em> (o telefone é opcional: sem ele a pessoa existe igual, só não dá pra abrir o WhatsApp) e depois é só escolher o nome na hora do lançamento. Quem você já emprestou antes aparece aqui sozinho, vindo do histórico.</li>
-      <li><strong>Travar o zoom</strong> — dentro de <em>Aparência</em>. No iPhone um toque duplo sem querer dá zoom e, com o app instalado na tela inicial, não existe barra de endereço pra desfazer: a tela fica torta até você ajustar com os dedos. Ligando isso, a tela para de dar zoom. Vale só naquele aparelho, e vem desligado — quem usa o zoom pra enxergar melhor não perde nada.</li>
-      <li><strong>Aparência</strong> — dez temas, em duas colunas: os <strong>escuros</strong> à esquerda (Escuro, Índigo, Floresta, Violeta e o novo <strong>Grafite</strong>, cinza-chumbo com destaque âmbar) e os <strong>claros</strong> à direita (Claro, Sépia, Papel, Rosa e Fofo). Vale só neste aparelho: não entra no backup, então quem receber seus dados continua com o tema dele. Atualizar o app não troca o tema que você escolheu.</li>
-      <li><strong>Sons</strong> — som ao salvar receita, despesa e transferência. Cada tipo é uma parte recolhida, que mostra no título o que está escolhido (<em>Despesa — Moeda caindo</em>); toque pra abrir (veja abaixo). Ali também fica o <strong>vibrar ao salvar</strong>: um toque seco pra despesa, dois pra transferência, e uma vibração mais longa e oscilante pra receita — dá pra saber o que entrou sem olhar a tela, com o som desligado.</li>
+      <li><strong>Travar o zoom</strong> — em <em>Preferências → Aparência</em>. No iPhone um toque duplo sem querer dá zoom e, com o app instalado na tela inicial, não existe barra de endereço pra desfazer: a tela fica torta até você ajustar com os dedos. Ligando isso, a tela para de dar zoom. Vale só naquele aparelho, e vem desligado — quem usa o zoom pra enxergar melhor não perde nada.</li>
+      <li><strong>Aparência</strong> — em Preferências. Dez temas, em duas colunas: os <strong>escuros</strong> à esquerda (Escuro, Índigo, Floresta, Violeta e o novo <strong>Grafite</strong>, cinza-chumbo com destaque âmbar) e os <strong>claros</strong> à direita (Claro, Sépia, Papel, Rosa e Fofo). Vale só neste aparelho: não entra no backup, então quem receber seus dados continua com o tema dele. Atualizar o app não troca o tema que você escolheu.</li>
+      <li><strong>Sons</strong> — em Preferências. Som ao salvar receita, despesa e transferência. Cada tipo é uma parte recolhida, que mostra no título o que está escolhido (<em>Despesa — Moeda caindo</em>); toque pra abrir (veja abaixo). Ali também fica o <strong>vibrar ao salvar</strong>: um toque seco pra despesa, dois pra transferência, e uma vibração mais longa e oscilante pra receita — dá pra saber o que entrou sem olhar a tela, com o som desligado.</li>
       <li><strong>Lançamentos excluídos</strong> — a lixeira. Tudo que você apaga fica guardado aqui com data e volta inteiro pelo botão <em>restaurar</em>. Guarda os últimos 30.</li>
       <li><strong>Manual e novidades</strong> — este manual em PDF, sempre na versão do app que está no seu celular, e a lista do que mudou em cada atualização (veja abaixo).</li>
       <li><strong>Backup e restauração</strong> — o item mais importante desta lista. Ali também aparece quanto as fotos ocupam.</li>
     </ul>
     <div class="tela metade"><img src="img/temas.png" alt="Aparência com os temas escuros à esquerda e os claros à direita"></div>
-    <div class="tela metade"><img src="img/cards_ligar.png" alt="Card Ordem dos cards com o seletor de aba e um card desmarcado"></div>
+    <div class="tela metade"><img src="img/cards_ligar.png" alt="Ordem dos cards, dentro de Preferências, com o seletor de aba e um card desmarcado"></div>
     <div class="legenda">Os temas em duas colunas, e a Ordem dos cards com Empréstimos desmarcado: some da aba Faturas, sem perder nada.</div>
     <div class="nota">
       <strong>A mesma pessoa cadastrada duas vezes?</strong> É a herança de quando o nome era
@@ -1474,7 +1524,7 @@
     </div>
     <div class="tela metade"><img src="img/backup_fotos.png" alt="Card de backup com o espaço das fotos"></div>
     <div class="tela metade"><img src="img/guia_backup.png" alt="Passo a passo para salvar uma cópia dos dados"></div>
-    <div class="legenda">O espaço das fotos e o passo a passo <em>Salve uma cópia dos seus dados</em>, que abre pelo <em>como?</em> da faixa ou em Letra, modo e ajuda.</div>
+    <div class="legenda">O espaço das fotos e o passo a passo <em>Salve uma cópia dos seus dados</em>, que abre pelo <em>como?</em> da faixa ou na Ajuda, em Manual e novidades.</div>
     <div class="nota atencao">
       <strong>Restaurar pede confirmação.</strong> Antes de trocar os dados, o app mostra o que tem
       no arquivo (quantos lançamentos, gastos fixos e contas) e pergunta se pode substituir o que está
@@ -1485,9 +1535,9 @@
       pede pra exportar um backup. Pra ter ideia: um ano de uso dá perto de 1 MB, e o limite costuma
       ser de 5 MB ou mais.
     </div>
-    <h3>Letra, modo e ajuda</h3>
-    <p>Fica entre <em>Contatos de cobrança</em> e <em>Aparência</em>. Tudo nele vale só neste aparelho e <strong>não mexe nos seus dados</strong>.</p>
-    <div class="tela metade"><img src="img/acessibilidade.png" alt="Card Letra, modo e ajuda"></div>
+    <h3>Preferências: Acessibilidade e Ajuda</h3>
+    <p>A <em>Acessibilidade</em> é uma das partes do card <strong>Preferências</strong>, que fica logo depois de <em>Contatos de cobrança</em>. Tudo nela vale só neste aparelho e <strong>não mexe nos seus dados</strong>. Os botões de ajuda (tutorial e passo a passo) ficam em <em>Manual e novidades</em>.</p>
+    <div class="tela metade"><img src="img/acessibilidade.png" alt="Card Preferências com a parte Acessibilidade aberta"></div>
     <ul>
       <li><strong>Tamanho da letra</strong> — <em>Normal</em>, <em>Grande</em> (12% maior) ou <em>Extra grande</em>
           (25% maior). Cresce tudo junto, letra, botão e espaço, e a tela se reorganiza sem precisar rolar pro lado.</li>
@@ -1501,8 +1551,8 @@
           principal, e as bordas mais visíveis. Funciona em qualquer tema.</li>
       <li><strong>Trocar de aba arrastando o dedo</strong> — liga e desliga o gesto (item 2). Desligado, vale também
           pro gesto de trocar o mês no Resumo; aí as setas e o trilho de meses fazem esse papel.</li>
-      <li><strong>Ajuda</strong> — rever o tutorial, o passo a passo pra salvar uma cópia dos dados e o passo a passo
-          pra pôr o app na tela inicial (Android e iPhone).</li>
+      <li><strong>Ajuda</strong> — mora no card <em>Manual e novidades</em>: rever o tutorial, o passo a passo pra
+          salvar uma cópia dos dados e o passo a passo pra pôr o app na tela inicial (Android e iPhone).</li>
     </ul>
     <div class="tela metade"><img src="img/modo_simples.png" alt="Modo Simples na aba Meu mês"></div>
     <div class="legenda">O Modo Simples na aba Faturas (que vira <em>Meu mês</em>): Resumo e fatura na frente, o resto recolhido.</div>
@@ -1517,7 +1567,7 @@
     <h3>Manual e novidades</h3>
     <p>Este manual fica dentro do app, em <strong>Ajustes → Manual e novidades</strong>, e acompanha cada
        versão: quando o app atualiza, o PDF de lá já é o novo. Dentro do card aparece a versão que está
-       rodando no seu celular.</p>
+       rodando no seu celular, e embaixo ficam os botões de <strong>Ajuda</strong> (tutorial e passo a passo).</p>
     <div class="tela metade"><img src="img/manual_novidades.png" alt="Card Manual e novidades em Ajustes"></div>
     <div class="legenda">O card em Ajustes: baixar o PDF, ver o que mudou ou ler online.</div>
     <div class="nota">
@@ -1542,7 +1592,7 @@
     </div>
     <div class="tela metade"><img src="img/faixa_novidades.png" alt="Faixa de app atualizado na aba Lançamentos"></div>
     <h3>Sons</h3>
-    <p>Em <strong>Ajustes → Sons</strong>, cada tipo de lançamento é uma parte recolhida, com o nome e o som
+    <p>Em <strong>Ajustes → Preferências → Sons</strong>, cada tipo de lançamento é uma parte recolhida, com o nome e o som
        escolhido no título — dá pra ver tudo sem abrir nada. Aberta, ela tem o seu liga/desliga e os seus sons:
        sete de receita (da caixa registradora ao sininho), seis de despesa (moeda caindo, clique, bolha,
        carimbo, gaveta fechando, uh-oh) e quatro de transferência (vento, deslize, ping-pong, envelope).
@@ -1560,6 +1610,8 @@
     <div class="legenda">O saldo inicial fica no cadastro da conta, com a data a partir da qual vale.</div>
     <div class="tela metade"><img src="img/corrigir_saldo.png" alt="Corrigir saldo da conta"></div>
     <div class="legenda">Corrigir saldo: você digita o que o banco mostra e o app acerta a diferença, sem criar lançamento.</div>
+    <div class="tela metade"><img src="img/ajuste_editar.png" alt="Corrigir um ajuste de saldo digitado errado"></div>
+    <div class="legenda">Em Ajustes de saldo, tocar num ajuste: corrige o valor (o mesmo ajuste é refeito) ou exclui.</div>
     <div class="nota">
       <strong>Todo ajuste fica registrado.</strong> Justamente porque corrigir o saldo
       <em>não</em> cria lançamento — é o que torna a correção segura —, ela não deixava rastro:
