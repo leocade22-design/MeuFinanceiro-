@@ -1637,6 +1637,16 @@
                   em branco pra não mandar chave nenhuma.
                 </p>
               </div>
+              <div class="form-group" style="margin:14px 0 0;">
+                <label for="inputTetoPerdao">Perdoar diferença de até</label>
+                <input type="text" id="inputTetoPerdao" placeholder="R$ 5,00" inputmode="numeric" autocomplete="off"
+                       oninput="mascaraMoeda(this)" onchange="salvarTetoPerdao()" onblur="salvarTetoPerdao()">
+                <p style="color:var(--texto-fraco);font-size:11.5px;margin-top:7px;line-height:1.45;">
+                  Num pagamento de empréstimo que veio um pouco a menos (deve R$ 48,50, pagou
+                  R$ 45,00), dá pra perdoar o que faltou e fechar tudo, até esse valor. Zero
+                  desliga.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -3017,6 +3027,12 @@
         <input type="checkbox" id="chkDiferencaAbater" onchange="atualizarPreviaAbatimento()">
         <span id="rotuloDiferencaAbater"></span>
       </label>
+      <!-- Pagou a menos, mas pouco (até o teto de Meus dados): dá pra perdoar o
+           que faltou e fechar tudo, sem virar receita nem despesa -->
+      <label class="check-credito escondido" id="wrapPerdoarAbater">
+        <input type="checkbox" id="chkPerdoarAbater" onchange="atualizarPreviaAbatimento()">
+        <span id="rotuloPerdoarAbater"></span>
+      </label>
       <div style="display:flex;gap:10px;">
         <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalAbaterValor')">Cancelar</button>
         <button type="button" class="btn-salvar" id="btnConfirmarAbater" style="flex:1;margin:0;" onclick="confirmarAbatimento()">Confirmar</button>
@@ -3034,16 +3050,23 @@
       <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;">Não entra nas receitas/despesas nem nos gráficos — é só dinheiro mudando de conta.</p>
       <div class="form-group">
         <label for="transfOrigem">De</label>
-        <select id="transfOrigem"></select>
+        <select id="transfOrigem" onchange="atualizarTransferenciaCambio()"></select>
       </div>
       <div class="form-group">
         <label for="transfDestino">Para</label>
-        <select id="transfDestino"></select>
+        <select id="transfDestino" onchange="atualizarTransferenciaCambio()"></select>
+      </div>
+      <!-- Com a carteira de uma viagem de um dos lados, vira câmbio: reais de um
+           lado, a moeda do outro, e a cotação sai da conta (ver calcularCambio) -->
+      <div class="form-group escondido" id="wrapTransfMoeda">
+        <label for="transfMoeda" id="labelTransfMoeda">Quanto entrou na carteira</label>
+        <input type="text" id="transfMoeda" inputmode="numeric" autocomplete="off" oninput="mascaraTransfMoeda(this)">
       </div>
       <div class="form-group">
-        <label for="transfValor">Valor</label>
-        <input type="text" id="transfValor" placeholder="R$ 0,00" oninput="mascaraMoeda(this)" inputmode="numeric">
+        <label for="transfValor" id="labelTransfValor">Valor</label>
+        <input type="text" id="transfValor" placeholder="R$ 0,00" oninput="mascaraMoeda(this); atualizarPreviaTransfCambio()" inputmode="numeric">
       </div>
+      <p id="previaTransfCambio" class="previa-carteira escondido" aria-live="polite" style="margin:-4px 2px 12px;"></p>
       <div class="form-group">
         <label for="transfData">Data</label>
         <input type="date" id="transfData">
@@ -8930,6 +8953,8 @@
       if (campoNome) campoNome.value = uiPrefs.meuNome || '';
       const campoPix = document.getElementById('inputChavePix');
       if (campoPix) campoPix.value = chavePix();
+      const campoTeto = document.getElementById('inputTetoPerdao');
+      if (campoTeto) campoTeto.value = fmtVal(tetoPerdao());
       atualizarExemploMeuNome();
       atualizarResumoMeusDados();
       const box = document.getElementById('listaContatos');
@@ -10743,6 +10768,11 @@
     // ela nunca foi paga de verdade se o dinheiro não existe mais.
     function reabrirCobrancaDoReembolso(l) {
       if (!l.reembolsoDe) return;
+      // o perdão que este pagamento deu em outras compras volta a ser dívida
+      (l.perdoouEm || []).forEach(id => {
+        const outra = lancamentos.find(x => x.id === id);
+        if (outra) desfazerQuitacaoPor(outra, l.id);
+      });
       const original = lancamentos.find(x => x.id === l.reembolsoDe);
       if (!original) return;
       if (desfazerQuitacaoPor(original, l.id)) return;
@@ -11025,12 +11055,97 @@
     function abrirModalTransferencia() {
       const selO = document.getElementById('transfOrigem');
       const selD = document.getElementById('transfDestino');
-      selO.innerHTML = contas.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
-      selD.innerHTML = contas.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
+      const opcoes = lista => lista.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      const carteiras = lista => lista.length ? `<optgroup label="Carteira da viagem">${opcoes(lista)}</optgroup>` : '';
+      /* CARTEIRA DA VIAGEM NA TRANSFERÊNCIA
+         Comprar câmbio e trocar de volta são transferências: dá pra fazer daqui
+         também, além do atalho no detalhe do grupo. Como destino, só viagem em
+         aberto (é onde dá pra comprar); como origem, também viagem encerrada que
+         ainda tem moeda sobrando, pra trocar de volta. */
+      const viagens = grupos.filter(g => g.moeda && g.carteira);
+      const paraComprar = viagens.filter(g => g.status === 'aberto').map(g => g.carteira);
+      const paraTrocar = viagens.filter(g => g.status === 'aberto' || estadoDaCarteira(g).moeda > 1e-9).map(g => g.carteira);
+      const nomesContas = contas.map(c => c.nome);
+      selO.innerHTML = opcoes(nomesContas) + carteiras(paraTrocar);
+      selD.innerHTML = opcoes(nomesContas) + carteiras(paraComprar);
       if (contas.length > 1) selD.selectedIndex = 1;
       document.getElementById('transfValor').value = '';
+      document.getElementById('transfMoeda').value = '';
       document.getElementById('transfData').value = obterDataBrasilia();
+      cambioDaTransferencia = null;
+      atualizarTransferenciaCambio();
       document.getElementById('modalTransferencia').classList.remove('escondido');
+    }
+
+    // { g, volta } quando a transferência é câmbio; null quando é entre contas
+    let cambioDaTransferencia = null;
+
+    function modoCambioDaTransferencia() {
+      const gO = grupoDaCarteira(document.getElementById('transfOrigem').value);
+      const gD = grupoDaCarteira(document.getElementById('transfDestino').value);
+      if (gD && !gO) return { g: gD, volta: false };
+      if (gO && !gD) return { g: gO, volta: true };
+      if (gO && gD) return { g: gD, volta: false, duasCarteiras: true };
+      return null;
+    }
+
+    function atualizarTransferenciaCambio() {
+      const modo = modoCambioDaTransferencia();
+      const antes = cambioDaTransferencia;
+      const mudou = !antes !== !modo || (antes && modo && (antes.g.id !== modo.g.id || antes.volta !== modo.volta));
+      cambioDaTransferencia = modo;
+      const wrap = document.getElementById('wrapTransfMoeda');
+      const campoMoeda = document.getElementById('transfMoeda');
+      wrap.classList.toggle('escondido', !modo);
+      /* A ordem segue a do dinheiro: comprando, primeiro os reais que saíram e
+         depois a moeda que entrou; trocando de volta, o contrário. */
+      const grupoValor = document.getElementById('transfValor').closest('.form-group');
+      const previa = document.getElementById('previaTransfCambio');
+      if (modo && !modo.volta) { grupoValor.after(wrap); wrap.after(previa); }
+      else { grupoValor.before(wrap); grupoValor.after(previa); }
+      document.getElementById('labelTransfValor').textContent = !modo ? 'Valor'
+        : (modo.volta ? 'Quanto entrou em reais' : 'Quanto saiu em reais');
+      if (modo) {
+        const m = modo.g.moeda;
+        document.getElementById('labelTransfMoeda').textContent = modo.volta
+          ? 'Quantos ' + m.unidade + ' você trocou' : 'Quantos ' + m.unidade + ' entraram na carteira';
+        campoMoeda.placeholder = valorParaCampoNaMoeda(0, m);
+        if (mudou) {
+          // trocando de volta, já sugere o saldo inteiro da carteira, como no grupo
+          const est = estadoDaCarteira(modo.g);
+          campoMoeda.value = modo.volta && est.moeda > 0 ? valorParaCampoNaMoeda(est.moeda, m) : '';
+        }
+      }
+      atualizarPreviaTransfCambio();
+    }
+
+    function mascaraTransfMoeda(campo) {
+      if (cambioDaTransferencia) mascaraNaMoeda(campo, cambioDaTransferencia.g.moeda);
+      atualizarPreviaTransfCambio();
+    }
+
+    function lerCambioDaTransferencia() {
+      const modo = cambioDaTransferencia;
+      if (!modo) return null;
+      const reais = parseVal(document.getElementById('transfValor').value.replace('R$', '').trim()) || 0;
+      const qtd = lerValorNaMoeda(document.getElementById('transfMoeda').value, modo.g.moeda);
+      return calcularCambio(modo.g, modo.volta, reais, qtd);
+    }
+
+    function atualizarPreviaTransfCambio() {
+      const box = document.getElementById('previaTransfCambio');
+      if (!box) return;
+      const modo = cambioDaTransferencia;
+      box.classList.toggle('escondido', !modo);
+      if (!modo) return;
+      if (modo.duasCarteiras) {
+        box.classList.add('alerta');
+        box.textContent = 'De uma carteira de viagem pra outra não dá: escolha uma conta de um dos lados.';
+        return;
+      }
+      const pv = previaDoCambio(lerCambioDaTransferencia());
+      box.classList.toggle('alerta', pv.alerta);
+      box.innerHTML = pv.html;
     }
 
     // Transferir é irreversível na vida real e some da tela depois de salvo, então
@@ -11040,6 +11155,8 @@
     function salvarTransferencia() {
       const origem = document.getElementById('transfOrigem').value;
       const destino = document.getElementById('transfDestino').value;
+      // carteira de viagem de um dos lados: é câmbio, com a mesma conta do grupo
+      if (cambioDaTransferencia) { salvarTransferenciaDeCambio(origem, destino); return; }
       const valorBruto = document.getElementById('transfValor').value.replace('R$', '').trim();
       const valor = parseVal(valorBruto);
       const data = document.getElementById('transfData').value || obterDataBrasilia();
@@ -11060,8 +11177,42 @@
       document.getElementById('modalConfirmaTransferencia').classList.remove('escondido');
     }
 
+    function salvarTransferenciaDeCambio(origem, destino) {
+      const modo = cambioDaTransferencia;
+      if (modo.duasCarteiras) { avisar('contasIguais', 'De uma carteira de viagem pra outra não dá: escolha uma conta de um dos lados.'); return; }
+      const r = lerCambioDaTransferencia();
+      const conta = modo.volta ? destino : origem;
+      const erro = erroDoCambio(r, conta);
+      if (erro === 'semConta') { avisar('semConta'); return; }
+      if (erro) { avisar('valorInvalido', erro); return; }
+      const data = document.getElementById('transfData').value || obterDataBrasilia();
+      transferenciaPendente = { cambio: r, conta, data };
+      const moedaTxt = esc(fmtNaMoeda(r.qtd, r.m));
+      const cotacao = modo.volta ? r.est.media : r.reais / r.qtd;
+      document.getElementById('resumoConfirmaTransf').innerHTML = `
+        <strong style="color:var(--azul);font-size:20px;">${modo.volta ? moedaTxt : fmtVal(r.reais)}</strong>
+        <div style="margin-top:10px;font-size:14px;color:var(--texto-forte);">
+          <div>${esc(origem)}</div>
+          <div style="color:var(--azul);font-size:18px;line-height:1.2;">↓</div>
+          <div>${esc(destino)}</div>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:var(--texto-medio);">${modo.volta ? 'entram ' + fmtVal(r.reais) : 'entram ' + moedaTxt} · cotação ${fmtCotacao(cotacao)}</div>
+        ${modo.volta && Math.abs(r.diferenca) >= 0.01 ? `<div style="margin-top:6px;font-size:12px;color:var(--texto-fraco);">${r.diferenca < 0 ? 'Perda' : 'Ganho'} no câmbio de ${fmtVal(Math.abs(r.diferenca))}, lançado no grupo</div>` : ''}
+        <div style="margin-top:10px;font-size:12px;color:var(--texto-fraco);">${data.split('-').reverse().join('/')}</div>
+      `;
+      document.getElementById('modalConfirmaTransferencia').classList.remove('escondido');
+    }
+
     function confirmarTransferencia() {
       if (!transferenciaPendente) return;
+      if (transferenciaPendente.cambio) {
+        const { cambio, conta, data } = transferenciaPendente;
+        transferenciaPendente = null;
+        registrarCambio(cambio, conta, data);
+        fecharModal('modalConfirmaTransferencia');
+        fecharModal('modalTransferencia');
+        return;
+      }
       transferencias.unshift(transferenciaPendente);
       transferenciaPendente = null;
       salvarTransferencias();
@@ -13833,6 +13984,24 @@
       return uiPrefs.chavePix === undefined ? '' : String(uiPrefs.chavePix).trim();
     }
 
+    /* TETO DO PERDÃO
+       Até quanto um pagamento a menos pode ser perdoado no "abater um valor".
+       Começa em R$ 5,00; zero desliga. Vale só neste aparelho, como o resto
+       de Meus dados. */
+    const TETO_PERDAO_PADRAO = 5;
+    function tetoPerdao() {
+      const v = Number(uiPrefs.tetoPerdao);
+      return uiPrefs.tetoPerdao == null || !isFinite(v) || v < 0 ? TETO_PERDAO_PADRAO : v;
+    }
+
+    function salvarTetoPerdao() {
+      const campo = document.getElementById('inputTetoPerdao');
+      const bruto = campo.value.replace('R$', '').trim();
+      uiPrefs.tetoPerdao = bruto ? Math.round(parseVal(bruto) * 100) / 100 : 0;
+      salvarUiPrefs();
+      campo.value = fmtVal(tetoPerdao());
+    }
+
     function salvarChavePix() {
       uiPrefs.chavePix = document.getElementById('inputChavePix').value.trim();
       salvarUiPrefs();
@@ -15722,6 +15891,7 @@
       if (q.como === 'pago') return 'você pagou' + dia + (q.conta ? ' · ' + q.conta : '');
       if (q.como === 'acerto') return 'abatido num acerto' + dia;
       if (q.como === 'sem movimentação') return 'quitada sem movimentação' + dia;
+      if (q.como === 'perdoado') return 'diferença perdoada' + dia;
       return 'quitada' + dia;
     }
 
@@ -17832,6 +18002,7 @@
       document.getElementById('labelContaAbater').textContent = devo ? 'Saiu de qual conta?' : 'Caiu em qual conta?';
       document.getElementById('valorAbater').value = '';
       document.getElementById('chkDiferencaAbater').checked = false;
+      document.getElementById('chkPerdoarAbater').checked = false;
       const sel = document.getElementById('contaAbater');
       sel.innerHTML = contas.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
       sel.value = contaPadraoReembolso();
@@ -17852,10 +18023,14 @@
       const totalDevido = abertas.reduce((s, c) => s + c.valor, 0);
       const wrapDif = document.getElementById('wrapDiferencaAbater');
       const chkDif = document.getElementById('chkDiferencaAbater');
+      const wrapPerdao = document.getElementById('wrapPerdoarAbater');
+      const chkPerdao = document.getElementById('chkPerdoarAbater');
       if (valor <= 0) {
         box.innerHTML = `<div style="font-size:12px;color:var(--texto-fraco);">${devo ? 'Você deve' : nome + ' deve'} ${fmtOculto(totalDevido)} no total. Digite o valor ${devo ? 'que você pagou' : 'que entrou'}.</div>`;
         wrapDif.classList.add('escondido');
         chkDif.checked = false;
+        wrapPerdao.classList.add('escondido');
+        chkPerdao.checked = false;
         btn.disabled = true;
         return;
       }
@@ -17870,11 +18045,22 @@
         ? `${nome} fica com os ${fmtOculto(sobra)} a mais, sem te dever nada`
         : `Ficar com os ${fmtOculto(sobra)} a mais, sem dever nada a ${nome}`;
       const ficaDiferenca = passou && chkDif.checked;
+      /* Faltou pouco (até o teto de Meus dados): dá pra perdoar e fechar tudo.
+         O perdoado não vira receita nem despesa — só encerra a cobrança, como a
+         diferença a mais acima. */
+      const faltaTotal = Math.round(Math.max(0, totalDevido - valor) * 100) / 100;
+      const podePerdoar = plano.length > 0 && faltaTotal >= 0.005 && faltaTotal <= tetoPerdao() + 1e-9;
+      wrapPerdao.classList.toggle('escondido', !podePerdoar);
+      if (!podePerdoar) chkPerdao.checked = false;
+      document.getElementById('rotuloPerdoarAbater').textContent = devo
+        ? `${nome} perdoa os ${fmtOculto(faltaTotal)} que faltaram, fica tudo quitado`
+        : `Perdoar os ${fmtOculto(faltaTotal)} que faltaram, fica tudo quitado`;
+      const perdoa = podePerdoar && chkPerdao.checked;
       const linhas = plano.map(p => {
         const nomeDivida = descricaoBaseCompra(p.c.lanc.descricao) + (p.c.rotulo ? ' ' + p.c.rotulo : (rotuloParcela(p.c.lanc) ? ' ' + rotuloParcela(p.c.lanc) : ''));
         return `<div class="linha-subtotal" style="cursor:default;align-items:flex-start;">
-          <span>${p.inteira ? '✓' : '◐'} ${nomeDivida}${p.inteira ? '' : `<br><span style="font-size:10.5px;color:var(--texto-tenue);">de ${fmtOculto(p.c.valor)} · falta ${fmtOculto(p.c.valor - p.usa)}</span>`}</span>
-          <strong style="color:${p.inteira ? 'var(--verde)' : 'var(--amarelo)'};">${fmtOculto(p.usa)}</strong>
+          <span>${p.inteira || perdoa ? '✓' : '◐'} ${nomeDivida}${p.inteira ? '' : `<br><span style="font-size:10.5px;color:var(--texto-tenue);">de ${fmtOculto(p.c.valor)} · ${perdoa ? 'perdoados' : 'falta'} ${fmtOculto(p.c.valor - p.usa)}</span>`}</span>
+          <strong style="color:${p.inteira || perdoa ? 'var(--verde)' : 'var(--amarelo)'};">${fmtOculto(p.usa)}</strong>
         </div>`;
       }).join('');
       const restante = Math.max(0, totalDevido - valor);
@@ -17882,7 +18068,9 @@
         <div style="font-size:11px;color:var(--texto-medio);text-transform:uppercase;margin-bottom:4px;">Vai abater assim</div>
         ${linhas}
         <div style="font-size:11px;margin-top:6px;color:${sobra >= 0.005 && !ficaDiferenca ? 'var(--vermelho)' : 'var(--texto-fraco)'};">
-          ${ficaDiferenca
+          ${perdoa
+            ? `Com isso fica tudo quitado. Os ${fmtOculto(faltaTotal)} que faltaram ficam perdoados: não viram receita nem despesa.`
+            : ficaDiferenca
             ? `Com isso fica tudo quitado. Os ${fmtOculto(sobra)} a mais ${devo ? 'saem junto no pagamento' : 'entram junto no reembolso'}.`
             : sobra >= 0.005
             ? `Passou ${fmtOculto(sobra)} do que ${devo ? 'você deve' : nome + ' deve'} (${fmtOculto(totalDevido)}). Confira o valor${passou ? (devo ? ', ou marque abaixo se a diferença fica com ' + nome : ', ou marque abaixo pra ficar com a diferença') : ''}.`
@@ -17899,6 +18087,10 @@
       const { plano, sobra } = planejarAbatimento(abertas, valor);
       const ficaDiferenca = document.getElementById('chkDiferencaAbater').checked;
       if (!plano.length || (sobra >= 0.005 && !ficaDiferenca)) return;
+      const totalDevido = abertas.reduce((s2, c) => s2 + c.valor, 0);
+      const faltaTotal = Math.round(Math.max(0, totalDevido - valor) * 100) / 100;
+      const perdoa = document.getElementById('chkPerdoarAbater').checked
+        && faltaTotal >= 0.005 && faltaTotal <= tetoPerdao() + 1e-9;
       // o que passou da dívida vai junto no lançamento da última compra abatida,
       // pra o valor lançado ser o que de fato entrou (ou saiu) da conta
       const aMais = sobra >= 0.005 ? sobra : 0;
@@ -17919,6 +18111,20 @@
       });
       aplicarAbatimento(abertas, valor, c => ({ em: data, como: devo ? 'pago' : 'recebido', conta, por: porCompra.get(c.lanc.id).id }));
 
+      /* PERDÃO: o que ficou em aberto (a sobra da última abatida e alguma
+         dívida pequena que nem chegou a ser tocada) vira quitado "perdoado",
+         carimbado com o pagamento que o originou. Apagar esse pagamento desfaz
+         o perdão junto (ver reabrirCobrancaDoReembolso). */
+      const perdoouEm = new Map();   // id da compra perdoada fora do plano -> id do pagamento
+      if (perdoa) {
+        const ultimoPagamento = porCompra.get(compraDaDiferenca).id;
+        cobrancasDaPessoa(nome, devo).forEach(c => {
+          const pagamento = porCompra.has(c.lanc.id) ? porCompra.get(c.lanc.id).id : ultimoPagamento;
+          if (!porCompra.has(c.lanc.id)) perdoouEm.set(c.lanc.id, pagamento);
+          marcarCobrancaQuitada(c, { em: data, como: 'perdoado', conta: '', por: pagamento });
+        });
+      }
+
       const saida = devo ? formaSaidaEscolhida('Abater') : null;
       porCompra.forEach(g => {
         const deQue = descricaoBaseCompra(g.lanc.descricao);
@@ -17933,8 +18139,9 @@
           numParcelas: '1',
           categoria: devo ? categoriaPadrao() : '',
           observacao: (devo ? 'Pagamento de empréstimo' : nome + ' — ' + deQue)
-            + ` · parte de um pagamento de ${fmtVal(valor)}${g.parcial ? ' (abateu uma parte)' : ''}`
-            + (extra ? ` · ${fmtVal(extra)} a mais ficou com ${devo ? nome : 'você'}` : ''),
+            + ` · parte de um pagamento de ${fmtVal(valor)}${g.parcial && !perdoa ? ' (abateu uma parte)' : ''}`
+            + (extra ? ` · ${fmtVal(extra)} a mais ficou com ${devo ? nome : 'você'}` : '')
+            + (perdoa && g.lanc.id === compraDaDiferenca ? ` · ${fmtVal(faltaTotal)} que faltaram foram perdoados` : ''),
           data,
           valor: total.toFixed(2).replace('.', ','),
           grupoViagemId: g.lanc.grupoViagemId || '',
@@ -17947,6 +18154,9 @@
         };
         // guardado à parte: devolver da lixeira abate só o que era dívida
         if (extra) registro.valorAMais = extra.toFixed(2).replace('.', ',');
+        // dívidas de outras compras que este pagamento perdoou (pra desfazer junto)
+        const outras = [...perdoouEm].filter(([, pg]) => pg === g.id).map(([idCompra]) => idCompra);
+        if (outras.length) registro.perdoouEm = outras;
         if (devo) lancarSaida(Object.assign(registro, { valor: total }), saida.forma, saida.parcelas);
         else lancamentos.unshift(registro);
       });
@@ -21116,50 +21326,66 @@
       atualizarPreviaCambio();
     }
 
-    function lerCambio() {
-      const g = grupos.find(x => x.id === grupoModalAtualId);
-      if (!g || !g.moeda) return null;
-      const m = g.moeda;
-      const volta = cambioModo === 'volta';
-      const reais = parseVal(document.getElementById('cambioReais').value.replace('R$', '').trim()) || 0;
-      const qtd = lerValorNaMoeda(document.getElementById(volta ? 'cambioMoedaVolta' : 'cambioMoedaCompra').value, m);
+    /* A CONTA DO CÂMBIO, sem tela nenhuma: serve à janela do grupo e à tela de
+       Transferência, que são dois caminhos pra mesma operação. Compra: a
+       cotação é reais ÷ moeda. Volta: a moeda sai pelo custo médio da carteira
+       e a diferença pro que entrou em reais é perda ou ganho. */
+    function calcularCambio(g, volta, reais, qtd) {
       const est = estadoDaCarteira(g);
-      const r = { g, m, volta, reais, qtd, est };
-      if (volta && qtd > 0) {
-        r.custo = Math.abs(qtd - est.moeda) < 1e-9 ? est.reais : arredondarCentavos(qtd * est.media);
-        r.diferenca = arredondarCentavos(reais - r.custo);
+      const r = { g, m: g.moeda, volta: !!volta, reais: reais || 0, qtd: qtd || 0, est };
+      if (r.volta && r.qtd > 0) {
+        r.custo = Math.abs(r.qtd - est.moeda) < 1e-9 ? est.reais : arredondarCentavos(r.qtd * est.media);
+        r.diferenca = arredondarCentavos(r.reais - r.custo);
       }
       return r;
     }
 
-    function atualizarPreviaCambio() {
-      const box = document.getElementById('previaCambio');
-      const r = lerCambio();
-      if (!box || !r) return;
-      box.classList.remove('alerta');
+    function lerCambio() {
+      const g = grupos.find(x => x.id === grupoModalAtualId);
+      if (!g || !g.moeda) return null;
+      const volta = cambioModo === 'volta';
+      const reais = parseVal(document.getElementById('cambioReais').value.replace('R$', '').trim()) || 0;
+      const qtd = lerValorNaMoeda(document.getElementById(volta ? 'cambioMoedaVolta' : 'cambioMoedaCompra').value, g.moeda);
+      return calcularCambio(g, volta, reais, qtd);
+    }
+
+    // O texto da prévia, igual nos dois caminhos
+    function previaDoCambio(r) {
       if (!r.volta) {
-        box.innerHTML = r.reais > 0 && r.qtd > 0
+        return { alerta: false, html: r.reais > 0 && r.qtd > 0
           ? '1 ' + esc(r.m.singular || r.m.unidade) + ' = <strong>' + fmtCotacao(r.reais / r.qtd) + '</strong> · a carteira fica com ' + esc(fmtNaMoeda(r.est.moeda + r.qtd, r.m))
-          : 'Preencha os dois valores: a cotação sai da divisão.';
-        return;
+          : 'Preencha os dois valores: a cotação sai da divisão.' };
       }
-      if (!(r.qtd > 0)) { box.textContent = 'Quanto da moeda você trocou?'; return; }
-      if (r.qtd > r.est.moeda + 1e-9) {
-        box.classList.add('alerta');
-        box.textContent = 'A carteira só tem ' + fmtNaMoeda(r.est.moeda, r.m) + '.';
-        return;
-      }
+      if (!(r.qtd > 0)) return { alerta: false, html: 'Quanto da moeda você trocou?' };
+      if (r.qtd > r.est.moeda + 1e-9) return { alerta: true, html: esc('A carteira só tem ' + fmtNaMoeda(r.est.moeda, r.m) + '.') };
       let html = esc(fmtNaMoeda(r.qtd, r.m)) + ' custaram <strong>' + fmtVal(r.custo) + '</strong> (cotação média ' + fmtCotacao(r.est.media) + ').';
       if (r.reais > 0) {
         if (Math.abs(r.diferenca) < 0.005) html += ' Voltaram os mesmos ' + fmtVal(r.reais) + '.';
         else if (r.diferenca < 0) html += ' Voltaram ' + fmtVal(r.reais) + ': perda de <strong>' + fmtVal(-r.diferenca) + '</strong> no câmbio, que entra no grupo como despesa "Perda no câmbio".';
         else html += ' Voltaram ' + fmtVal(r.reais) + ': ganho de <strong>' + fmtVal(r.diferenca) + '</strong> no câmbio, que entra no grupo como receita "Ganho no câmbio".';
       }
-      box.innerHTML = html;
+      return { alerta: false, html };
+    }
+
+    function atualizarPreviaCambio() {
+      const box = document.getElementById('previaCambio');
+      const r = lerCambio();
+      if (!box || !r) return;
+      const pv = previaDoCambio(r);
+      box.classList.toggle('alerta', pv.alerta);
+      box.innerHTML = pv.html;
     }
 
     function categoriaDeViagem() {
       return categorias.find(c => /viage/i.test(c)) || categoriaPadrao();
+    }
+
+    // O que impede de registrar (ou '' se está tudo certo)
+    function erroDoCambio(r, conta) {
+      if (!conta) return 'semConta';
+      if (!(r.reais > 0) || !(r.qtd > 0)) return 'Preencha quanto em reais e quanto em ' + r.m.unidade + '.';
+      if (r.volta && r.qtd > r.est.moeda + 1e-9) return 'A carteira só tem ' + fmtNaMoeda(r.est.moeda, r.m) + '.';
+      return '';
     }
 
     function salvarCambio() {
@@ -21167,8 +21393,18 @@
       if (!r) return;
       const conta = document.getElementById('cambioConta').value;
       const data = document.getElementById('cambioData').value || obterDataBrasilia();
-      if (!conta) { avisar('semConta'); return; }
-      if (!(r.reais > 0) || !(r.qtd > 0)) { avisar('valorInvalido', 'Preencha quanto em reais e quanto em ' + r.m.unidade + '.'); return; }
+      const erro = erroDoCambio(r, conta);
+      if (erro === 'semConta') { avisar('semConta'); return; }
+      if (erro) { avisar('valorInvalido', erro); return; }
+      registrarCambio(r, conta, data);
+      fecharModal('modalCambio');
+      abrirModalGrupo(r.g.id);
+    }
+
+    /* GRAVA O CÂMBIO (os dois caminhos passam por aqui)
+       compra: transferência conta → carteira; volta: carteira → conta pelo
+       custo, mais o lançamento da diferença quando houver. */
+    function registrarCambio(r, conta, data) {
       const g = r.g;
       const moedaCod = g.moeda.codigo || g.moeda.nome;
       const fmt2 = v => v.toFixed(2).replace('.', ',');
@@ -21179,7 +21415,6 @@
           grupoId: g.id, cambio: 'compra'
         });
       } else {
-        if (r.qtd > r.est.moeda + 1e-9) { avisar('valorInvalido', 'A carteira só tem ' + fmtNaMoeda(r.est.moeda, r.m) + '.'); return; }
         const t = {
           id: Date.now(), data, origem: g.carteira, destino: conta, valor: fmt2(r.custo),
           moedaValor: r.qtd, moeda: moedaCod, cotacao: Math.round(r.est.media * 1e6) / 1e6,
@@ -21210,10 +21445,8 @@
       salvarTransferencias();
       tocarSom('transferencia');
       vibrar('transferencia');
-      fecharModal('modalCambio');
       atualizarTudo();
       atualizarPreviaCarteira();
-      abrirModalGrupo(g.id);
     }
 
     /* RENOMEAR E EXCLUIR GRUPO (VIA MODAL DO GRUPO) */
@@ -22343,13 +22576,17 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.04-1';
+    const APP_VERSION = '2026.12.04-2';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.04-2', data: '04/12/2026', itens: [
+        'Câmbio de viagem também pela tela de transferência (⇄): escolha a carteira da viagem em "Para" e a tela vira compra de câmbio, com "quanto saiu em reais", "quantos pesos entraram" e a cotação calculada. Com a carteira em "De", vira trocar de volta, com a perda ou o ganho no câmbio. O "Comprar pesos" do grupo continua como atalho, e os dois gravam a mesma coisa.',
+        'Pagou um pouco a menos? Em "Recebi um valor" (e "Paguei um valor"), se o que faltou for até R$ 5,00 aparece a caixinha "Perdoar os R$ X que faltaram, fica tudo quitado". O perdoado não vira receita nem despesa, e apagar o pagamento desfaz o perdão junto. O teto muda em Ajustes → Contatos de cobrança → Meus dados.'
+      ] },
       { versao: '2026.12.04-1', data: '04/12/2026', itens: [
         'O card Preferências agora recolhe inteiro: nasce fechado, só com o título, e aberto mostra as quatro partes (Aparência, Acessibilidade, Sons e Ordem dos cards), cada uma com o seu abre-e-fecha.',
         'Contatos de cobrança em duas partes recolhidas: "Meus dados" (seu nome, seu gênero, que é só pra concordância da mensagem, e sua chave Pix) e "Contatos salvos" (a lista e o + Novo contato). O app não vem mais com chave Pix de ninguém: preencha a sua em Meus dados.',

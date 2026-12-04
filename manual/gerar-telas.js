@@ -656,6 +656,18 @@ fs.mkdirSync(OUT, { recursive: true });
   });
   await page.waitForTimeout(300);
   await tiro('carteira_lancamento', '#cardFormLancamento');
+  // 36c2) a mesma compra de câmbio, pela tela de transferência
+  await page.evaluate(()=>{
+    const g = grupos.find(x => x.nome === 'Chile 2027');
+    abrirModalTransferencia();
+    const selO = document.getElementById('transfOrigem'); selO.value = 'Itaú'; selO.dispatchEvent(new Event('change'));
+    const selD = document.getElementById('transfDestino'); selD.value = g.carteira; selD.dispatchEvent(new Event('change'));
+    const v = document.getElementById('transfValor'); v.value = '30000'; v.dispatchEvent(new Event('input'));
+    const m = document.getElementById('transfMoeda'); m.value = '60000'; m.dispatchEvent(new Event('input'));
+  });
+  await page.waitForTimeout(300);
+  await tiro('transf_cambio', '#modalTransferencia .modal-content');
+  await page.evaluate(()=>fecharModal('modalTransferencia'));
   await page.evaluate(()=>{
     cancelarEdicao();
     const g = grupos.find(x => x.nome === 'Chile 2027');
@@ -684,6 +696,17 @@ fs.mkdirSync(OUT, { recursive: true });
     const c = contas.find(x => x.nome === 'Itaú'); const a = window.__antesDoAjuste;
     c.saldoInicial = a.saldoInicial; if (a.saldoInicialEm) c.saldoInicialEm = a.saldoInicialEm; else delete c.saldoInicialEm;
     correcoesSaldo = a.correcoes; salvarCorrecoes(); salvarContas(); atualizarTudo(); });
+
+  // 36e) pagou um pouco a menos: a caixinha de perdoar o que faltou
+  await page.evaluate(()=>{
+    const total = cobrancasDaPessoa('Bernardo', false).reduce((s, c) => s + c.valor, 0);
+    abrirAbaterValor('Bernardo', false);
+    const v = document.getElementById('valorAbater'); v.value = String(Math.round((total - 3.5) * 100)); v.dispatchEvent(new Event('input'));
+    if (!document.getElementById('wrapPerdoarAbater').classList.contains('escondido')) document.getElementById('chkPerdoarAbater').click();
+  });
+  await page.waitForTimeout(300);
+  await tiro('perdao_abater', '#modalAbaterValor .modal-content');
+  await page.evaluate(()=>fecharModal('modalAbaterValor'));
 
   // 37) o Modo Simples na aba Faturas (o nome da aba muda pra "Meu mês")
   await page.evaluate(()=>{ escolherModo(true); mudarAba('abaFaturas', document.querySelector('.nav-tab[onclick*="abaFaturas"]')); window.scrollTo(0, 0); });

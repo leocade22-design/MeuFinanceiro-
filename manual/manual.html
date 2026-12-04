@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.04-1 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.04-2 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -819,10 +819,19 @@
       fica tudo quitado e o centavo entra junto no reembolso, que sai de R$ 150 — o que caiu de
       verdade na conta. A diferença não vira dívida sua com a pessoa. No <em>Paguei um valor</em>
       é o mesmo, ao contrário: a pessoa fica com o que você mandou a mais.
+      <br><br><strong>Veio um pouco a menos?</strong> A pessoa devia R$ 48,50 e mandou R$ 45,00: se o que
+      faltou couber no teto (começa em <strong>R$ 5,00</strong>; muda em <em>Ajustes → Contatos de cobrança →
+      Meus dados</em>), aparece a caixinha <em>“Perdoar os R$ 3,50 que faltaram, fica tudo quitado”</em>.
+      Marcada, fecha tudo — inclusive alguma dívida pequena que o valor nem chegou a tocar. Entra só o que
+      foi pago de verdade (R$ 45,00); o perdoado não vira receita nem despesa, e o histórico de quitadas
+      mostra <em>diferença perdoada</em>. Apagar esse reembolso desfaz o perdão junto. Acima do teto, segue
+      como sempre: a pessoa continua devendo o que faltou.
       <br><br>Na conta entra um reembolso por compra abatida, todos com a mesma data — é o que faz
       cada grupo de gastos descontar o que voltou. Apagar um desses reembolsos devolve exatamente
       aquela parte à dívida.
     </div>
+    <div class="tela metade"><img src="img/perdao_abater.png" alt="Recebi um valor com a caixinha de perdoar o que faltou marcada"></div>
+    <div class="legenda">Faltaram R$ 3,50: marcando a caixinha, fica tudo quitado e o perdoado não vira receita.</div>
     <div class="nota">
       <strong>Quando é você que paga, diga como.</strong> No <em>Paguei</em>, no <em>Paguei um
       valor</em> e no <em>Já acertamos</em> (quando a diferença é sua), além da conta aparece
@@ -1024,6 +1033,17 @@
        na lista <strong>em azul</strong> e ajusta o saldo de cada conta — mas <strong>não</strong> conta como
        despesa nem receita, porque o dinheiro continua sendo seu.</p>
     <p>É o que você faz antes de pagar a fatura, quando precisa juntar o valor numa conta só.</p>
+    <div class="nota">
+      <strong>Câmbio de viagem também passa por aqui.</strong> Em <em>Para</em>, depois das contas, aparece
+      a <strong>carteira</strong> de cada viagem em aberto com moeda de fora (<em>Pesos · Chile 2027</em>).
+      Escolhendo ela, a tela vira compra de câmbio: <em>quanto saiu em reais</em> e <em>quantos pesos
+      entraram</em>, com a cotação calculada embaixo. Com a carteira em <em>De</em>, vira <em>trocar de
+      volta</em>: a tela já sugere tudo o que sobrou, mostra quanto aqueles pesos custaram e a perda ou o
+      ganho no câmbio, que entra no grupo. É a mesma conta do <em>Comprar pesos</em> e do <em>Trocar de
+      volta</em> no detalhe do grupo (item 12) — os dois caminhos gravam a mesma coisa. Viagem encerrada
+      aparece só em <em>De</em>, enquanto ainda sobra moeda pra trocar.
+    </div>
+    <div class="tela metade"><img src="img/transf_cambio.png" alt="Transferência do Itaú pra carteira da viagem, com a cotação"></div>
   </div>
 </section>
 
@@ -1207,7 +1227,9 @@
     <ul>
       <li><strong>Comprar pesos</strong> (ou dólares, euros) — você diz de qual conta saiu, quantos reais e quanto
           entrou na moeda; a cotação sai da divisão e fica guardada em cada compra. Não é gasto: é uma
-          <strong>transferência</strong> da conta pra carteira, e o seu saldo total não muda.</li>
+          <strong>transferência</strong> da conta pra carteira, e o seu saldo total não muda. Dá pra fazer
+          daqui ou pela tela de transferência (o <code>⇄</code> da aba Lançamentos, item 10), escolhendo a
+          carteira em <em>Para</em>.</li>
       <li><strong>Gastar na moeda</strong> — no lançamento, escolha a carteira em <em>Conta / Cartão</em>
           (<em>Pesos · Chile 2027</em>). O grupo é vinculado sozinho, a Forma/Modo some (é dinheiro na mão) e o
           Valor passa a ser em pesos, com a conta em reais logo embaixo: <em>≈ R$ 110,00 · cotação R$ 0,0055</em>.
@@ -1478,7 +1500,7 @@
       <li><strong>Ordem dos cards</strong> — dentro de Preferências, com a aba escolhida no topo (<em>Faturas | Gráficos</em>). Arraste pelas listrinhas para deixar no topo o que você olha primeiro, e <strong>desmarque o card que você não usa</strong> pra ele sumir da aba. Nada é apagado: marcou de novo, ele volta, com tudo em dia. O card fixo de cada aba (Resumo, Período) não entra: ele é sempre o primeiro. Antes eram dois cards, um por aba; a ordem que você tinha salvo continua a mesma.
       <br><br><em>Investimentos</em> não tem essa tela: os aportes e consórcios são uma lista só (ver capítulo 13), ordenada pela atividade mais recente. Cada item vem <strong>recolhido</strong>, com o valor no cabeçalho; toque pra abrir os detalhes.</li>
       <li><strong>Grupos de investimento</strong> — Tesouro, fundos, poupança, ações: cada grupo vira um card na aba <em>Investim.</em> Mora dentro de <em>Contas e categorias</em>, como o terceiro botão (junto de <em>Contas e cartões</em> e <em>Categorias</em>), porque é o mesmo assunto — o cadastro de onde o dinheiro mora. A janela tem a mesma lista de antes: arraste pra reordenar, toque pra renomear ou excluir.</li>
-      <li><strong>Contatos de cobrança</strong> — duas partes recolhidas (imagem abaixo). <em>Meus dados</em>: o seu nome, o seu gênero (só pra concordância da mensagem) e a sua chave Pix; fechado, mostra o que já está preenchido. <em>Contatos salvos</em>: a agenda de quem você empresta, com gênero, apelido e relação de cada um no cadastro dele (item 9). Cadastre pelo <em>+ Novo contato</em> (o telefone é opcional: sem ele a pessoa existe igual, só não dá pra abrir o WhatsApp) e depois é só escolher o nome na hora do lançamento. Quem você já emprestou antes aparece aqui sozinho, vindo do histórico.</li>
+      <li><strong>Contatos de cobrança</strong> — duas partes recolhidas (imagem abaixo). <em>Meus dados</em>: o seu nome, o seu gênero (só pra concordância da mensagem), a sua chave Pix e o teto do perdão (até quanto um pagamento que veio a menos pode ser perdoado, item 9); fechado, mostra o que já está preenchido. <em>Contatos salvos</em>: a agenda de quem você empresta, com gênero, apelido e relação de cada um no cadastro dele (item 9). Cadastre pelo <em>+ Novo contato</em> (o telefone é opcional: sem ele a pessoa existe igual, só não dá pra abrir o WhatsApp) e depois é só escolher o nome na hora do lançamento. Quem você já emprestou antes aparece aqui sozinho, vindo do histórico.</li>
       <li><strong>Travar o zoom</strong> — em <em>Preferências → Aparência</em>. No iPhone um toque duplo sem querer dá zoom e, com o app instalado na tela inicial, não existe barra de endereço pra desfazer: a tela fica torta até você ajustar com os dedos. Ligando isso, a tela para de dar zoom. Vale só naquele aparelho, e vem desligado — quem usa o zoom pra enxergar melhor não perde nada.</li>
       <li><strong>Aparência</strong> — em Preferências. Dez temas, em duas colunas: os <strong>escuros</strong> à esquerda (Escuro, Índigo, Floresta, Violeta e o novo <strong>Grafite</strong>, cinza-chumbo com destaque âmbar) e os <strong>claros</strong> à direita (Claro, Sépia, Papel, Rosa e Fofo). Vale só neste aparelho: não entra no backup, então quem receber seus dados continua com o tema dele. Atualizar o app não troca o tema que você escolheu.</li>
       <li><strong>Sons</strong> — em Preferências. Som ao salvar receita, despesa e transferência. Cada tipo é uma parte recolhida, que mostra no título o que está escolhido (<em>Despesa — Moeda caindo</em>); toque pra abrir (veja abaixo). Ali também fica o <strong>vibrar ao salvar</strong>: um toque seco pra despesa, dois pra transferência, e uma vibração mais longa e oscilante pra receita — dá pra saber o que entrou sem olhar a tela, com o som desligado.</li>
