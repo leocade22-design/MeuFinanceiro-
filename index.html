@@ -410,6 +410,11 @@
     .opcao-pessoa .marca { color: var(--acento); font-size: 13px; }
     .opcao-pessoa.cadastrar { color: var(--texto-fraco); border-top: 1px solid var(--borda); border-radius: 0; }
     .aviso-seletor { font-size: 12px; color: var(--texto-tenue); padding: 10px; }
+    /* Lista compacta (moedas e pessoas da janela de grupo): rola por dentro,
+       sem empurrar o botão de salvar pra longe */
+    .lista-seletor.lista-compacta { max-height: 200px; }
+    .opcao-pessoa .sigla { font-size: 11.5px; color: var(--texto-fraco); letter-spacing: .04em; }
+    .chip-destino.etiqueta .x { font-size: 14px; line-height: 1; color: var(--texto-fraco); margin-left: 2px; }
 
     .barra-categoria { margin-bottom: 12px; }
     /* Versão miúda das barras, pra caber dentro do modal do grupo sem virar
@@ -1016,7 +1021,7 @@
             <input type="hidden" id="destinoInvestimento" value="">
             <div id="chipsDestinoInvestimento" class="chips-destino"></div>
             <p id="dicaDestinoInvestimento" style="font-size:11.5px;color:var(--texto-tenue);margin-top:7px;line-height:1.4;"></p>
-            <p id="avisoSemDestinoInvestimento" class="escondido" style="font-size:11.5px;color:var(--texto-tenue);margin-top:6px;line-height:1.4;">Nenhum grupo de investimento cadastrado ainda — crie um em Ajustes › Grupos de investimento.</p>
+            <p id="avisoSemDestinoInvestimento" class="escondido" style="font-size:11.5px;color:var(--texto-tenue);margin-top:6px;line-height:1.4;">Nenhum grupo de investimento cadastrado ainda — crie um em Ajustes › Contas e categorias › Grupos de investimento.</p>
           </div>
           <div class="form-group">
             <label for="valor" id="labelValor">Valor</label>
@@ -1312,7 +1317,9 @@
       <!-- Aqui a régua é o CONSUMO (débito + crédito, pela data da compra). Na aba
            Faturas a régua é a CONTA. Os dois números são diferentes de propósito. -->
       <p style="font-size:10px;color:var(--texto-tenue);text-align:center;margin-top:8px;line-height:1.5;">
-        gasto do período, incluindo o que foi no crédito · o saldo da conta fica em Faturas
+        <!-- duas frases, sempre em duas linhas: a quebra fica depois de "crédito" -->
+        <span style="display:block;">gasto do período, incluindo o que foi no crédito</span>
+        <span style="display:block;">o saldo da conta fica em Faturas</span>
       </p>
       <!-- O relatório inteiro, do jeito que um consultor entregaria (ver blocosDoRelatorio) -->
       <button type="button" class="btn-adicionar" onclick="abrirRelatorioConsultor()" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>Relatório do consultor</button>
@@ -1324,7 +1331,7 @@
            Antes o título aparecia DEPOIS dos filtros, no meio do card. -->
       <div class="card" id="cardGraficoPrincipal">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('graficoPrincipal')">
-          <h3 id="tituloGraficoUnico" style="color:var(--vermelho);">Gastos por Categoria</h3>
+          <h3 id="tituloGraficoUnico">Gastos por Categoria</h3>
           <span class="chevron-sec" id="chevron-graficoPrincipal">▾</span>
         </button>
         <div id="corpo-graficoPrincipal" style="margin-top:12px;">
@@ -1365,7 +1372,7 @@
       <div class="card" data-card="indicadores" data-card-titulo="Indicadores do período">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('indicadores')">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="color:var(--amarelo);">Indicadores do período</h3>
+            <h3>Indicadores do período</h3>
             <span style="font-size:11px;color:var(--texto-medio);">período selecionado</span>
           </div>
           <span class="chevron-sec" id="chevron-indicadores">▸</span>
@@ -1397,7 +1404,7 @@
       <div class="card" data-card="gastoDiaSemana" data-card-titulo="Gasto por dia da semana">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('gastoDiaSemana')">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="color:var(--amarelo);">Gasto por dia da semana</h3>
+            <h3>Gasto por dia da semana</h3>
             <span style="font-size:11px;color:var(--texto-medio);">período selecionado</span>
           </div>
           <span class="chevron-sec" id="chevron-gastoDiaSemana">▸</span>
@@ -1415,7 +1422,7 @@
       <div class="card" data-card="evolucaoMensal" data-card-titulo="Evolução mensal">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('evolucaoMensal')">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="color:var(--amarelo);">Evolução mensal</h3>
+            <h3>Evolução mensal</h3>
             <span style="font-size:11px;color:var(--texto-medio);">últimos 6 meses</span>
           </div>
           <span class="chevron-sec" id="chevron-evolucaoMensal">▸</span>
@@ -1433,7 +1440,7 @@
       <div class="card" data-card="rankingGastos" data-card-titulo="Maiores gastos">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('rankingGastos')">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="color:var(--amarelo);">Maiores gastos</h3>
+            <h3>Maiores gastos</h3>
             <span style="font-size:11px;color:var(--texto-medio);">período selecionado</span>
           </div>
           <span class="chevron-sec" id="chevron-rankingGastos">▸</span>
@@ -1447,7 +1454,7 @@
       <div class="card" data-card="comprometidoFuturo" data-card-titulo="Próximos meses">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('comprometidoFuturo')">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="color:var(--amarelo);">Próximos meses</h3>
+            <h3>Próximos meses</h3>
             <span style="font-size:11px;color:var(--texto-medio);">parcelas + fixos</span>
           </div>
           <span class="chevron-sec" id="chevron-comprometidoFuturo">▸</span>
@@ -1467,7 +1474,7 @@
       <div class="card" data-card="metas" data-card-titulo="Metas do mês">
         <button type="button" class="card-header-toggle" onclick="alternarSecao('metas')">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="color:var(--amarelo);">Metas do mês</h3>
+            <h3>Metas do mês</h3>
             <span id="resumoMetas" style="font-size:11px;color:var(--texto-medio);"></span>
           </div>
           <span class="chevron-sec" id="chevron-metas">▸</span>
@@ -1576,30 +1583,10 @@
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button type="button" class="btn-cancelar" style="margin:0;" onclick="abrirModalContas()">Contas e cartões</button>
             <button type="button" class="btn-cancelar" style="margin:0;" onclick="abrirModalCategorias()">Categorias</button>
+            <!-- Grupos de investimento: era um card solto em Ajustes. É cadastro de
+                 apoio, igual conta e categoria, então mora junto deles. -->
+            <button type="button" class="btn-cancelar" style="margin:0;" onclick="abrirModalGruposInvestimento()">Grupos de investimento <span id="contadorGruposInv" style="font-weight:500;color:var(--texto-fraco);font-size:12px;"></span></button>
           </div>
-        </div>
-      </div>
-
-      <!-- Cada grupo destes vira um card na aba Investim. Criar e ordenar é
-           configuração, e configuração mora aqui — não no meio da carteira.
-           Fica logo abaixo de Contas e categorias porque é o mesmo assunto:
-           o cadastro de onde o dinheiro mora. -->
-      <div class="card">
-        <button type="button" class="card-header-toggle" onclick="alternarSecao('gruposInvestimento'); renderizarListaTiposAtivo();">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:1;min-width:0;">
-            <h3 style="font-size:16px;">Grupos de investimento</h3>
-            <span id="contadorGruposInv" style="font-size:11px;color:var(--texto-medio);"></span>
-          </div>
-          <span class="chevron-sec" id="chevron-gruposInvestimento">▸</span>
-        </button>
-        <div id="corpo-gruposInvestimento" class="escondido" style="margin-top:10px;">
-          <p style="font-size:12px;color:var(--texto-medio);margin-bottom:10px;">
-            Tesouro, fundos, poupança, ações… Cada grupo vira um card na aba <strong>Investim.</strong>,
-            com os aportes e o rendimento dele. Arraste pelas listrinhas pra mudar a ordem dos cards,
-            e toque na linha pra renomear ou excluir.
-          </p>
-          <div id="listaTiposAtivoGerenciar"></div>
-          <button type="button" class="btn-adicionar" onclick="abrirFormTipoAtivo()">+ Novo grupo de investimento</button>
         </div>
       </div>
 
@@ -1609,46 +1596,81 @@
           <span class="chevron-sec" id="chevron-contatos">▸</span>
         </button>
         <div id="corpo-contatos" class="escondido" style="margin-top:10px;">
-          <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;">Os números que o app usa pra abrir o WhatsApp. Ficam só neste aparelho.</p>
-          <!-- Quem está atrasado recebe mensagem do "assistente", não sua. O nome
-               entra na apresentação dele: "sou o assistente do Léo". -->
-          <div class="form-group">
-            <label for="inputMeuNome">O SEU nome — o de quem emprestou</label>
-            <input type="text" id="inputMeuNome" placeholder="ex: Léo" oninput="salvarMeuNome()" onchange="salvarMeuNome()">
-            <div class="seletor-opcoes" id="seletorMeuGenero" role="group" aria-label="Seu gênero" style="margin-top:8px;">
-              <button type="button" data-valor="m" onclick="escolherMeuGenero('m')">Masculino</button>
-              <button type="button" data-valor="f" onclick="escolherMeuGenero('f')">Feminino</button>
-              <button type="button" data-valor="n" onclick="escolherMeuGenero('n')">Não definir</button>
+          <p style="color:var(--texto-medio);font-size:12px;margin-bottom:2px;">Os números que o app usa pra abrir o WhatsApp. Ficam só neste aparelho.</p>
+
+          <!-- MEUS DADOS: quem empresta (você). O gênero aqui é o SEU, só pra
+               concordância da mensagem ("o assistente do Léo" / "a assistente da
+               Ana"); o de cada contato fica no cadastro dele. -->
+          <div class="secao-pref">
+            <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('meusDados')">
+              <span class="titulo-pref">Meus dados
+                <span id="resumoFechado-meusDados" class="escondido resumo-pref"></span>
+              </span>
+              <span class="chevron-sec" id="chevron-meusDados">▸</span>
+            </button>
+            <div id="corpo-meusDados" class="escondido corpo-pref">
+              <!-- Quem está atrasado recebe mensagem do "assistente", não sua. O nome
+                   entra na apresentação dele: "sou o assistente do Léo". -->
+              <div class="form-group">
+                <label for="inputMeuNome">O SEU nome — o de quem emprestou</label>
+                <input type="text" id="inputMeuNome" placeholder="ex: Léo" oninput="salvarMeuNome()" onchange="salvarMeuNome()">
+              </div>
+              <div class="form-group">
+                <label>Seu gênero — só pra concordância da mensagem</label>
+                <div class="seletor-opcoes" id="seletorMeuGenero" role="group" aria-label="Seu gênero">
+                  <button type="button" data-valor="m" onclick="escolherMeuGenero('m')">Masculino</button>
+                  <button type="button" data-valor="f" onclick="escolherMeuGenero('f')">Feminino</button>
+                  <button type="button" data-valor="n" onclick="escolherMeuGenero('n')">Não definir</button>
+                </div>
+                <p style="color:var(--texto-fraco);font-size:11.5px;margin-top:7px;line-height:1.45;">
+                  Na Zoeira, quem atrasou recebe a mensagem de um assistente seu (capanga,
+                  secretária ou narrador de futebol), pra não parecer que é você cobrando na
+                  cara dura. Ele se apresenta assim:
+                </p>
+                <p id="exemploMeuNome" style="color:var(--acento);font-size:12px;margin-top:5px;font-style:italic;"></p>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="inputChavePix">Sua chave Pix — vai no fim de toda cobrança</label>
+                <input type="text" id="inputChavePix" placeholder="ex: (11) 98765-4321" oninput="salvarChavePix()" onchange="salvarChavePix()">
+                <p style="color:var(--texto-fraco);font-size:11.5px;margin-top:7px;line-height:1.45;">
+                  Entra como última linha da mensagem, pra pessoa não precisar pedir. Deixe
+                  em branco pra não mandar chave nenhuma.
+                </p>
+              </div>
             </div>
-            <p style="color:var(--texto-fraco);font-size:11.5px;margin-top:7px;line-height:1.45;">
-              Na Zoeira, quem atrasou recebe a mensagem de um assistente seu (capanga,
-              secretária ou narrador de futebol), pra não parecer que é você cobrando na
-              cara dura. Ele se apresenta assim:
-            </p>
-            <p id="exemploMeuNome" style="color:var(--acento);font-size:12px;margin-top:5px;font-style:italic;"></p>
           </div>
-          <div class="form-group">
-            <label for="inputChavePix">Sua chave Pix — vai no fim de toda cobrança</label>
-            <input type="text" id="inputChavePix" placeholder="ex: (28) 99952-0665" oninput="salvarChavePix()" onchange="salvarChavePix()">
-            <p style="color:var(--texto-fraco);font-size:11.5px;margin-top:7px;line-height:1.45;">
-              Entra como última linha da mensagem, pra pessoa não precisar pedir. Deixe
-              em branco pra não mandar chave nenhuma.
-            </p>
+
+          <!-- CONTATOS SALVOS: a agenda de quem te deve. Gênero, apelido e relação
+               de cada um ficam no cadastro dele (toque na linha). -->
+          <div class="secao-pref">
+            <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('contatosSalvos')">
+              <span class="titulo-pref">Contatos salvos
+                <span id="resumoFechado-contatosSalvos" class="escondido resumo-pref"></span>
+              </span>
+              <span class="chevron-sec" id="chevron-contatosSalvos">▸</span>
+            </button>
+            <div id="corpo-contatosSalvos" class="escondido corpo-pref">
+              <div id="listaContatos"></div>
+              <button type="button" class="btn-adicionar" onclick="abrirModalContatoCobranca('')">+ Novo contato</button>
+            </div>
           </div>
-          <div id="listaContatos"></div>
-          <button type="button" class="btn-adicionar" onclick="abrirModalContatoCobranca('')">+ Novo contato</button>
         </div>
       </div>
 
       <!-- PREFERÊNCIAS: o que mexe no jeito de ver e ouvir o app, num card só.
            Eram quatro (Letra/modo/ajuda, Aparência, Sons e Ordem dos cards).
-           Cada assunto é uma seção recolhível independente, e todas nascem
-           fechadas. As chaves das seções são as mesmas de antes (acessibilidade,
-           tema, sons, ordemCards). Tudo vale só neste aparelho. A Ajuda foi pro
-           card Manual e novidades. -->
+           O card inteiro recolhe (nasce fechado, só com o título); aberto, cada
+           assunto é uma seção recolhível independente, e todas nascem fechadas.
+           As chaves das seções são as mesmas de antes (acessibilidade, tema,
+           sons, ordemCards). Tudo vale só neste aparelho. A Ajuda foi pro card
+           Manual e novidades. -->
       <div class="card" id="cardPreferencias">
-        <h3 style="font-size:16px;">Preferências</h3>
-        <p style="color:var(--texto-medio);font-size:12px;margin:4px 0 2px;">Vale só neste aparelho. Seus dados não mudam.</p>
+        <button type="button" class="card-header-toggle" onclick="alternarSecao('preferencias')">
+          <h3 style="font-size:16px;">Preferências</h3>
+          <span class="chevron-sec" id="chevron-preferencias">▸</span>
+        </button>
+        <div id="corpo-preferencias" class="escondido" style="margin-top:6px;">
+        <p style="color:var(--texto-medio);font-size:12px;margin:0 0 2px;">Vale só neste aparelho. Seus dados não mudam.</p>
 
         <div class="secao-pref">
           <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('tema')">
@@ -1732,6 +1754,7 @@
             <p id="dicaOrdemCards" style="font-size:12px;color:var(--texto-medio);margin:4px 0 10px;"></p>
             <div id="ordemCardsLista"></div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -1933,27 +1956,34 @@
         <input type="text" id="inputNomeGrupo" placeholder="Ex: Viagem Ubatuba, Show X" autocomplete="off"
                onkeydown="if(event.key==='Enter'){event.preventDefault();salvarNovoGrupo();}">
       </div>
-      <label class="linha-opcao" id="linhaViagemInternacional" style="margin-top:0;">
-        <input type="checkbox" id="chkViagemInternacional" onchange="atualizarBlocoMoeda()">
-        <span>Viagem internacional<small>gastos numa moeda de fora, com carteira de câmbio</small></span>
-      </label>
-      <div id="blocoMoedaGrupo" class="escondido" style="margin-bottom:6px;">
-        <div class="rotulo-opcao" style="margin-top:2px;">Moeda</div>
-        <div class="seletor-opcoes seletor-relacao" id="seletorMoedaGrupo" role="group" aria-label="Moeda da viagem">
-          <button type="button" data-moeda="CLP" aria-pressed="false" onclick="escolherMoedaGrupo('CLP')">Peso chileno</button>
-          <button type="button" data-moeda="USD" aria-pressed="false" onclick="escolherMoedaGrupo('USD')">Dólar</button>
-          <button type="button" data-moeda="EUR" aria-pressed="false" onclick="escolherMoedaGrupo('EUR')">Euro</button>
-          <button type="button" data-moeda="outra" aria-pressed="false" onclick="escolherMoedaGrupo('outra')">Outra</button>
+      <!-- VIAGEM INTERNACIONAL: link discreto. Aberto, Dólar e Euro em destaque e
+           as outras moedas numa lista com busca, atrás de "+ outra moeda". -->
+      <div id="blocoViagemGrupo" style="margin:0 0 8px;">
+        <button type="button" class="link-obs" id="linkViagemInternacional" onclick="ligarViagemInternacional()">+ Viagem internacional</button>
+        <div id="blocoMoedaGrupo" class="escondido">
+          <div class="linha-borda-a-borda" style="align-items:baseline;">
+            <span class="rotulo-opcao" style="margin:2px 0 6px;">Viagem internacional · moeda</span>
+            <button type="button" class="link-obs" id="linkTirarViagem" onclick="desligarViagemInternacional()">tirar</button>
+          </div>
+          <div class="seletor-opcoes" id="seletorMoedaGrupo" role="group" aria-label="Moeda da viagem"></div>
+          <button type="button" class="link-obs" id="linkOutraMoeda" onclick="alternarListaMoedas()" style="margin-top:2px;">+ outra moeda</button>
+          <div id="painelMoedas" class="painel-seletor escondido">
+            <input type="search" id="buscaMoeda" placeholder="Buscar por nome ou sigla (ex: libra, ARS)" autocomplete="off" oninput="renderizarListaMoedas()">
+            <div id="listaMoedas" class="lista-seletor lista-compacta"></div>
+          </div>
+          <p id="notaMoedaFixa" class="nota-opcao escondido"></p>
         </div>
-        <input type="text" id="inputOutraMoeda" class="escondido" placeholder="Qual moeda? Ex: Sol peruano" autocomplete="off" style="margin-top:8px;">
-        <p id="notaMoedaFixa" class="nota-opcao escondido"></p>
       </div>
-      <div id="blocoPessoasGrupo" style="margin:6px 0 14px;">
-        <button type="button" class="link-obs" id="linkPessoasGrupo" onclick="mostrarPessoasGrupo()">+ adicionar pessoas</button>
-        <div id="wrapPessoasGrupo" class="escondido">
-          <div class="rotulo-opcao" style="margin-top:4px;">Quem vai junto</div>
-          <p class="nota-opcao" style="margin-top:0;margin-bottom:8px;">Gasto deste grupo já vem dividido com quem está marcado. No lançamento, é só desmarcar quem não entra naquele gasto.</p>
-          <div id="listaPessoasGrupo" class="chips-destino"></div>
+      <!-- PESSOAS: lista compacta com busca; recolhida, ficam só as etiquetas de
+           quem foi marcado (tocar na etiqueta tira a pessoa). -->
+      <div id="blocoPessoasGrupo" style="margin:0 0 14px;">
+        <div id="etiquetasPessoasGrupo" class="chips-destino escondido" style="margin-bottom:6px;"></div>
+        <button type="button" class="link-obs" id="linkPessoasGrupo" onclick="abrirListaPessoasGrupo()">+ adicionar pessoas</button>
+        <div id="painelPessoasGrupo" class="painel-seletor escondido">
+          <p class="nota-opcao" style="margin:0 2px 6px;">Gasto deste grupo já vem dividido com quem está marcado. No lançamento, é só desmarcar quem não entra naquele gasto.</p>
+          <input type="search" id="buscaPessoasGrupo" placeholder="Buscar contato" autocomplete="off" oninput="renderizarPessoasGrupo()">
+          <div id="listaPessoasGrupo" class="lista-seletor lista-compacta"></div>
+          <button type="button" class="rodape-seletor" onclick="fecharListaPessoasGrupo()">Pronto</button>
         </div>
       </div>
       <button type="button" class="btn-salvar" id="btnSalvarNovoGrupo" onclick="salvarNovoGrupo()">Criar grupo</button>
@@ -2154,6 +2184,11 @@
           </div>
           <select id="tipoAtivoAporte"></select>
         </div>
+        <!-- Observação opcional, recolhida no mesmo jeito do formulário de lançamento -->
+        <div class="form-group">
+          <button type="button" id="linkObsAporte" class="link-obs" onclick="abrirObsDiscreta('Aporte')">+ adicionar observação</button>
+          <textarea id="obsAporte" class="escondido" rows="2" placeholder="Ex: 13º, resgate do CDB, reserva da viagem" aria-label="Observação do aporte"></textarea>
+        </div>
         <button type="submit" class="btn-salvar">Confirmar Aporte</button>
       </form>
     </div>
@@ -2221,6 +2256,11 @@
         <div class="form-group">
           <label for="inicioConsorcio">Data da primeira parcela</label>
           <input type="date" id="inicioConsorcio" required>
+        </div>
+        <!-- Observação opcional: fica no consórcio e vai junto em cada parcela -->
+        <div class="form-group">
+          <button type="button" id="linkObsConsorcio" class="link-obs" onclick="abrirObsDiscreta('Consorcio')">+ adicionar observação</button>
+          <textarea id="obsConsorcio" class="escondido" rows="2" placeholder="Ex: grupo 1234, cota 56; lance planejado pra 2027" aria-label="Observação do consórcio"></textarea>
         </div>
         <p style="font-size:11.5px;color:var(--texto-tenue);margin-bottom:10px;line-height:1.45;">
           Vira um gasto fixo mensal na categoria <strong>Consórcio</strong>: a parcela entra sozinha
@@ -2585,9 +2625,10 @@
         <button class="btn-fechar" onclick="fecharModal('modalGrupoVinculo')">&times;</button>
       </div>
       <p style="font-size:11.5px;color:var(--texto-tenue);margin-bottom:10px;">Vale pra despesa e pra receita (ex: reembolso de uma viagem).</p>
-      <div class="form-group escondido" id="grupoGrupoViagemWrap">
-        <select id="grupoViagem" aria-label="Grupo de gastos" onchange="onMudarGrupoSelect()"></select>
-      </div>
+      <!-- Um seletor só: a lista de grupos abertos (toque marca, toque de novo
+           desmarca) e o "+ criar novo grupo" no fim. O <select> abaixo não
+           aparece nunca: é só onde o formulário guarda o grupo escolhido. -->
+      <select id="grupoViagem" hidden aria-hidden="true" tabindex="-1"></select>
       <div id="listaGruposVinculo"></div>
     </div>
   </div>
@@ -3297,6 +3338,24 @@
       <p style="font-size:11.5px;color:var(--texto-tenue);margin-bottom:10px;line-height:1.45;">A ★ deixa a categoria no topo do formulário. Arraste pelas listrinhas pra mudar a ordem, e toque na linha pra renomear ou excluir.</p>
       <div id="listaCategoriasGerenciar"></div>
       <button type="button" class="btn-adicionar" onclick="abrirFormCategoria()">+ Adicionar nova categoria</button>
+    </div>
+  </div>
+
+  <!-- GRUPOS DE INVESTIMENTO (Ajustes → Contas e categorias). Cada grupo vira
+       um card na aba Investim.; a ordem daqui é a ordem dos cards lá. -->
+  <div id="modalGruposInvestimento" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalGruposInvestimento')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Grupos de investimento</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalGruposInvestimento')">&times;</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--texto-tenue);margin-bottom:10px;line-height:1.45;">
+        Tesouro, fundos, poupança, ações… Cada grupo vira um card na aba <strong>Investim.</strong>,
+        com os aportes e o rendimento dele. Arraste pelas listrinhas pra mudar a ordem dos cards,
+        e toque na linha pra renomear ou excluir.
+      </p>
+      <div id="listaTiposAtivoGerenciar"></div>
+      <button type="button" class="btn-adicionar" onclick="abrirFormTipoAtivo()">+ Novo grupo de investimento</button>
     </div>
   </div>
 
@@ -4374,6 +4433,7 @@
         uiPrefs.modoSimples = false;
       }
       // o card onde você está mexendo continua aberto na sua frente
+      uiPrefs.secao_preferencias = true;
       uiPrefs.secao_acessibilidade = true;
       salvarUiPrefs();
       aplicarAcessibilidade();
@@ -5726,9 +5786,9 @@
     function setVisaoGrafico(visao) {
       visaoGraficoAtual = visao;
       const VISOES = {
-        despesas: { container: 'containerGraficoCategorias', titulo: 'Gastos por Categoria', cor: 'var(--vermelho)', tipo: tipoGraficoCategoria },
-        receitas: { container: 'containerGraficoReceitas', titulo: 'Receitas por Fonte', cor: 'var(--verde)', tipo: tipoGraficoReceita },
-        contas: { container: 'containerGraficoContas', titulo: 'Gastos por Conta / Cartão', cor: 'var(--azul)', tipo: tipoGraficoConta }
+        despesas: { container: 'containerGraficoCategorias', titulo: 'Gastos por Categoria', tipo: tipoGraficoCategoria },
+        receitas: { container: 'containerGraficoReceitas', titulo: 'Receitas por Fonte', tipo: tipoGraficoReceita },
+        contas: { container: 'containerGraficoContas', titulo: 'Gastos por Conta / Cartão', tipo: tipoGraficoConta }
       };
       document.getElementById('btnVerDespesas').classList.toggle('ativo', visao === 'despesas');
       document.getElementById('btnVerReceitas').classList.toggle('ativo', visao === 'receitas');
@@ -5746,9 +5806,10 @@
         const b = document.getElementById('btn' + t.charAt(0).toUpperCase() + t.slice(1));
         if (b) b.className = 'btn-mini' + (atual.tipo === t ? ' ativo' : '');
       });
+      // só o texto muda; a cor é a dos outros títulos (o vermelho/verde/azul
+      // fica pros números do topo, que é onde ele quer dizer alguma coisa)
       const t = document.getElementById('tituloGraficoUnico');
       t.textContent = atual.titulo;
-      t.style.color = atual.cor;
     }
 
     /* Com uma conta específica escolhida, a visão "Contas" viraria uma barra só —
@@ -6632,17 +6693,17 @@
 
     /* GRUPOS DE INVESTIMENTO (antigos "tipos de ativo")
        A gestão saiu da aba Investim. e foi pra Ajustes: criar e ordenar grupo é
-       configuração, e a carteira fica só com o que é dinheiro. O atalho do
-       formulário de aporte leva até lá com a seção já aberta. */
-    function irParaGruposInvestimento() {
-      fecharModal('modalAporte');
-      const botao = [...document.querySelectorAll('.nav-tab')]
-        .find(t => (t.getAttribute('onclick') || '').includes('abaConfig'));
-      mudarAba('abaConfig', botao);
-      if (!secaoEstaAberta('gruposInvestimento')) alternarSecao('gruposInvestimento');
+       configuração, e a carteira fica só com o que é dinheiro. Mora em Contas e
+       categorias, numa janela própria como as outras duas. O "gerenciar grupos"
+       do formulário de aporte abre a mesma janela por cima, sem perder o que
+       já foi digitado: o grupo criado ali já aparece na lista do aporte. */
+    function abrirModalGruposInvestimento() {
       renderizarListaTiposAtivo();
-      const alvo = document.getElementById('corpo-gruposInvestimento');
-      if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('modalGruposInvestimento').classList.remove('escondido');
+    }
+
+    function irParaGruposInvestimento() {
+      abrirModalGruposInvestimento();
     }
 
     function renderizarListaTiposAtivo() {
@@ -6674,7 +6735,7 @@
       });
 
       const cont = document.getElementById('contadorGruposInv');
-      if (cont) cont.textContent = tiposAtivo.length === 1 ? '1 grupo' : tiposAtivo.length + ' grupos';
+      if (cont) cont.textContent = '· ' + (tiposAtivo.length === 1 ? '1 grupo' : tiposAtivo.length + ' grupos');
     }
 
     // Balão de opções do tipo de ativo — mesma ideia da lista de categorias
@@ -8833,6 +8894,7 @@
       uiPrefs.meuNome = document.getElementById('inputMeuNome').value.trim();
       salvarUiPrefs();
       atualizarExemploMeuNome();
+      atualizarResumoMeusDados();
     }
 
     // Mostra a frase pronta enquanto o nome é digitado: sem isso ninguém adivinha
@@ -8842,6 +8904,14 @@
       uiPrefs.meuGenero = g;
       salvarUiPrefs();
       atualizarExemploMeuNome();
+    }
+
+    // Fechado, "Meus dados" diz numa linha o que já está preenchido
+    function atualizarResumoMeusDados() {
+      const el = document.getElementById('resumoFechado-meusDados');
+      if (!el) return;
+      const nome = (uiPrefs.meuNome || '').trim();
+      el.textContent = (nome || 'sem nome') + ' · ' + (chavePix() ? 'Pix cadastrado' : 'sem Pix');
     }
 
     function atualizarExemploMeuNome() {
@@ -8861,12 +8931,16 @@
       const campoPix = document.getElementById('inputChavePix');
       if (campoPix) campoPix.value = chavePix();
       atualizarExemploMeuNome();
+      atualizarResumoMeusDados();
       const box = document.getElementById('listaContatos');
       if (!box) return;
       // A lista é a união do cadastro com quem já aparece no histórico: quem você
       // emprestou antes do cadastro existir precisa estar aqui pra ser escolhido
       // no lançamento — e pra dar pra juntar os nomes repetidos.
       const nomes = nomesConhecidos();
+      const resumoLista = document.getElementById('resumoFechado-contatosSalvos');
+      if (resumoLista) resumoLista.textContent = !nomes.length ? 'nenhum ainda'
+        : nomes.length === 1 ? '1 contato' : nomes.length + ' contatos';
       if (!nomes.length) {
         box.innerHTML = '<p style="color:var(--texto-medio);font-size:13px;">Nenhum contato ainda. Cadastre aqui embaixo e depois é só escolher o nome na hora do lançamento.</p>';
         return;
@@ -9195,36 +9269,22 @@
       prepararAba(idAba);
     }
 
-    /* REQUISIÇÃO 1: FILTRAR GRUPOS FECHADOS E CONTROLAR VISIBILIDADE DO SELETOR DE GRUPO */
+    /* O GRUPO ESCOLHIDO NO FORMULÁRIO
+       Mora num <select> escondido (#grupoViagem), que é só estado: quem você vê
+       é a lista de balões da janela "Vincular a um grupo". Entram os grupos
+       abertos e, se o lançamento já for de um grupo encerrado (editando um gasto
+       de uma viagem que acabou), esse grupo também — sem ele na lista, salvar a
+       edição apagava o vínculo sem você pedir. */
     function popularSelectGrupos(selecionado) {
-      const wrap = document.getElementById('grupoGrupoViagemWrap');
       const sel = document.getElementById('grupoViagem');
       sel.innerHTML = '<option value="">Nenhum</option>';
-
-      // Filtra apenas os grupos abertos
-      const gruposAbertos = grupos.filter(g => g.status === 'aberto');
-
-      // Se não tiver nenhum grupo em aberto, oculta totalmente o elemento (e o link no formulário)
-      if (gruposAbertos.length === 0) {
-        wrap.classList.add('escondido');
-        sel.value = '';
-        atualizarLinkGrupo();
-        return;
-      }
-
-      wrap.classList.remove('escondido');
-      gruposAbertos.forEach(g => {
+      grupos.filter(g => g.status === 'aberto' || (selecionado && g.id === selecionado)).forEach(g => {
         const o = document.createElement('option');
         o.value = g.id;
         o.textContent = g.nome;
         sel.appendChild(o);
       });
-
-      const oNovo = document.createElement('option');
-      oNovo.value = '__novo__';
-      oNovo.textContent = '+ Criar novo grupo...';
-      sel.appendChild(oNovo);
-      sel.value = selecionado || '';
+      sel.value = selecionado && [...sel.options].some(o => o.value === selecionado) ? selecionado : '';
       atualizarLinkGrupo();
     }
 
@@ -9233,7 +9293,8 @@
       const link = document.getElementById('linkGrupo');
       if (!link) return;
       const gruposAbertos = grupos.filter(g => g.status === 'aberto');
-      if (gruposAbertos.length === 0) {
+      // sem grupo aberto o link some — a não ser que este lançamento já tenha um
+      if (gruposAbertos.length === 0 && !document.getElementById('grupoViagem').value) {
         link.classList.add('escondido');
         return;
       }
@@ -9261,7 +9322,8 @@
       const box = document.getElementById('listaGruposVinculo');
       if (!box) return;
       const atual = document.getElementById('grupoViagem').value;
-      const abertos = grupos.filter(g => g.status === 'aberto');
+      // o grupo encerrado do lançamento em edição aparece também, marcado, pra dar pra desmarcar
+      const abertos = grupos.filter(g => g.status === 'aberto' || g.id === atual);
       box.innerHTML = '';
 
       const escolher = (id) => {
@@ -9271,24 +9333,16 @@
         fecharModal('modalGrupoVinculo');
       };
 
+      // tocar no grupo marcado (✓) desmarca: não precisa de botão "desvincular" à parte
       abertos.forEach(g => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn-opcao-balao' + (atual === g.id ? ' selecionado' : '');
-        b.textContent = (atual === g.id ? '✓ ' : '') + g.nome;
+        b.textContent = (atual === g.id ? '✓ ' : '') + g.nome + (g.status !== 'aberto' ? ' (encerrado)' : '');
+        b.setAttribute('aria-pressed', atual === g.id ? 'true' : 'false');
         b.onclick = () => escolher(atual === g.id ? '' : g.id);
         box.appendChild(b);
       });
-
-      if (atual) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn-opcao-balao';
-        b.style.color = 'var(--vermelho)';
-        b.textContent = 'desvincular';
-        b.onclick = () => escolher('');
-        box.appendChild(b);
-      }
 
       const novo = document.createElement('button');
       novo.type = 'button';
@@ -9301,16 +9355,6 @@
     function salvarGrupoVinculo() {
       atualizarLinkGrupo();
       fecharModal('modalGrupoVinculo');
-    }
-
-    function onMudarGrupoSelect() {
-      const sel = document.getElementById('grupoViagem');
-      if (sel.value === '__novo__') {
-        sel.value = '';
-        abrirNovoGrupo(g => { popularSelectGrupos(g.id); aplicarRateioDoGrupo(); });
-        return;
-      }
-      aplicarRateioDoGrupo();
     }
 
     /* RATEIO QUE VEM DO GRUPO
@@ -10275,7 +10319,7 @@
 
       let grupoViagemId = '';
       const selGrupo = document.getElementById('grupoViagem').value;
-      grupoViagemId = (selGrupo && selGrupo !== '__novo__') ? selGrupo : '';
+      grupoViagemId = selGrupo || '';
       const grupoObj = grupos.find(g => g.id === grupoViagemId);
       const grupoViagemNome = grupoObj ? grupoObj.nome : '';
 
@@ -13780,19 +13824,19 @@
     }
 
     /* CHAVE PIX NO FIM DA COBRANÇA
-       Fica em uiPrefs, e não fixa no código, porque o app já roda no celular de
-       mais de uma pessoa — cada uma manda a própria chave. Quem nunca mexeu no
-       campo herda a chave abaixo; quem apagar o campo simplesmente não manda
-       chave nenhuma (string vazia é escolha, não "não configurado"). */
-    const CHAVE_PIX_PADRAO = '(28) 99952-0665';
-
+       Fica em uiPrefs porque o app roda no celular de mais de uma pessoa — cada
+       uma manda a própria chave. Não existe chave padrão: quem não preencheu em
+       Contatos de cobrança → Meus dados manda a cobrança sem chave. (Até a
+       versão 2026.12.02-1 vinha uma chave fixa no código, e quem nunca mexeu
+       no campo mandava cobrança com o Pix de outra pessoa.) */
     function chavePix() {
-      return uiPrefs.chavePix === undefined ? CHAVE_PIX_PADRAO : String(uiPrefs.chavePix).trim();
+      return uiPrefs.chavePix === undefined ? '' : String(uiPrefs.chavePix).trim();
     }
 
     function salvarChavePix() {
       uiPrefs.chavePix = document.getElementById('inputChavePix').value.trim();
       salvarUiPrefs();
+      atualizarResumoMeusDados();
     }
 
     /* BANCO DE FRASES DA COBRANÇA
@@ -18752,6 +18796,12 @@
 
     // O lançamento de UM mês de um gasto fixo, do jeito que o gerador cria.
     // Separado pra que desfazer um "mês sem cobrança" recrie igualzinho.
+    // "Gasto fixo mensal · grupo 1234, cota 56": a anotação do consórcio vai junto
+    function obsDoFixo(f, base) {
+      const nota = (f && f.observacao || '').trim();
+      return nota ? base + ' · ' + nota : base;
+    }
+
     function novoLancamentoDoFixo(f, chave, hoje) {
       const dia = Math.min(Math.max(parseInt(f.diaVencimento, 10) || 1, 1), 28);
       const dataVenc = chave + '-' + String(dia).padStart(2, '0');
@@ -18763,7 +18813,7 @@
         formaModo: formaModoDoFixo(f),
         numParcelas: '1',
         categoria: f.categoria || 'Outros',
-        observacao: 'Gasto fixo mensal',
+        observacao: obsDoFixo(f, 'Gasto fixo mensal'),
         data: dataVenc,
         valor: f.valor,
         fixoId: f.id,
@@ -18958,6 +19008,7 @@
       }
       selCat.value = catAtual;
       document.getElementById('inicioConsorcio').value = c ? c.dataInicio : obterDataBrasilia();
+      prepararObsDiscreta('Consorcio', c ? (c.observacao || '') : '');
       document.getElementById('btnExcluirConsorcio').classList.toggle('escondido', !c);
       atualizarFormaConsorcioVisibilidade();
       document.getElementById('modalConsorcio').classList.remove('escondido');
@@ -19002,7 +19053,9 @@
         // Consórcio é gasto, mas é gasto pra virar bem: quem decide em que
         // prateleira ele entra no gráfico é você, não o app.
         categoria: document.getElementById('categoriaConsorcio').value || categoriaConsorcioPadrao(),
-        dataInicio: document.getElementById('inicioConsorcio').value || obterDataBrasilia()
+        dataInicio: document.getElementById('inicioConsorcio').value || obterDataBrasilia(),
+        // anotação sua: fica no consórcio e vai em cada parcela (ver obsDoFixo)
+        observacao: document.getElementById('obsConsorcio').value.trim()
       };
 
       garantirCategoriaConsorcio(dados.categoria);
@@ -19018,7 +19071,8 @@
           Object.assign(f, {
             descricao: nome, valor: dados.valorParcela, conta,
             diaVencimento: dados.diaVencimento, dataInicio: dados.dataInicio,
-            formaModo: dados.formaPagamento, categoria: dados.categoria
+            formaModo: dados.formaPagamento, categoria: dados.categoria,
+            observacao: dados.observacao
           });
           // mesmo critério do editar gasto fixo: o que já venceu é histórico
           const hoje = obterDataBrasilia();
@@ -19033,6 +19087,7 @@
             l.conta = conta;
             l.formaModo = f.formaModo;
             l.categoria = dados.categoria;
+            l.observacao = obsDoFixo(f, 'Gasto fixo mensal');
             ajustarPendenciaDoLancamento(l);
             l.data = l.data.slice(0, 7) + '-' + dia;
           });
@@ -19062,6 +19117,7 @@
           emprestimoPara: '',
           diaCobranca: null,
           dataInicio: dados.dataInicio,
+          observacao: dados.observacao,
           consorcioId: idConsorcio
         };
         fixos.push(fixo);
@@ -19559,7 +19615,7 @@
       l.consorcioPagoEm = data;
       // é aqui que o compromisso vira saída de verdade
       delete l.aPagar;
-      l.observacao = (cons ? 'Consórcio' : 'Gasto fixo mensal') + ' · pago via ' + como;
+      l.observacao = obsDoFixo(f, (cons ? 'Consórcio' : 'Gasto fixo mensal') + ' · pago via ' + como);
 
       salvarLocalStorage();
       return l;
@@ -19597,7 +19653,7 @@
       l.valor = cons ? cons.valorParcela : f.valor;
       l.conta = f.conta;
       l.formaModo = formaModoDoFixo(f);
-      l.observacao = 'Gasto fixo mensal';
+      l.observacao = obsDoFixo(f, 'Gasto fixo mensal');
       delete l.consorcioPagoEm;
       delete l.pagoComo;
       delete l.consorcioMesRef;
@@ -19820,6 +19876,7 @@
             <span style="color:var(--texto-medio);">falta <strong style="color:var(--texto-forte);">${fmtOculto(t.falta)}</strong></span>
           </div>
           <div style="font-size:11px;color:var(--texto-medio);margin-top:4px;">carta de crédito: <strong style="color:var(--azul);">${fmtOculto(t.carta)}</strong></div>
+          ${c.observacao ? `<div class="observacao-mini" style="margin-top:6px;">${esc(c.observacao)}</div>` : ''}
           ${historico}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;" data-acoes></div>
         </div>
@@ -20454,6 +20511,7 @@
     /* REQUISIÇÃO 7: TECLADO NUMÉRICO E FORMATAÇÃO DE CENTAVOS NO MODAL DE INVESTIMENTO */
     function abrirFormAporte(tipoPreferido) {
       document.getElementById('valorAporte').value = '';
+      prepararObsDiscreta('Aporte', '');
       popularSelectsTiposAtivo();
       /* Vindo do botão de dentro de um card de grupo, o tipo já chega escolhido:
          você tocou em "Novo aporte em Tesouro Direto", não faz sentido ter que
@@ -20541,6 +20599,25 @@
       if (mexeu) { salvarLocalStorage(); salvarInvest(); }
     }
 
+    /* OBSERVAÇÃO DISCRETA (aporte e consórcio)
+       Igual à do lançamento: um link apagado que só vira campo quando você
+       toca. Preenchida, o campo já abre mostrando o texto. */
+    function abrirObsDiscreta(qual) {
+      document.getElementById('linkObs' + qual).classList.add('escondido');
+      const t = document.getElementById('obs' + qual);
+      t.classList.remove('escondido');
+      t.focus();
+    }
+
+    function prepararObsDiscreta(qual, texto) {
+      const t = document.getElementById('obs' + qual);
+      const link = document.getElementById('linkObs' + qual);
+      if (!t || !link) return;
+      t.value = texto || '';
+      t.classList.toggle('escondido', !texto);
+      link.classList.toggle('escondido', !!texto);
+    }
+
     function salvarAporteModal(e) {
       e.preventDefault();
       const valorStr = document.getElementById('valorAporte').value.replace('R$', '').trim();
@@ -20550,6 +20627,7 @@
       const origem = document.getElementById('origemAporte').value;
       const tipoAtivo = document.getElementById('tipoAtivoAporte').value || tipoAtivoPadrao();
       const data = obterDataBrasilia();
+      const observacao = document.getElementById('obsAporte').value.trim();
 
       const idLanc = novoIdLancamento();
       const inv = registrarAporte(valor, origem, tipoAtivo, data, idLanc);
@@ -20563,10 +20641,12 @@
         formaModo: 'À Vista / Débito',
         numParcelas: '1',
         categoria: 'Investimento',
+        observacao,
         data,
         valor: valor.toFixed(2).replace('.', ',')
       });
       salvarLocalStorage();
+      prepararObsDiscreta('Aporte', '');
 
       fecharModal('modalAporte');
       renderizarInvestimentos();
@@ -21142,14 +21222,72 @@
        pessoas ficam atrás de um link discreto, porque a maioria dos grupos é só
        um rótulo pra somar gastos. Grupo sem moeda e sem pessoas é exatamente o
        grupo de sempre. */
-    // casas: o peso chileno não tem centavo na prática (ninguém paga 350,50 pesos)
-    const MOEDAS_VIAGEM = {
-      CLP: { codigo: 'CLP', nome: 'Peso chileno', unidade: 'pesos', singular: 'peso', curto: 'Pesos', casas: 0, prefixo: 'CLP' },
-      USD: { codigo: 'USD', nome: 'Dólar', unidade: 'dólares', singular: 'dólar', curto: 'Dólares', casas: 2, prefixo: 'US$' },
-      EUR: { codigo: 'EUR', nome: 'Euro', unidade: 'euros', singular: 'euro', curto: 'Euros', casas: 2, prefixo: '€' }
-    };
+    /* MOEDAS DA VIAGEM
+       Dólar e Euro aparecem em destaque; as outras ficam na lista com busca, por
+       nome ou sigla. "casas" é o centavo que a moeda usa na prática: peso
+       chileno, iene, won e guarani não têm (ninguém paga 350,50 pesos). Quem
+       não está na lista entra pelo próprio nome digitado na busca. */
+    const MOEDAS_LISTA = [
+      { codigo: 'USD', nome: 'Dólar', rotulo: 'Dólar americano', unidade: 'dólares', singular: 'dólar', casas: 2, prefixo: 'US$' },
+      { codigo: 'EUR', nome: 'Euro', unidade: 'euros', singular: 'euro', casas: 2, prefixo: '€' },
+      { codigo: 'GBP', nome: 'Libra esterlina', unidade: 'libras', singular: 'libra', casas: 2, prefixo: '£' },
+      { codigo: 'JPY', nome: 'Iene', unidade: 'ienes', singular: 'iene', casas: 0, prefixo: '¥' },
+      { codigo: 'ARS', nome: 'Peso argentino', unidade: 'pesos', singular: 'peso', casas: 2, prefixo: 'ARS' },
+      { codigo: 'CLP', nome: 'Peso chileno', unidade: 'pesos', singular: 'peso', casas: 0, prefixo: 'CLP' },
+      { codigo: 'UYU', nome: 'Peso uruguaio', unidade: 'pesos', singular: 'peso', casas: 2, prefixo: 'UYU' },
+      { codigo: 'MXN', nome: 'Peso mexicano', unidade: 'pesos', singular: 'peso', casas: 2, prefixo: 'MXN' },
+      { codigo: 'COP', nome: 'Peso colombiano', unidade: 'pesos', singular: 'peso', casas: 0, prefixo: 'COP' },
+      { codigo: 'PEN', nome: 'Sol peruano', unidade: 'soles', singular: 'sol', casas: 2, prefixo: 'PEN' },
+      { codigo: 'PYG', nome: 'Guarani', unidade: 'guaranis', singular: 'guarani', casas: 0, prefixo: 'PYG' },
+      { codigo: 'BOB', nome: 'Boliviano', unidade: 'bolivianos', singular: 'boliviano', casas: 2, prefixo: 'BOB' },
+      { codigo: 'CAD', nome: 'Dólar canadense', unidade: 'dólares', singular: 'dólar', casas: 2, prefixo: 'CAD' },
+      { codigo: 'AUD', nome: 'Dólar australiano', unidade: 'dólares', singular: 'dólar', casas: 2, prefixo: 'AUD' },
+      { codigo: 'NZD', nome: 'Dólar neozelandês', unidade: 'dólares', singular: 'dólar', casas: 2, prefixo: 'NZD' },
+      { codigo: 'CHF', nome: 'Franco suíço', unidade: 'francos', singular: 'franco', casas: 2, prefixo: 'CHF' },
+      { codigo: 'CNY', nome: 'Yuan chinês', unidade: 'yuans', singular: 'yuan', casas: 2, prefixo: 'CNY' },
+      { codigo: 'KRW', nome: 'Won sul-coreano', unidade: 'wons', singular: 'won', casas: 0, prefixo: 'KRW' },
+      { codigo: 'INR', nome: 'Rupia indiana', unidade: 'rupias', singular: 'rupia', casas: 2, prefixo: 'INR' },
+      { codigo: 'IDR', nome: 'Rupia indonésia', unidade: 'rupias', singular: 'rupia', casas: 0, prefixo: 'IDR' },
+      { codigo: 'THB', nome: 'Baht tailandês', unidade: 'bahts', singular: 'baht', casas: 2, prefixo: 'THB' },
+      { codigo: 'VND', nome: 'Dong vietnamita', unidade: 'dongs', singular: 'dong', casas: 0, prefixo: 'VND' },
+      { codigo: 'SGD', nome: 'Dólar de Singapura', unidade: 'dólares', singular: 'dólar', casas: 2, prefixo: 'SGD' },
+      { codigo: 'HKD', nome: 'Dólar de Hong Kong', unidade: 'dólares', singular: 'dólar', casas: 2, prefixo: 'HKD' },
+      { codigo: 'PHP', nome: 'Peso filipino', unidade: 'pesos', singular: 'peso', casas: 2, prefixo: 'PHP' },
+      { codigo: 'ZAR', nome: 'Rand sul-africano', unidade: 'rands', singular: 'rand', casas: 2, prefixo: 'ZAR' },
+      { codigo: 'TRY', nome: 'Lira turca', unidade: 'liras', singular: 'lira', casas: 2, prefixo: 'TRY' },
+      { codigo: 'EGP', nome: 'Libra egípcia', unidade: 'libras', singular: 'libra', casas: 2, prefixo: 'EGP' },
+      { codigo: 'MAD', nome: 'Dirham marroquino', unidade: 'dirhams', singular: 'dirham', casas: 2, prefixo: 'MAD' },
+      { codigo: 'AED', nome: 'Dirham dos Emirados', unidade: 'dirhams', singular: 'dirham', casas: 2, prefixo: 'AED' },
+      { codigo: 'ILS', nome: 'Shekel israelense', unidade: 'shekels', singular: 'shekel', casas: 2, prefixo: 'ILS' },
+      { codigo: 'SEK', nome: 'Coroa sueca', unidade: 'coroas', singular: 'coroa', casas: 2, prefixo: 'SEK' },
+      { codigo: 'NOK', nome: 'Coroa norueguesa', unidade: 'coroas', singular: 'coroa', casas: 2, prefixo: 'NOK' },
+      { codigo: 'DKK', nome: 'Coroa dinamarquesa', unidade: 'coroas', singular: 'coroa', casas: 2, prefixo: 'DKK' },
+      { codigo: 'CZK', nome: 'Coroa tcheca', unidade: 'coroas', singular: 'coroa', casas: 2, prefixo: 'CZK' },
+      { codigo: 'PLN', nome: 'Zloty polonês', unidade: 'zlotys', singular: 'zloty', casas: 2, prefixo: 'PLN' },
+      { codigo: 'HUF', nome: 'Florim húngaro', unidade: 'florins', singular: 'florim', casas: 0, prefixo: 'HUF' },
+      { codigo: 'RUB', nome: 'Rublo russo', unidade: 'rublos', singular: 'rublo', casas: 2, prefixo: 'RUB' },
+      { codigo: 'DOP', nome: 'Peso dominicano', unidade: 'pesos', singular: 'peso', casas: 2, prefixo: 'DOP' },
+      { codigo: 'CRC', nome: 'Colón costarriquenho', unidade: 'colones', singular: 'colón', casas: 0, prefixo: 'CRC' }
+    ];
+    const MOEDAS_EM_DESTAQUE = ['USD', 'EUR'];
+    const MOEDAS_VIAGEM = Object.fromEntries(MOEDAS_LISTA.map(m => [m.codigo, m]));
+
+    // O que vai pro grupo: sem o rótulo da lista, com o nome curto da carteira
+    function moedaParaGrupo(m) {
+      const un = m.unidade || m.nome.toLowerCase();
+      return { codigo: m.codigo || '', nome: m.nome, unidade: un, singular: m.singular || un,
+               curto: un.charAt(0).toUpperCase() + un.slice(1), casas: m.casas != null ? m.casas : 2, prefixo: m.prefixo || '' };
+    }
+
+    // Moeda que não está na lista: entra pelo nome que você digitou
+    function moedaDigitada(nome) {
+      const n = String(nome || '').trim().replace(/\s+/g, ' ');
+      return n ? { codigo: '', nome: n, unidade: n.toLowerCase(), singular: n.toLowerCase(), casas: 2, prefixo: '' } : null;
+    }
+
     let grupoFormId = null;        // null = criando
-    let grupoFormMoeda = '';       // 'CLP' | 'USD' | 'EUR' | 'outra' | ''
+    let grupoFormViagem = false;   // "+ Viagem internacional" aberto
+    let grupoFormMoeda = null;     // a moeda escolhida (objeto) ou null
     let grupoFormPessoas = [];
     let grupoFormDepois = null;    // quem abriu a janela e quer o grupo novo de volta
 
@@ -21178,64 +21316,147 @@
       document.getElementById('tituloModalNovoGrupo').textContent = g ? 'Editar grupo' : 'Novo grupo';
       document.getElementById('btnSalvarNovoGrupo').textContent = g ? 'Salvar' : 'Criar grupo';
       document.getElementById('inputNomeGrupo').value = g ? g.nome : '';
-      const m = g && g.moeda;
-      grupoFormMoeda = !m ? '' : (MOEDAS_VIAGEM[m.codigo] ? m.codigo : 'outra');
-      document.getElementById('inputOutraMoeda').value = (m && grupoFormMoeda === 'outra') ? m.nome : '';
-      document.getElementById('chkViagemInternacional').checked = !!m;
+      grupoFormMoeda = g && g.moeda ? Object.assign({}, g.moeda) : null;
+      grupoFormViagem = !!grupoFormMoeda;
       const travada = moedaDoGrupoTravada(g);
-      document.getElementById('chkViagemInternacional').disabled = travada;
-      document.querySelectorAll('#seletorMoedaGrupo [data-moeda]').forEach(b => { b.disabled = travada; });
-      document.getElementById('inputOutraMoeda').disabled = travada;
+      document.getElementById('blocoMoedaGrupo').dataset.travada = travada ? '1' : '';
       const nota = document.getElementById('notaMoedaFixa');
       nota.textContent = travada ? 'A moeda não muda depois que a carteira teve movimento.' : '';
       nota.classList.toggle('escondido', !travada);
+      document.getElementById('buscaMoeda').value = '';
+      document.getElementById('painelMoedas').classList.add('escondido');
       grupoFormPessoas = (g && Array.isArray(g.participantes)) ? g.participantes.slice() : [];
-      // pessoas: recolhido por padrão; já aberto se o grupo tem gente
-      document.getElementById('wrapPessoasGrupo').classList.toggle('escondido', !grupoFormPessoas.length);
-      document.getElementById('linkPessoasGrupo').classList.toggle('escondido', grupoFormPessoas.length > 0);
+      document.getElementById('buscaPessoasGrupo').value = '';
+      document.getElementById('painelPessoasGrupo').classList.add('escondido');
       atualizarBlocoMoeda();
       renderizarPessoasGrupo();
       document.getElementById('modalNovoGrupo').classList.remove('escondido');
       if (!g && matchMedia('(min-width: 700px)').matches) document.getElementById('inputNomeGrupo').focus();
     }
 
-    function atualizarBlocoMoeda() {
-      const ligado = document.getElementById('chkViagemInternacional').checked;
-      document.getElementById('blocoMoedaGrupo').classList.toggle('escondido', !ligado);
-      document.querySelectorAll('#seletorMoedaGrupo [data-moeda]').forEach(b => {
-        b.setAttribute('aria-pressed', b.dataset.moeda === grupoFormMoeda ? 'true' : 'false');
-      });
-      document.getElementById('inputOutraMoeda').classList.toggle('escondido', grupoFormMoeda !== 'outra');
-    }
-
-    function escolherMoedaGrupo(codigo) {
-      grupoFormMoeda = codigo;
+    function ligarViagemInternacional() {
+      grupoFormViagem = true;
       atualizarBlocoMoeda();
-      if (codigo === 'outra') document.getElementById('inputOutraMoeda').focus();
     }
 
-    function mostrarPessoasGrupo() {
-      document.getElementById('linkPessoasGrupo').classList.add('escondido');
-      document.getElementById('wrapPessoasGrupo').classList.remove('escondido');
+    function desligarViagemInternacional() {
+      grupoFormViagem = false;
+      grupoFormMoeda = null;
+      document.getElementById('painelMoedas').classList.add('escondido');
+      atualizarBlocoMoeda();
+    }
+
+    /* Dólar e Euro sempre; a moeda escolhida na lista entra como um terceiro
+       botão, marcado. Travada, só a escolhida aparece, sem "tirar" nem lista. */
+    function atualizarBlocoMoeda() {
+      const travada = !!document.getElementById('blocoMoedaGrupo').dataset.travada;
+      document.getElementById('linkViagemInternacional').classList.toggle('escondido', grupoFormViagem);
+      document.getElementById('blocoMoedaGrupo').classList.toggle('escondido', !grupoFormViagem);
+      document.getElementById('linkTirarViagem').classList.toggle('escondido', travada);
+      document.getElementById('linkOutraMoeda').classList.toggle('escondido', travada);
+      if (travada) document.getElementById('painelMoedas').classList.add('escondido');
+      const atual = grupoFormMoeda;
+      const mesma = m => atual && (m.codigo ? m.codigo === atual.codigo : textoSeguro(m.nome) === textoSeguro(atual.nome));
+      let botoes = MOEDAS_EM_DESTAQUE.map(c => MOEDAS_VIAGEM[c]);
+      if (atual && !botoes.some(mesma)) botoes.push(atual);
+      if (travada) botoes = atual ? [atual] : [];
+      const box = document.getElementById('seletorMoedaGrupo');
+      box.innerHTML = botoes.map(m => `<button type="button" data-moeda="${esc(m.codigo || m.nome)}" aria-pressed="${mesma(m) ? 'true' : 'false'}"
+          ${travada ? 'disabled' : ''} onclick="escolherMoedaGrupo(this.dataset.moeda)">${esc(m.nome)}</button>`).join('');
+      atualizarLinkOutraMoeda();
+    }
+
+    function atualizarLinkOutraMoeda() {
+      const aberta = !document.getElementById('painelMoedas').classList.contains('escondido');
+      document.getElementById('linkOutraMoeda').textContent = aberta ? 'fechar a lista de moedas' : '+ outra moeda';
+    }
+
+    // Por sigla (USD) ou pelo nome de uma moeda da lista; senão, é o nome digitado
+    function escolherMoedaGrupo(chave) {
+      const m = MOEDAS_VIAGEM[chave] || MOEDAS_LISTA.find(x => textoSeguro(x.nome) === textoSeguro(chave))
+        || (grupoFormMoeda && textoSeguro(grupoFormMoeda.nome) === textoSeguro(chave) ? grupoFormMoeda : moedaDigitada(chave));
+      if (!m) return;
+      grupoFormViagem = true;
+      grupoFormMoeda = Object.assign({}, m);
+      document.getElementById('painelMoedas').classList.add('escondido');
+      atualizarBlocoMoeda();
+    }
+
+    function alternarListaMoedas() {
+      const painel = document.getElementById('painelMoedas');
+      const abrir = painel.classList.contains('escondido');
+      painel.classList.toggle('escondido', !abrir);
+      if (abrir) {
+        document.getElementById('buscaMoeda').value = '';
+        renderizarListaMoedas();
+        if (matchMedia('(min-width: 700px)').matches) document.getElementById('buscaMoeda').focus();
+      }
+      atualizarLinkOutraMoeda();
+    }
+
+    function renderizarListaMoedas() {
+      const box = document.getElementById('listaMoedas');
+      if (!box) return;
+      const digitado = document.getElementById('buscaMoeda').value.trim();
+      const filtro = textoSeguro(digitado);
+      const lista = MOEDAS_LISTA.filter(m => !MOEDAS_EM_DESTAQUE.includes(m.codigo) || filtro)
+        .filter(m => !filtro || textoSeguro(m.rotulo || m.nome).includes(filtro) || textoSeguro(m.codigo).includes(filtro) || textoSeguro(m.unidade).includes(filtro));
+      let html = lista.map(m => `<button type="button" class="opcao-pessoa${grupoFormMoeda && grupoFormMoeda.codigo === m.codigo ? ' on' : ''}"
+          data-moeda="${m.codigo}" onclick="escolherMoedaGrupo(this.dataset.moeda)">
+          <span>${esc(m.rotulo || m.nome)}</span><span class="sigla">${m.codigo}</span></button>`).join('');
+      const exata = MOEDAS_LISTA.some(m => textoSeguro(m.rotulo || m.nome) === filtro || textoSeguro(m.nome) === filtro || textoSeguro(m.codigo) === filtro);
+      // nada na lista: a moeda entra pelo nome que você digitou
+      if (digitado && !lista.length && !exata) {
+        html += `<button type="button" class="opcao-pessoa cadastrar" data-moeda="${esc(digitado)}" onclick="escolherMoedaGrupo(this.dataset.moeda)">
+          <span>Usar “${esc(digitado)}” como moeda</span></button>`;
+      }
+      box.innerHTML = html || '<p class="aviso-seletor">Nenhuma moeda com esse nome.</p>';
+    }
+
+    /* PESSOAS DO GRUPO
+       "+ adicionar pessoas" abre uma lista compacta com busca (só quem o app já
+       conhece: contatos de cobrança e quem já apareceu num empréstimo — a
+       janela não cadastra ninguém). Recolhida, ficam as etiquetas de quem foi
+       marcado; tocar numa etiqueta tira a pessoa. */
+    function abrirListaPessoasGrupo() {
+      document.getElementById('painelPessoasGrupo').classList.remove('escondido');
+      document.getElementById('buscaPessoasGrupo').value = '';
+      renderizarPessoasGrupo();
+      if (matchMedia('(min-width: 700px)').matches) document.getElementById('buscaPessoasGrupo').focus();
+    }
+
+    function fecharListaPessoasGrupo() {
+      document.getElementById('painelPessoasGrupo').classList.add('escondido');
       renderizarPessoasGrupo();
     }
 
-    // Só quem o app já conhece (contatos de cobrança e quem já apareceu num
-    // empréstimo). A janela não cadastra ninguém.
+    // compatibilidade: o nome antigo abria a mesma lista
+    function mostrarPessoasGrupo() { abrirListaPessoasGrupo(); }
+
     function renderizarPessoasGrupo() {
+      const aberta = !document.getElementById('painelPessoasGrupo').classList.contains('escondido');
+      const marcado = n => grupoFormPessoas.some(p => textoSeguro(p) === textoSeguro(n));
+      // etiquetas: só com a lista recolhida
+      const etiquetas = document.getElementById('etiquetasPessoasGrupo');
+      etiquetas.classList.toggle('escondido', aberta || !grupoFormPessoas.length);
+      etiquetas.innerHTML = grupoFormPessoas.map(n => `<button type="button" class="chip-destino on etiqueta" data-pessoa="${esc(n)}"
+          aria-label="Tirar ${esc(n)} do grupo" onclick="alternarPessoaGrupo(this.dataset.pessoa)">${esc(n)}<span class="x" aria-hidden="true">×</span></button>`).join('');
+      document.getElementById('linkPessoasGrupo').classList.toggle('escondido', aberta);
       const box = document.getElementById('listaPessoasGrupo');
-      if (!box) return;
+      if (!box || !aberta) return;
       const todos = nomesConhecidos();
       // quem está no grupo e saiu dos contatos continua aqui, pra poder tirar
       grupoFormPessoas.forEach(n => { if (!todos.some(t => textoSeguro(t) === textoSeguro(n))) todos.push(n); });
+      const filtro = textoSeguro(document.getElementById('buscaPessoasGrupo').value.trim());
+      const lista = todos.filter(n => !filtro || textoSeguro(n).includes(filtro));
       if (!todos.length) {
-        box.innerHTML = '<p class="nota-opcao" style="margin:0;">Nenhum contato ainda. Cadastre em Ajustes → Contatos de cobrança.</p>';
+        box.innerHTML = '<p class="aviso-seletor">Nenhum contato ainda. Cadastre em Ajustes → Contatos de cobrança.</p>';
         return;
       }
-      const marcado = n => grupoFormPessoas.some(p => textoSeguro(p) === textoSeguro(n));
-      box.innerHTML = todos.map(n => `<button type="button" class="chip-destino${marcado(n) ? ' on' : ''}"
+      box.innerHTML = lista.length ? lista.map(n => `<button type="button" class="opcao-pessoa${marcado(n) ? ' on' : ''}"
           aria-pressed="${marcado(n) ? 'true' : 'false'}" data-pessoa="${esc(n)}"
-          onclick="alternarPessoaGrupo(this.dataset.pessoa)">${marcado(n) ? '✓ ' : ''}${esc(n)}</button>`).join('');
+          onclick="alternarPessoaGrupo(this.dataset.pessoa)"><span>${esc(n)}</span><span class="marca">${marcado(n) ? '✓' : ''}</span></button>`).join('')
+        : '<p class="aviso-seletor">Ninguém com esse nome.</p>';
     }
 
     function alternarPessoaGrupo(nome) {
@@ -21245,14 +21466,9 @@
     }
 
     function moedaDaJanela() {
-      if (!document.getElementById('chkViagemInternacional').checked) return null;
-      if (grupoFormMoeda === 'outra') {
-        const nome = document.getElementById('inputOutraMoeda').value.trim().replace(/\s+/g, ' ');
-        if (!nome) return { erro: 'Escreva o nome da moeda.' };
-        return { codigo: '', nome, unidade: nome.toLowerCase(), singular: nome.toLowerCase(), curto: nome, casas: 2, prefixo: '' };
-      }
-      if (MOEDAS_VIAGEM[grupoFormMoeda]) return Object.assign({}, MOEDAS_VIAGEM[grupoFormMoeda]);
-      return { erro: 'Escolha a moeda da viagem.' };
+      if (!grupoFormViagem) return null;
+      if (!grupoFormMoeda) return { erro: 'Escolha a moeda da viagem.' };
+      return moedaParaGrupo(grupoFormMoeda);
     }
 
     function salvarNovoGrupo() {
@@ -22127,13 +22343,22 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.02-1';
+    const APP_VERSION = '2026.12.04-1';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.04-1', data: '04/12/2026', itens: [
+        'O card Preferências agora recolhe inteiro: nasce fechado, só com o título, e aberto mostra as quatro partes (Aparência, Acessibilidade, Sons e Ordem dos cards), cada uma com o seu abre-e-fecha.',
+        'Contatos de cobrança em duas partes recolhidas: "Meus dados" (seu nome, seu gênero, que é só pra concordância da mensagem, e sua chave Pix) e "Contatos salvos" (a lista e o + Novo contato). O app não vem mais com chave Pix de ninguém: preencha a sua em Meus dados.',
+        'Grupos de investimento saiu de Ajustes e virou o terceiro botão de Contas e categorias, com a mesma lista (criar, renomear, arrastar pra reordenar).',
+        'Novo aporte e Novo consórcio ganharam o "+ adicionar observação". No consórcio, a observação vai junto em cada parcela.',
+        'Aba Gráficos: os títulos dos cards ficaram na cor normal do texto (o do gráfico principal não muda mais de cor), e a frase do card do topo sempre quebra depois de "crédito".',
+        'Vincular a um grupo: um seletor só, a lista de grupos. Toque no marcado (✓) pra desvincular. E editar um gasto de uma viagem já encerrada não tira mais o grupo dele.',
+        'Grupo novo: "+ Viagem internacional" virou link, com Dólar e Euro em destaque e "+ outra moeda" abrindo uma lista com busca. "+ adicionar pessoas" abre uma lista compacta com busca; marcadas, as pessoas viram etiquetas (toque pra tirar).'
+      ] },
       { versao: '2026.12.02-1', data: '02/12/2026', itens: [
         'Ajustes mais enxuto: Aparência, Acessibilidade (modo, letra, contraste e gesto), Sons e Ordem dos cards viraram um card só, "Preferências", com cada assunto recolhível. Os botões de ajuda (tutorial, como salvar uma cópia, como instalar) foram pro card Manual e novidades.',
         'Grupo novo agora abre uma janela, no lugar da caixinha de texto: nome, e se quiser, "Viagem internacional" com a moeda (Peso chileno, Dólar, Euro ou outra) e "+ adicionar pessoas". O botão Renomear do grupo virou Editar, com tudo isso.',
@@ -22289,12 +22514,15 @@ function confirmarLancamentoVoz() {
     aplicarSecao('backup');
     aplicarSecao('manual');
     aplicarSecao('contatos');
+    aplicarSecao('meusDados');
+    aplicarSecao('contatosSalvos');
     aplicarSecao('lixeira');
     aplicarSecao('contasCategorias');
+    aplicarSecao('preferencias');
     aplicarSecao('ordemCards');
     if (uiPrefs['secao_graficoPrincipal'] === undefined) uiPrefs['secao_graficoPrincipal'] = true;
     aplicarSecao('graficoPrincipal');
-    aplicarSecao('gruposInvestimento');
+    // (a seção "gruposInvestimento" virou a janela de Contas e categorias)
     renderizarListaTiposAtivo();
     aplicarSecao('analista');
     aplicarSecao('tema');

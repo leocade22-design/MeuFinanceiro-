@@ -23,8 +23,9 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     const corpos = ['tema', 'acessibilidade', 'sons', 'ordemCards'].map(n => document.getElementById('corpo-' + n));
     return {
       titulos, secoes,
-      dentro: corpos.every(c => c && c.closest('#cardPreferencias')),
+      dentro: corpos.every(c => c && c.closest('#corpo-preferencias')),
       fechadas: corpos.every(c => c.classList.contains('escondido')),
+      cardFechado: document.getElementById('corpo-preferencias').classList.contains('escondido'),
       velhos: ['Letra, modo e ajuda', 'Aparência', 'Sons', 'Ordem dos cards'].filter(x => titulos.includes(x)),
       posicao: titulos.indexOf('Preferências'), antes: titulos[titulos.indexOf('Preferências') - 1]
     };
@@ -33,6 +34,21 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
   t.ok(estrutura.antes === 'Contatos de cobrança', 'Preferências fica onde estava o primeiro deles, logo depois de Contatos de cobrança');
   t.ok(estrutura.secoes.join(' | ') === 'Aparência | Acessibilidade | Sons | Ordem dos cards', 'quatro seções, na ordem: ' + estrutura.secoes.join(' | '));
   t.ok(estrutura.dentro && estrutura.fechadas, 'as quatro moram dentro do card e nascem fechadas');
+  t.ok(estrutura.cardFechado, 'o card Preferências também nasce fechado: só o título aparece');
+  const cardTodo = await p.evaluate(() => {
+    const aberto = n => !document.getElementById('corpo-' + n).classList.contains('escondido');
+    document.querySelector('#cardPreferencias > [onclick="alternarSecao(\'preferencias\')"]').click();
+    const r = { abriu: aberto('preferencias'), secoesFechadas: !aberto('tema') && !aberto('sons') };
+    alternarSecao('tema');
+    document.querySelector('#cardPreferencias > [onclick="alternarSecao(\'preferencias\')"]').click();
+    r.fechou = !aberto('preferencias');
+    document.querySelector('#cardPreferencias > [onclick="alternarSecao(\'preferencias\')"]').click();
+    r.lembrou = aberto('preferencias') && aberto('tema');
+    alternarSecao('tema');
+    return r;
+  });
+  t.ok(cardTodo.abriu && cardTodo.secoesFechadas && cardTodo.fechou && cardTodo.lembrou,
+    'tocar no título abre e fecha o card inteiro; dentro, cada seção guarda o próprio aberto/fechado');
 
   const abre = await p.evaluate(() => {
     const aberto = n => !document.getElementById('corpo-' + n).classList.contains('escondido');
@@ -122,8 +138,9 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
       aberta: !m.classList.contains('escondido'),
       titulo: __texto('#tituloModalNovoGrupo'),
       linkPessoas: !document.getElementById('linkPessoasGrupo').classList.contains('escondido'),
-      pessoasFechado: document.getElementById('wrapPessoasGrupo').classList.contains('escondido'),
-      viagemDesligada: !document.getElementById('chkViagemInternacional').checked,
+      pessoasFechado: document.getElementById('painelPessoasGrupo').classList.contains('escondido'),
+      viagemDesligada: !document.getElementById('linkViagemInternacional').classList.contains('escondido')
+        && document.getElementById('linkViagemInternacional').tagName === 'BUTTON' && !document.querySelector('#modalNovoGrupo input[type="checkbox"]'),
       moedaEscondida: document.getElementById('blocoMoedaGrupo').classList.contains('escondido'),
       gruposAntes: grupos.length
     };
@@ -139,22 +156,45 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
   });
   t.ok(janela.aberta && janela.titulo === 'Novo grupo', '"+ Novo grupo" abre a janela "Novo grupo", sem prompt');
   t.ok(janela.linkPessoas && janela.pessoasFechado && janela.viagemDesligada && janela.moedaEscondida,
-    'viagem internacional desligada, moeda escondida e "+ adicionar pessoas" fechado: o comum continua simples');
+    '"+ Viagem internacional" e "+ adicionar pessoas" são links discretos, fechados (sem quadradinho de marcar)');
   t.ok(janela.aviso && janela.gruposSemNome === janela.gruposAntes, 'sem nome não cria (o nome é obrigatório)');
   t.ok(janela.fechou && janela.grupo.nome === 'Show no sábado' && janela.grupo.status === 'aberto'
     && !('moeda' in janela.grupo) && !('participantes' in janela.grupo), 'com nome cria o grupo de sempre, sem moeda nem pessoas');
 
-  t.secao('PESSOAS: SÓ OS CONTATOS QUE JÁ EXISTEM');
+  t.secao('PESSOAS: LISTA COMPACTA COM BUSCA E ETIQUETAS');
   const pessoas = await p.evaluate(() => {
     abrirNovoGrupo();
     document.getElementById('linkPessoasGrupo').click();
-    const chips = [...document.querySelectorAll('#listaPessoasGrupo .chip-destino')].map(b => b.dataset.pessoa);
-    const cadastrar = !!document.querySelector('#modalNovoGrupo .cadastrar, #modalNovoGrupo input[placeholder*="adastrar"]');
+    const nomes = () => [...document.querySelectorAll('#listaPessoasGrupo [data-pessoa]')].map(b => b.dataset.pessoa);
+    const r = { lista: nomes(), linkSome: document.getElementById('linkPessoasGrupo').classList.contains('escondido'),
+      rola: getComputedStyle(document.getElementById('listaPessoasGrupo')).overflowY === 'auto',
+      cadastrar: !!document.querySelector('#painelPessoasGrupo .cadastrar') };
+    const busca = document.getElementById('buscaPessoasGrupo'); busca.value = 'car'; busca.dispatchEvent(new Event('input'));
+    r.filtrada = nomes();
+    document.querySelector('#listaPessoasGrupo [data-pessoa="Carlos"]').click();
+    busca.value = ''; busca.dispatchEvent(new Event('input'));
+    document.querySelector('#listaPessoasGrupo [data-pessoa="Bia"]').click();
+    r.etiquetasComListaAberta = !document.getElementById('etiquetasPessoasGrupo').classList.contains('escondido');
+    document.querySelector('#painelPessoasGrupo .rodape-seletor').click();      // Pronto
+    r.recolheu = document.getElementById('painelPessoasGrupo').classList.contains('escondido');
+    r.etiquetas = [...document.querySelectorAll('#etiquetasPessoasGrupo [data-pessoa]')].map(b => b.dataset.pessoa);
+    r.linkVolta = !document.getElementById('linkPessoasGrupo').classList.contains('escondido');
+    document.querySelector('#etiquetasPessoasGrupo [data-pessoa="Carlos"]').click();   // tira o Carlos
+    r.depoisDeTirar = [...document.querySelectorAll('#etiquetasPessoasGrupo [data-pessoa]')].map(b => b.dataset.pessoa);
+    document.getElementById('linkPessoasGrupo').click();
+    r.reabriu = !document.getElementById('painelPessoasGrupo').classList.contains('escondido');
+    r.marcadosNaLista = [...document.querySelectorAll('#listaPessoasGrupo .on')].map(b => b.dataset.pessoa);
     fecharModal('modalNovoGrupo');
-    return { chips, cadastrar, contatos: Object.keys(contatos).length };
+    r.contatos = Object.keys(contatos).length;
+    return r;
   });
-  t.ok(pessoas.chips.join(',') === 'Ana,Bia,Carlos,Sam' && !pessoas.cadastrar && pessoas.contatos === 4,
-    'o seletor mostra os contatos de cobrança (' + pessoas.chips.join(', ') + ') e não cadastra ninguém');
+  t.ok(pessoas.lista.join(',') === 'Ana,Bia,Carlos,Sam' && pessoas.linkSome && pessoas.rola && !pessoas.cadastrar && pessoas.contatos === 4,
+    '"+ adicionar pessoas" abre uma lista rolável com os contatos (' + pessoas.lista.join(', ') + '), sem cadastrar ninguém');
+  t.ok(pessoas.filtrada.join(',') === 'Carlos', 'a busca filtra a lista ("car" → Carlos)');
+  t.ok(!pessoas.etiquetasComListaAberta && pessoas.recolheu && pessoas.etiquetas.join(',') === 'Carlos,Bia' && pessoas.linkVolta,
+    'recolhida, a lista some e ficam as etiquetas de quem foi marcado: ' + pessoas.etiquetas.join(', '));
+  t.ok(pessoas.depoisDeTirar.join(',') === 'Bia' && pessoas.reabriu && pessoas.marcadosNaLista.join(',') === 'Bia',
+    'tocar na etiqueta tira a pessoa; "+ adicionar pessoas" reabre a lista com quem ficou marcado');
 
   // cria um grupo pela janela, marcando pessoas
   const criarGrupo = (nome, quem) => p.evaluate(([nome, quem]) => {
@@ -163,6 +203,7 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     if (quem.length) {
       document.getElementById('linkPessoasGrupo').click();
       quem.forEach(n => document.querySelector(`#listaPessoasGrupo [data-pessoa="${n}"]`).click());
+      document.querySelector('#painelPessoasGrupo .rodape-seletor').click();
     }
     document.getElementById('btnSalvarNovoGrupo').click();
     return grupos.find(g => g.nome === nome);
@@ -241,9 +282,10 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     abrirModalGrupoVinculo();
     [...document.querySelectorAll('#listaGruposVinculo button')].find(b => /Praia com a Bia/.test(b.textContent)).click();
     r.trocaJunto = document.getElementById('emprestimoPara').value === 'Bia';
+    // tocar de novo no grupo marcado (✓) desvincula
     abrirModalGrupoVinculo();
-    [...document.querySelectorAll('#listaGruposVinculo button')].find(b => b.textContent.trim() === 'desvincular').click();
-    r.desvinculaLimpa = document.getElementById('emprestimoPara').value === '';
+    [...document.querySelectorAll('#listaGruposVinculo button')].find(b => b.textContent.trim() === '✓ Praia com a Bia').click();
+    r.desvinculaLimpa = document.getElementById('emprestimoPara').value === '' && document.getElementById('grupoViagem').value === '';
     // edição de um gasto antigo não ganha rateio sozinha
     cancelarEdicao();
     const ingresso = lancamentos.find(l => l.descricao === 'Ingresso');
@@ -256,7 +298,7 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     return r;
   });
   t.ok(limites.receitaLimpa && limites.despesaVolta, 'virar receita tira o rateio do grupo; voltar pra despesa põe de novo');
-  t.ok(limites.trocaJunto && limites.desvinculaLimpa, 'trocar de grupo troca as pessoas; desvincular tira');
+  t.ok(limites.trocaJunto && limites.desvinculaLimpa, 'trocar de grupo troca as pessoas; tocar no grupo marcado desvincula e tira');
   t.ok(limites.edicaoIntacta, 'editar um gasto antigo e vincular o grupo não cria rateio sozinho');
   t.ok(limites.contatos === 'Ana,Bia,Carlos,Sam', 'ninguém novo foi cadastrado');
 
@@ -265,7 +307,9 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     const g = grupos.find(x => x.nome === 'Praia com a Bia');
     abrirModalGrupo(g.id);
     document.querySelector('#rodapeGrupo [onclick="abrirEditarGrupo()"]').click();
-    const r = { titulo: __texto('#tituloModalNovoGrupo'), pessoasAbertas: !document.getElementById('wrapPessoasGrupo').classList.contains('escondido') };
+    const r = { titulo: __texto('#tituloModalNovoGrupo'),
+      pessoasAbertas: [...document.querySelectorAll('#etiquetasPessoasGrupo [data-pessoa]')].map(b => b.dataset.pessoa).join(',') === 'Bia' };
+    document.getElementById('linkPessoasGrupo').click();
     document.querySelector('#listaPessoasGrupo [data-pessoa="Carlos"]').click();
     document.getElementById('btnSalvarNovoGrupo').click();
     r.participantes = g.participantes.join(',');
@@ -275,7 +319,7 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     r.depoisDeRenomear = grupos.find(x => x.nome === 'Praia com a Bia').participantes.join(',');
     return r;
   });
-  t.ok(editar.titulo === 'Editar grupo' && editar.pessoasAbertas, '"Editar" no detalhe do grupo abre a mesma janela, já com as pessoas');
+  t.ok(editar.titulo === 'Editar grupo' && editar.pessoasAbertas, '"Editar" no detalhe do grupo abre a mesma janela, já com a etiqueta de quem vai junto');
   t.ok(editar.participantes === 'Bia,Carlos' && /com Bia e Carlos/.test(editar.subtitulo), 'dá pra pôr gente num grupo que já existe (' + editar.subtitulo + ')');
   t.ok(editar.depoisDeRenomear === 'Bia,Carlos Eduardo', 'renomear o contato renomeia no grupo também');
 
@@ -288,25 +332,48 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
   const viagem = await p.evaluate(() => {
     abrirNovoGrupo();
     document.getElementById('inputNomeGrupo').value = 'Chile 2027';
-    const chk = document.getElementById('chkViagemInternacional');
-    chk.click();
-    const moedaAparece = !document.getElementById('blocoMoedaGrupo').classList.contains('escondido');
+    document.getElementById('linkViagemInternacional').click();
+    const moedaAparece = !document.getElementById('blocoMoedaGrupo').classList.contains('escondido')
+      && document.getElementById('linkViagemInternacional').classList.contains('escondido');
     const opcoes = [...document.querySelectorAll('#seletorMoedaGrupo button')].map(b => b.textContent.trim());
+    const listaFechada = document.getElementById('painelMoedas').classList.contains('escondido')
+      && __texto('#linkOutraMoeda') === '+ outra moeda';
     document.getElementById('btnSalvarNovoGrupo').click();          // sem escolher a moeda
     const pediuMoeda = !document.getElementById('modalAviso').classList.contains('escondido');
     fecharModal('modalAviso');
-    document.querySelector('#seletorMoedaGrupo [data-moeda="CLP"]').click();
+    // "+ outra moeda": lista com busca, por nome ou sigla
+    document.getElementById('linkOutraMoeda').click();
+    const moedasNaLista = [...document.querySelectorAll('#listaMoedas [data-moeda]')].map(b => b.dataset.moeda);
+    const busca = document.getElementById('buscaMoeda');
+    busca.value = 'libra'; busca.dispatchEvent(new Event('input'));
+    const porNome = [...document.querySelectorAll('#listaMoedas [data-moeda]')].map(b => b.dataset.moeda);
+    busca.value = 'ars'; busca.dispatchEvent(new Event('input'));
+    const porSigla = [...document.querySelectorAll('#listaMoedas [data-moeda]')].map(b => b.dataset.moeda);
+    busca.value = 'Florim de Aruba'; busca.dispatchEvent(new Event('input'));
+    const usarDigitada = __texto('#listaMoedas');
+    busca.value = 'chileno'; busca.dispatchEvent(new Event('input'));
+    document.querySelector('#listaMoedas [data-moeda="CLP"]').click();
+    const depois = { botoes: [...document.querySelectorAll('#seletorMoedaGrupo button')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '✓' : '')),
+      fechouLista: document.getElementById('painelMoedas').classList.contains('escondido') };
     document.getElementById('btnSalvarNovoGrupo').click();
     const g = grupos.find(x => x.nome === 'Chile 2027');
     const sel = document.getElementById('conta');
     return {
-      moedaAparece, opcoes, pediuMoeda, codigo: g && g.moeda.codigo, carteira: g && g.carteira,
+      moedaAparece, opcoes, listaFechada, pediuMoeda, moedasNaLista, porNome, porSigla, usarDigitada, depois,
+      codigo: g && g.moeda.codigo, carteira: g && g.carteira, casas: g && g.moeda.casas,
       naLista: [...sel.querySelectorAll('optgroup[data-carteiras] option')].map(o => o.value)
     };
   });
-  t.ok(viagem.moedaAparece && viagem.opcoes.join('|') === 'Peso chileno|Dólar|Euro|Outra', 'ligar "Viagem internacional" mostra as moedas: ' + viagem.opcoes.join(', '));
+  t.ok(viagem.moedaAparece && viagem.opcoes.join('|') === 'Dólar|Euro' && viagem.listaFechada,
+    'tocar em "+ Viagem internacional" mostra Dólar e Euro em destaque e "+ outra moeda", com a lista fechada');
+  t.ok(viagem.moedasNaLista.length >= 30 && viagem.moedasNaLista.includes('CLP') && viagem.moedasNaLista.includes('GBP') && viagem.moedasNaLista.includes('JPY') && !viagem.moedasNaLista.includes('USD'),
+    '"+ outra moeda" abre a lista (' + viagem.moedasNaLista.length + ' moedas, peso chileno sem destaque)');
+  t.ok(viagem.porNome.join() === 'GBP,EGP' && viagem.porSigla.join() === 'ARS' && /Usar “Florim de Aruba” como moeda/.test(viagem.usarDigitada),
+    'a busca acha por nome ("libra" → GBP, EGP) e por sigla ("ars" → ARS); o que não está na lista entra pelo nome');
+  t.ok(viagem.depois.botoes.join('|') === 'Dólar|Euro|Peso chileno✓' && viagem.depois.fechouLista,
+    'escolhida na lista, a moeda aparece marcada junto de Dólar e Euro, e a lista fecha');
   t.ok(viagem.pediuMoeda, 'viagem internacional sem moeda escolhida não salva');
-  t.ok(viagem.codigo === 'CLP' && viagem.carteira === 'Pesos · Chile 2027', 'o grupo guarda a moeda (CLP) e ganha a carteira "' + viagem.carteira + '"');
+  t.ok(viagem.codigo === 'CLP' && viagem.casas === 0 && viagem.carteira === 'Pesos · Chile 2027', 'o grupo guarda a moeda (CLP, sem centavos) e ganha a carteira "' + viagem.carteira + '"');
   t.ok(viagem.naLista.join() === 'Pesos · Chile 2027', 'a carteira aparece em Conta / Cartão do lançamento');
 
   // escolhe a carteira no formulário de verdade
@@ -483,7 +550,9 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     const r = {};
     abrirModalGrupo(g.id);
     abrirEditarGrupo();
-    r.travada = document.getElementById('chkViagemInternacional').disabled && /não muda/.test(__texto('#notaMoedaFixa'));
+    r.travada = [...document.querySelectorAll('#seletorMoedaGrupo button')].every(b => b.disabled)
+      && document.getElementById('linkTirarViagem').classList.contains('escondido')
+      && document.getElementById('linkOutraMoeda').classList.contains('escondido') && /não muda/.test(__texto('#notaMoedaFixa'));
     document.getElementById('inputNomeGrupo').value = 'Chile';
     document.getElementById('btnSalvarNovoGrupo').click();
     fecharModal('modalPanorama');

@@ -58,7 +58,8 @@ iniciar('19 · ajustes da rodada 2 e agente de cobrança', async t => {
   t.secao('ORDEM DE AJUSTES');
   const ordem = await p.evaluate(() => [...document.querySelectorAll('#abaConfig > .card h3')].map(h => h.textContent.trim()));
   // (rodada de 01/12: Letra/modo, Aparência, Sons e Ordem dos cards viraram o card Preferências)
-  const esperada = ['Contas e categorias', 'Grupos de investimento', 'Contatos de cobrança', 'Preferências', 'Lançamentos excluídos', 'Manual e novidades', 'Backup e restauração'];
+  // (04/12: Grupos de investimento virou um botão dentro de Contas e categorias)
+  const esperada = ['Contas e categorias', 'Contatos de cobrança', 'Preferências', 'Lançamentos excluídos', 'Manual e novidades', 'Backup e restauração'];
   t.ok(esperada.every((x, i) => ordem[i] === x), 'Ajustes na ordem nova: ' + ordem.slice(0, 7).join(' · '));
 
   t.secao('TEMAS: 10, ESCUROS À ESQUERDA E CLAROS À DIREITA');
