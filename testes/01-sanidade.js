@@ -76,7 +76,9 @@ iniciar('01 · sanidade', async t => {
       const el = document.getElementById(id);
       return { visivel: el.classList.contains('ativo'), texto: el.innerText.length };
     }, aba);
-    t.ok(r.visivel && r.texto > 200, aba + ': abriu e mostrou conteúdo');
+    // Ajustes nasce todo recolhido (só os títulos dos cards), então mostra menos texto
+    const minimo = aba === 'abaConfig' ? 100 : 200;
+    t.ok(r.visivel && r.texto > minimo, aba + ': abriu e mostrou conteúdo (' + r.texto + ' letras)');
   }
   const conteudo = await p.evaluate(() => ({
     lista: document.querySelectorAll('#listaLancamentos .item-lancamento').length,

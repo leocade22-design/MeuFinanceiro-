@@ -459,12 +459,14 @@ fs.mkdirSync(OUT, { recursive: true });
   // 28) os sons: receita, despesa e transferência, cada um com o seu liga/desliga
   await abrir('Ajustes');
   await page.evaluate(()=>{ localStorage.setItem(CONFIG_SOM.despesa.ligado, '1'); renderizarSons(); });
+  await secao('preferencias', true);
   await secao('sons', true);
   await secao('som-receita', true);
   await page.evaluate(()=>{ document.getElementById('corpo-sons').closest('.secao-pref').id = 'cardSonsTela'; });
   await tiro('sons', '#cardSonsTela');
   await secao('som-receita', false);
   await secao('sons', false);
+  await secao('preferencias', false);
   await page.evaluate(()=>{ localStorage.removeItem(CONFIG_SOM.despesa.ligado); });
 
   // 29) o Resumo do mês com o "corrigir" ao lado de cada conta
@@ -562,6 +564,7 @@ fs.mkdirSync(OUT, { recursive: true });
   await secao('backup', false);
 
   // 35) ordem dos cards: um card só, com a aba no seletor, e um card desligado
+  await secao('preferencias', true);
   await secao('ordemCards', true);
   await page.evaluate(()=>{ escolherAbaDaOrdem('abaFaturas'); alternarCardLigado('abaFaturas', 'emprestimos', false); });
   await page.waitForTimeout(200);
@@ -591,17 +594,33 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.evaluate(()=>fecharModal('modalContatoCobranca'));
 
   // 36) o card Preferências, com a parte Acessibilidade aberta
+  await secao('preferencias', true);
   await secao('acessibilidade', true);
   await tiro('acessibilidade', '#cardPreferencias');
   await secao('acessibilidade', false);
+  await secao('preferencias', false);
+
+  // 36a) Contatos de cobrança: "Meus dados" aberto, "Contatos salvos" recolhido
+  await secao('contatos', true);
+  await secao('meusDados', true);
+  await page.evaluate(()=>{ document.getElementById('corpo-contatos').closest('.card').id = 'cardContatosTela'; });
+  await tiro('contatos_dados', '#cardContatosTela');
+  await secao('meusDados', false);
+  await secao('contatos', false);
 
   // 36b) grupo novo: viagem internacional e pessoas
   await page.evaluate(()=>{
     abrirNovoGrupo();
     document.getElementById('inputNomeGrupo').value = 'Chile 2027';
-    const chk = document.getElementById('chkViagemInternacional'); chk.checked = true; atualizarBlocoMoeda();
+    ligarViagemInternacional();
+    alternarListaMoedas();
+    const b = document.getElementById('buscaMoeda'); b.value = 'peso'; b.dispatchEvent(new Event('input'));
+  });
+  await page.waitForTimeout(300);
+  await tiro('moedas_lista', '#modalNovoGrupo .modal-content');
+  await page.evaluate(()=>{
     escolherMoedaGrupo('CLP');
-    mostrarPessoasGrupo(); alternarPessoaGrupo('Ana');
+    abrirListaPessoasGrupo(); alternarPessoaGrupo('Ana'); alternarPessoaGrupo('Carlos'); fecharListaPessoasGrupo();
   });
   await page.waitForTimeout(300);
   await tiro('grupo_novo', '#modalNovoGrupo .modal-content');

@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.02-1 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.04-1 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -174,7 +174,10 @@
       <li><strong>Data</strong> — toque em qualquer parte do campo e o calendário abre. Antes só abria acertando o iconezinho do canto, e no iPhone dava a impressão de que o campo não fazia nada.</li>
       <li><strong>Pix</strong> entrou na lista de formas. Ele se comporta como débito: sai da conta na data da compra e não entra em fatura nenhuma.</li>
       <li><strong>Parcelado</strong> — digite o valor <em>total</em> e o número de parcelas. O app cria todas as parcelas futuras sozinho, cada uma no seu mês.</li>
-      <li><strong>Vincular a um grupo</strong> — marque para somar esse gasto numa viagem ou evento.</li>
+      <li><strong>Vincular a um grupo</strong> — o link <em>vincular a um grupo</em> abre a lista dos grupos abertos:
+          toque num pra somar o gasto nele, toque de novo no marcado (✓) pra tirar. No fim da lista tem
+          <em>+ criar novo grupo</em>. Editando um gasto de uma viagem que já foi encerrada, o grupo dela
+          aparece marcado e continua vinculado quando você salva.</li>
       <li><strong>Emprestei para alguém</strong> — marque e diga o nome. Vira uma cobrança na aba Faturas.</li>
       <li><strong>Observação e fotos</strong> — o link <em>adicionar observação</em>, embaixo da descrição, abre uma janela
           pra escrever o que quiser e guardar <strong>até 5 fotos</strong>: <em>Tirar foto</em> abre a câmera e
@@ -935,7 +938,9 @@
       de um personagem que trabalha “pra você”: o <strong>capanga</strong> de filme de máfia, a
       <strong>secretária exigente</strong> ou o <strong>narrador de futebol</strong>. Dá pra sortear ou
       escolher na janela. Nos outros tons é sempre você falando. O nome que ele usa (<em>“o capanga do
-      Léo”</em>) e o seu gênero ficam em <em>Ajustes → Contatos de cobrança</em>.
+      Léo”</em>) e o seu gênero ficam em <em>Ajustes → Contatos de cobrança → Meus dados</em>. O gênero
+      dali é o <strong>seu</strong>, só pra concordância (“o assistente do Léo”, “a assistente da Ana”); o de
+      cada contato fica no cadastro dele.
     </div>
     <div class="nota">
       <strong>O app sugere o tom, você escolhe.</strong> A sugestão sobe com as cobranças sem pagamento:
@@ -988,8 +993,8 @@
       total de tudo assusta à toa e parece que vence tudo agora. Quando sobra parcela pra frente,
       entra uma última linha dizendo quanto ainda vai ficar em aberto depois desse pagamento.
       <br><br>No fim de toda cobrança vai a <strong>sua chave Pix</strong>, pra pessoa não
-      precisar pedir. Ela fica em <em>Ajustes → Contatos de cobrança</em> — troque pela sua, ou
-      deixe o campo em branco pra não mandar chave nenhuma.
+      precisar pedir. Ela fica em <em>Ajustes → Contatos de cobrança → Meus dados</em>. O app não vem
+      com chave nenhuma: enquanto o campo estiver em branco, a cobrança sai sem chave.
     </div>
     <div class="nota">
       <strong>Cobrança que se repete todo mês.</strong> Num gasto fixo com reembolso (a
@@ -1035,6 +1040,9 @@
       diferente do saldo da aba Faturas — senão o gráfico por categoria ficaria cego para o que você gastou no cartão.
     </div>
     <div class="tela metade"><img src="img/graficos_barras.png" alt="Gráfico de despesas por categoria"></div>
+    <p>Os títulos dos cards desta aba ficam na cor normal do texto — o do gráfico principal só troca o
+       nome (<em>Gastos por Categoria</em>, <em>Receitas por Fonte</em>, <em>Gastos por Conta / Cartão</em>).
+       A cor fica pros números do topo, onde verde, vermelho e azul querem dizer alguma coisa.</p>
     <div class="nota">
       <strong>Toque numa categoria pra ver os lançamentos dela.</strong> Em barras, colunas ou pizza
       (na legenda), tocar numa categoria abre a Consulta já filtrada nela, no mesmo período — e na
@@ -1171,15 +1179,20 @@
     <p>O <strong>+ Novo grupo</strong> abre uma janela. Só o <strong>nome</strong> é obrigatório; o resto fica
        fora do caminho de quem quer só um rótulo pra somar gastos:</p>
     <ul>
-      <li><strong>Viagem internacional</strong> — ligando, aparece a moeda: <em>Peso chileno</em>, <em>Dólar</em>,
-          <em>Euro</em> ou <em>Outra</em> (você escreve o nome). O grupo ganha uma carteira de câmbio (veja abaixo).</li>
-      <li><strong>+ adicionar pessoas</strong> — um link discreto que mostra os seus contatos de cobrança pra marcar
-          quem vai junto. Não cadastra ninguém novo: quem não está lá entra antes por Ajustes → Contatos de cobrança.</li>
+      <li><strong>+ Viagem internacional</strong> — um link discreto. Tocando, aparecem <em>Dólar</em> e
+          <em>Euro</em> em destaque e, mais apagado, <em>+ outra moeda</em>: uma lista com as moedas mais comuns
+          (libra, iene, peso argentino, peso chileno…) e uma busca no topo, por nome ou sigla. Moeda que não está
+          na lista entra pelo nome que você digitar. <em>tirar</em> desfaz. O grupo ganha uma carteira de câmbio (veja abaixo).</li>
+      <li><strong>+ adicionar pessoas</strong> — abre uma lista compacta dos seus contatos de cobrança, com busca no
+          topo: toque no nome pra marcar. Em <em>Pronto</em> a lista some e ficam só as etiquetas de quem foi
+          marcado; tocar numa etiqueta tira a pessoa, e <em>+ adicionar pessoas</em> reabre a lista. Não cadastra
+          ninguém novo: quem não está lá entra antes por Ajustes → Contatos de cobrança.</li>
     </ul>
     <p>Dentro do grupo, o botão <strong>Editar</strong> (era <em>Renomear</em>) abre a mesma janela: dá pra trocar
        o nome, pôr ou tirar pessoas e, enquanto a carteira não tiver movimento, mudar a moeda.</p>
+    <div class="tela metade"><img src="img/moedas_lista.png" alt="Lista de moedas aberta, com a busca por peso"></div>
     <div class="tela metade"><img src="img/grupo_novo.png" alt="Janela Novo grupo com viagem internacional e pessoas"></div>
-    <div class="legenda">A janela de grupo novo, com a viagem internacional ligada e uma pessoa marcada.</div>
+    <div class="legenda">À esquerda, "+ outra moeda" com a busca; à direita, o peso chileno escolhido e duas pessoas como etiquetas.</div>
     <h3>Pessoas no grupo: o rateio já vem marcado</h3>
     <p>Gasto novo vinculado a um grupo com pessoas já nasce dividido com elas, você incluído: com uma pessoa,
        <strong>meio a meio</strong>; com várias, em <strong>partes iguais</strong>. O link do empréstimo mostra
@@ -1318,6 +1331,10 @@
       e já entra com o tipo escolhido. Sem nenhum ativo escolhido ainda, ou pra abrir um consórcio
       novo, o rodapé do card <em>Meus investimentos</em> (ver a seguir) tem
       <strong>+ Novo aporte</strong> e <strong>+ Novo consórcio</strong>, lado a lado.
+      <br><br>Os dois têm um <em>+ adicionar observação</em> discreto, igual ao do lançamento: no aporte,
+      a observação vai pro lançamento dele (aparece na lista, como qualquer observação); no consórcio,
+      ela fica no cadastro e vai junto em cada parcela (<em>Gasto fixo mensal · grupo 1234, cota 56</em>).
+      Mudando a observação de um consórcio que já roda, as parcelas que ainda vão vencer acompanham.
     </div>
     <div class="nota">
       <strong>E dá pra recortar no tempo.</strong> Os chips no alto do card — <em>30 dias</em>,
@@ -1358,7 +1375,7 @@
       conta, grupo) ou <strong>excluir</strong>. Aporte e lançamento andam juntos: o aporte feito
       pelo formulário de lançamento ou pelo <em>+ Novo aporte</em> fica ligado à despesa que ele
       gerou — apagar ou editar um apaga ou edita o outro, e restaurar da lixeira traz os dois de volta. Criar, renomear, excluir e
-      <strong>ordenar</strong> esses grupos fica em <strong>Ajustes → Grupos de investimento</strong>:
+      <strong>ordenar</strong> esses grupos fica em <strong>Ajustes → Contas e categorias → Grupos de investimento</strong>:
       a ordem que você definir lá é a ordem dos cards aqui.
       <br><br>Renomear e excluir também dá pra fazer <strong>daqui mesmo</strong>: o
       <strong>⋯</strong> ao lado do nome do card abre as duas opções, sem ida a Ajustes.
@@ -1456,12 +1473,12 @@
           <em>mover para</em> outra categoria (os gastos fixos e consórcios vão junto, então os boletos futuros
           já nascem na nova) ou deixar os antigos com o nome velho no histórico. Categoria apagada
           não volta sozinha — só se você criar de novo com o mesmo nome.</li>
-      <li><strong>Preferências</strong> — um card só com quatro partes recolhidas, que abrem e fecham cada uma por si: <em>Aparência</em> (temas e travar o zoom), <em>Acessibilidade</em> (Modo Simples, tamanho da letra, alto contraste e o gesto de trocar de aba), <em>Sons</em> e <em>Ordem dos cards</em>. Eram quatro cards; tudo continua funcionando igual, só mais junto. Fechado, a Acessibilidade mostra o modo e a letra em uso.</li>
+      <li><strong>Preferências</strong> — um card só, que também recolhe inteiro (nasce fechado, só com o título). Aberto, tem quatro partes recolhidas, que abrem e fecham cada uma por si: <em>Aparência</em> (temas e travar o zoom), <em>Acessibilidade</em> (Modo Simples, tamanho da letra, alto contraste e o gesto de trocar de aba), <em>Sons</em> e <em>Ordem dos cards</em>. Eram quatro cards; tudo continua funcionando igual, só mais junto. Fechado, a Acessibilidade mostra o modo e a letra em uso.</li>
       <li><strong>Manual e novidades</strong> — o manual em PDF, o que mudou em cada versão e, embaixo, a <strong>Ajuda</strong>: ver o tutorial de novo, como salvar uma cópia dos dados e como pôr o app na tela inicial.</li>
       <li><strong>Ordem dos cards</strong> — dentro de Preferências, com a aba escolhida no topo (<em>Faturas | Gráficos</em>). Arraste pelas listrinhas para deixar no topo o que você olha primeiro, e <strong>desmarque o card que você não usa</strong> pra ele sumir da aba. Nada é apagado: marcou de novo, ele volta, com tudo em dia. O card fixo de cada aba (Resumo, Período) não entra: ele é sempre o primeiro. Antes eram dois cards, um por aba; a ordem que você tinha salvo continua a mesma.
       <br><br><em>Investimentos</em> não tem essa tela: os aportes e consórcios são uma lista só (ver capítulo 13), ordenada pela atividade mais recente. Cada item vem <strong>recolhido</strong>, com o valor no cabeçalho; toque pra abrir os detalhes.</li>
-      <li><strong>Grupos de investimento</strong> — Tesouro, fundos, poupança, ações: cada grupo vira um card na aba <em>Investim.</em> Fica logo depois de <em>Contas e cartões</em> porque é o mesmo assunto — o cadastro de onde o dinheiro mora.</li>
-      <li><strong>Contatos de cobrança</strong> — a agenda de quem você empresta, com gênero, apelido e relação de cada um (item 9). Cadastre pelo <em>+ Novo contato</em> (o telefone é opcional: sem ele a pessoa existe igual, só não dá pra abrir o WhatsApp) e depois é só escolher o nome na hora do lançamento. Quem você já emprestou antes aparece aqui sozinho, vindo do histórico.</li>
+      <li><strong>Grupos de investimento</strong> — Tesouro, fundos, poupança, ações: cada grupo vira um card na aba <em>Investim.</em> Mora dentro de <em>Contas e categorias</em>, como o terceiro botão (junto de <em>Contas e cartões</em> e <em>Categorias</em>), porque é o mesmo assunto — o cadastro de onde o dinheiro mora. A janela tem a mesma lista de antes: arraste pra reordenar, toque pra renomear ou excluir.</li>
+      <li><strong>Contatos de cobrança</strong> — duas partes recolhidas (imagem abaixo). <em>Meus dados</em>: o seu nome, o seu gênero (só pra concordância da mensagem) e a sua chave Pix; fechado, mostra o que já está preenchido. <em>Contatos salvos</em>: a agenda de quem você empresta, com gênero, apelido e relação de cada um no cadastro dele (item 9). Cadastre pelo <em>+ Novo contato</em> (o telefone é opcional: sem ele a pessoa existe igual, só não dá pra abrir o WhatsApp) e depois é só escolher o nome na hora do lançamento. Quem você já emprestou antes aparece aqui sozinho, vindo do histórico.</li>
       <li><strong>Travar o zoom</strong> — em <em>Preferências → Aparência</em>. No iPhone um toque duplo sem querer dá zoom e, com o app instalado na tela inicial, não existe barra de endereço pra desfazer: a tela fica torta até você ajustar com os dedos. Ligando isso, a tela para de dar zoom. Vale só naquele aparelho, e vem desligado — quem usa o zoom pra enxergar melhor não perde nada.</li>
       <li><strong>Aparência</strong> — em Preferências. Dez temas, em duas colunas: os <strong>escuros</strong> à esquerda (Escuro, Índigo, Floresta, Violeta e o novo <strong>Grafite</strong>, cinza-chumbo com destaque âmbar) e os <strong>claros</strong> à direita (Claro, Sépia, Papel, Rosa e Fofo). Vale só neste aparelho: não entra no backup, então quem receber seus dados continua com o tema dele. Atualizar o app não troca o tema que você escolheu.</li>
       <li><strong>Sons</strong> — em Preferências. Som ao salvar receita, despesa e transferência. Cada tipo é uma parte recolhida, que mostra no título o que está escolhido (<em>Despesa — Moeda caindo</em>); toque pra abrir (veja abaixo). Ali também fica o <strong>vibrar ao salvar</strong>: um toque seco pra despesa, dois pra transferência, e uma vibração mais longa e oscilante pra receita — dá pra saber o que entrou sem olhar a tela, com o som desligado.</li>
@@ -1472,6 +1489,8 @@
     <div class="tela metade"><img src="img/temas.png" alt="Aparência com os temas escuros à esquerda e os claros à direita"></div>
     <div class="tela metade"><img src="img/cards_ligar.png" alt="Ordem dos cards, dentro de Preferências, com o seletor de aba e um card desmarcado"></div>
     <div class="legenda">Os temas em duas colunas, e a Ordem dos cards com Empréstimos desmarcado: some da aba Faturas, sem perder nada.</div>
+    <div class="tela metade"><img src="img/contatos_dados.png" alt="Contatos de cobrança com Meus dados aberto e Contatos salvos recolhido"></div>
+    <div class="legenda">Contatos de cobrança: <em>Meus dados</em> aberto (nome, gênero e Pix) e <em>Contatos salvos</em> recolhido.</div>
     <div class="nota">
       <strong>A mesma pessoa cadastrada duas vezes?</strong> É a herança de quando o nome era
       digitado à mão. Abra o contato em <em>Contatos de cobrança</em>, troque o nome pelo da
