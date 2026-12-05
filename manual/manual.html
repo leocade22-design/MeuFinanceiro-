@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.04-2 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.05-1 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -527,8 +527,9 @@
       dá pra parar e continuar depois.
     </div>
     <div class="nota">
-      <strong>Importar o arquivo do banco (CSV ou OFX).</strong> A maioria dos bancos exporta a
-      fatura nesses formatos, no internet banking. Com o arquivo, o app casa sozinho:
+      <strong>Importar o arquivo do banco (PDF do Itaú, CSV ou OFX).</strong> O botão
+      <em>Importar PDF/CSV/OFX</em> aceita o CSV ou o OFX que a maioria dos bancos exporta no
+      internet banking, e o PDF da fatura do cartão Itaú (veja abaixo). Com o arquivo, o app casa sozinho:
       <ul>
         <li>mesmo valor e data perto (até 3 dias) ou mesmo valor em qualquer data;</li>
         <li>várias linhas do mesmo dia que somam uma compra só (os pedágios de uma viagem, por exemplo);</li>
@@ -539,6 +540,38 @@
       app</strong>: ficam em destaque na lista, e são as candidatas a erro de valor, compra
       duplicada ou compra que vai cair na fatura seguinte. As linhas de pagamento da fatura
       anterior são ignoradas.
+    </div>
+    <h3>Fatura do Itaú em PDF</h3>
+    <p>O Itaú só entrega a fatura do cartão em PDF. Baixe o PDF no app ou no site do banco e escolha
+       ele em <em>Importar PDF/CSV/OFX</em>. O PDF é lido <strong>aqui no celular</strong>, sem
+       internet: a fatura não vai pra servidor nenhum.</p>
+    <div class="tela metade"><img src="img/conciliacao_pdf.png" alt="Tela de revisão da fatura do Itaú em PDF, com a soma das linhas igual ao total da fatura"></div>
+    <div class="legenda">A revisão: a soma das linhas lidas bate com o “Total desta fatura” do PDF, e o que ficou de fora está dito.</div>
+    <div class="nota">
+      <strong>Antes de usar, a revisão.</strong> Cada linha lida aparece com data, descrição e
+      valor, separada pelas seções da fatura (compras e saques, internacionais, produtos e
+      serviços, encargos). No topo, a soma das linhas é comparada com o <em>Total desta fatura</em>
+      do PDF: bateu, aparece <em>✓</em> — é a prova de que nada foi lido errado. Não bateu, a
+      frase diz quanto falta ou sobra. O pagamento da fatura anterior e as parcelas das
+      <em>próximas faturas</em> ficam de fora, como no banco. A compra internacional entra pelo
+      valor em reais, e o repasse de IOF e os encargos viram uma linha cada.
+    </div>
+    <div class="tela metade"><img src="img/conciliacao_pdf_editar.png" alt="Uma linha da fatura aberta pra corrigir data, valor e descrição"></div>
+    <div class="legenda">Tocar numa linha abre data, valor e descrição pra corrigir. Estorno e cancelamento têm a caixinha “É crédito” marcada.</div>
+    <div class="nota">
+      <strong>Corrigir, tirar, pôr.</strong> Toque numa linha pra corrigir. O <em>×</em> tira a
+      linha da conta (ela fica riscada, e o <em>↺</em> põe de volta). <em>+ linha que faltou</em>
+      põe uma linha que o app não achou. Se o total que você já tinha digitado na conciliação for
+      diferente do PDF, a revisão pergunta se troca. E se as datas das compras forem de outro mês,
+      ela avisa que o PDF parece ser de outra fatura.
+    </div>
+    <div class="nota">
+      <strong>Usar na conciliação.</strong> As linhas entram no mesmo cruzamento do CSV/OFX. O que
+      bate com segurança (mesmo valor, ou várias linhas somando a compra) <strong>já fica marcado
+      como conferido</strong> — dá pra desmarcar. O valor parecido fica como sugestão, e o resto
+      aparece em <em>Só no banco</em> e <em>Só no app</em>, como sempre. <strong>Nada é lançado
+      sem você confirmar.</strong> Por enquanto só o PDF do Itaú: de outro banco, use o CSV ou o
+      OFX. PDF de foto ou escaneado não tem texto pra ler.
     </div>
     <div class="nota">
       <strong>Sem arquivo também dá.</strong> Use <em>+ compra que faltou</em> pro que só está no

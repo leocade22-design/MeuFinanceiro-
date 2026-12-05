@@ -1,7 +1,7 @@
 // IMPORTANTE: ao publicar uma versão nova do app, mude VERSAO aqui e a constante
 // APP_VERSION no index.html (as duas juntas). É a mudança neste arquivo que faz o
 // navegador perceber que existe versão nova e reinstalar o service worker.
-const VERSAO = '2026.12.04-2';
+const VERSAO = '2026.12.05-1';
 const CACHE_NAME = 'meu-financeiro-' + VERSAO;
 
 const ARQUIVOS_PARA_CACHE = [
@@ -13,21 +13,34 @@ const ARQUIVOS_PARA_CACHE = [
   './icons/icon-512-maskable.png'
 ];
 
+// O leitor de PDF (pdf.js, ~1,5 MB) fica num cache SEPARADO, com a versão dele
+// no nome: não é apagado a cada versão nova do app, então é baixado uma vez só
+// e a conciliação lê a fatura em PDF mesmo offline. Ao trocar os arquivos de
+// vendor/pdfjs, mude VERSAO_PDFJS.
+const VERSAO_PDFJS = '3.11.174';
+const CACHE_PDFJS = 'meu-financeiro-pdfjs-' + VERSAO_PDFJS;
+const ARQUIVOS_PDFJS = ['./vendor/pdfjs/pdf.min.js', './vendor/pdfjs/pdf.worker.min.js'];
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
+  event.waitUntil(Promise.all([
     // cache: 'reload' garante que a instalação pegue os arquivos da REDE, e não
     // uma cópia velha do cache HTTP do navegador
     caches.open(CACHE_NAME).then((cache) =>
       cache.addAll(ARQUIVOS_PARA_CACHE.map((url) => new Request(url, { cache: 'reload' })))
-    )
-  );
+    ),
+    // o pdf.js só é baixado se ainda não estiver guardado; se a rede falhar
+    // aqui, a instalação do app segue (ele é guardado no primeiro uso)
+    caches.open(CACHE_PDFJS).then((cache) =>
+      cache.match(ARQUIVOS_PDFJS[1]).then((tem) => tem ? null : cache.addAll(ARQUIVOS_PDFJS))
+    ).catch(() => null)
+  ]));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((nomes) => Promise.all(nomes.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n))))
+      .then((nomes) => Promise.all(nomes.filter((n) => n !== CACHE_NAME && n !== CACHE_PDFJS).map((n) => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });
@@ -50,6 +63,17 @@ self.addEventListener('fetch', (event) => {
   // não ocupa o cache do app: offline ele não faz falta, e o "?v=" da versão
   // já impede o navegador de entregar um manual velho.
   if (url.pathname.endsWith('.pdf') || url.pathname.includes('/manual/')) return;
+
+  // pdf.js: os arquivos não mudam dentro de uma versão, então o cache vem primeiro
+  if (url.pathname.includes('/vendor/pdfjs/')) {
+    event.respondWith(caches.open(CACHE_PDFJS).then((cache) =>
+      cache.match(event.request, { ignoreSearch: true }).then((guardado) => guardado || fetch(event.request).then((resposta) => {
+        if (resposta && resposta.status === 200 && resposta.type === 'basic') cache.put(event.request, resposta.clone());
+        return resposta;
+      }))
+    ));
+    return;
+  }
 
   event.respondWith(
     fetch(new Request(event.request.url, {

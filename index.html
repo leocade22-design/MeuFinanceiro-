@@ -667,6 +667,17 @@
     .linha-conciliar .info { flex:1; min-width:0; }
     .linha-conciliar .info strong { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .linha-conciliar .info div { font-size:10.5px; color:var(--texto-fraco); }
+    /* Revisão da fatura em PDF: o que o app leu, linha a linha, antes de usar */
+    .titulo-secao-pdf { font-size:10.5px; font-weight:700; color:var(--texto-tenue); text-transform:uppercase; letter-spacing:.4px; margin:12px 0 2px; }
+    .linha-revisao-pdf { display:flex; align-items:center; gap:8px; padding:7px 2px 7px 8px; border-bottom:1px solid var(--borda-fraca); border-left:3px solid transparent; }
+    .linha-revisao-pdf.editada { border-left-color:var(--azul); }
+    .linha-revisao-pdf.tirada .info, .linha-revisao-pdf.tirada .valor { opacity:.45; text-decoration:line-through; }
+    .linha-revisao-pdf .info { flex:1; min-width:0; background:none; border:0; padding:0; text-align:left; color:inherit; font:inherit; cursor:pointer; }
+    .linha-revisao-pdf .info strong { display:block; font-size:12.5px; color:var(--texto-forte); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .linha-revisao-pdf .info span { display:block; font-size:10.5px; color:var(--texto-fraco); }
+    .linha-revisao-pdf .valor { font-size:12.5px; white-space:nowrap; }
+    .linha-revisao-pdf .tirar { background:none; border:1px solid var(--borda); border-radius:50%; width:28px; height:28px; flex-shrink:0; color:var(--texto-fraco); font-size:15px; line-height:1; cursor:pointer; }
+    .editor-linha-pdf { border:1px solid var(--borda); border-radius:10px; padding:10px; margin:6px 0 8px; }
 
     /* Relatório do consultor: texto corrido, tabelas com número alinhado e as
        recomendações com a borda amarela. Na impressão (PDF) só ele aparece. */
@@ -2927,11 +2938,11 @@
         <div id="resumoConciliacao"></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <button type="button" class="btn-mini" onclick="document.getElementById('arquivoConciliacao').click()">Importar CSV/OFX</button>
+        <button type="button" class="btn-mini" onclick="document.getElementById('arquivoConciliacao').click()">Importar PDF/CSV/OFX</button>
         <button type="button" class="btn-mini" onclick="abrirItemDoBanco('compra')">+ compra que faltou</button>
         <button type="button" class="btn-mini" onclick="abrirItemDoBanco('estorno')">+ estorno do banco</button>
-        <input type="file" id="arquivoConciliacao" class="escondido" aria-label="Arquivo da fatura do banco (CSV ou OFX)"
-          accept=".csv,.ofx,.txt,text/csv,text/plain,application/x-ofx" onchange="importarArquivoConciliacao(event)">
+        <input type="file" id="arquivoConciliacao" class="escondido" aria-label="Arquivo da fatura do banco (PDF do Itaú, CSV ou OFX)"
+          accept=".pdf,application/pdf,.csv,.ofx,.txt,text/csv,text/plain,application/x-ofx" onchange="importarArquivoConciliacao(event)">
       </div>
       <!-- lançar um item que só está no banco, já dentro desta fatura -->
       <div id="formItemDoBanco" class="escondido" style="border:1px solid var(--borda);border-radius:10px;padding:10px;margin-bottom:10px;">
@@ -2949,6 +2960,31 @@
       </div>
       <div id="sugestoesConciliacao"></div>
       <div id="listaConciliacao"></div>
+    </div>
+  </div>
+
+  <!-- REVISÃO DA FATURA EM PDF: o que o app leu do PDF, linha a linha, pra
+       conferir e corrigir ANTES de ir pra conciliação (ver lerPdfDaFatura) -->
+  <div id="modalRevisaoPdf" class="modal-overlay escondido" onclick="if(event.target===this) fecharRevisaoPdf()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="tituloRevisaoPdf">Fatura em PDF</h3>
+        <button class="btn-fechar" onclick="fecharRevisaoPdf()">&times;</button>
+      </div>
+      <p id="carregandoRevisaoPdf" style="font-size:13px;color:var(--texto-medio);padding:18px 0;text-align:center;">Lendo a fatura aqui no aparelho…</p>
+      <div id="corpoRevisaoPdf" class="escondido">
+        <div class="box-resumo-modal" id="resumoRevisaoPdf"></div>
+        <p style="font-size:11.5px;color:var(--texto-medio);line-height:1.45;margin:0 0 4px;">Confira com a fatura do lado. Toque numa linha pra corrigir; o × tira a linha da conta. Nada é lançado daqui.</p>
+        <div id="listaRevisaoPdf"></div>
+        <button type="button" class="btn-mini" style="margin:10px 0 4px;" onclick="novaLinhaRevisaoPdf()">+ linha que faltou</button>
+        <label class="check-credito escondido" id="wrapTotalDoPdf" style="margin-top:8px;"><input type="checkbox" id="chkTotalDoPdf" checked> <span id="rotuloTotalDoPdf"></span></label>
+        <p style="font-size:10.5px;color:var(--texto-tenue);line-height:1.4;margin:10px 0 0;">Ao usar, o que bater com o app com segurança já fica marcado como conferido (dá pra desmarcar). O que sobrar aparece na conciliação pra você decidir.</p>
+        <!-- os botões ficam grudados embaixo: a fatura tem dezenas de linhas -->
+        <div style="display:flex;gap:8px;position:sticky;bottom:-16px;background:var(--card);padding:10px 0 16px;margin-bottom:-16px;border-top:1px solid var(--borda-fraca);margin-top:10px;">
+          <button type="button" class="btn-cancelar" style="flex:1;margin:0;padding:10px;" onclick="fecharRevisaoPdf()">Cancelar</button>
+          <button type="button" class="btn-salvar" style="flex:1.4;margin:0;padding:10px;" id="btnUsarRevisaoPdf" onclick="confirmarRevisaoPdf()">Usar na conciliação</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -8730,9 +8766,25 @@
       backupFalhou: { emoji: '💾', detalhe: 'Não consegui montar o arquivo. Se estiver levando as fotos, desmarque "Incluir as fotos" e tente de novo.', frases: [
         'O backup não saiu.'
       ] },
-      arquivoBancoVazio: { emoji: '📄', detalhe: 'O app lê OFX e CSV com uma data e um valor em cada linha (ex: 24/08/2026;LOJA X;123,45). PDF não dá: exporte a fatura em CSV ou OFX no app ou no site do banco.', frases: [
+      arquivoBancoVazio: { emoji: '📄', detalhe: 'O app lê o PDF da fatura do Itaú, e OFX ou CSV com uma data e um valor em cada linha (ex: 24/08/2026;LOJA X;123,45).', frases: [
         'Não achei nenhum lançamento nesse arquivo.',
         'Esse arquivo não tem cara de fatura.'
+      ] },
+      semDataLinha: { emoji: '📅', detalhe: 'Escolha o dia em que a compra aparece na fatura.', frases: [
+        'Falta a data.'
+      ] },
+      pdfNaoItau: { emoji: '🏦', detalhe: 'Por enquanto o app lê só o PDF da fatura do cartão Itaú: cada banco monta o PDF de um jeito, e os outros entram um de cada vez. De outro banco, exporte a fatura em CSV ou OFX.', frases: [
+        'Esse PDF não é de uma fatura do Itaú.',
+        'Ainda não sei ler o PDF desse banco.'
+      ] },
+      pdfSemTexto: { emoji: '🖼️', detalhe: 'Esse PDF é uma imagem (foto ou escaneado) e não tem texto pra ler. Baixe a fatura direto do app ou do site do Itaú.', frases: [
+        'Não tem texto nesse PDF.'
+      ] },
+      pdfComSenha: { emoji: '🔒', detalhe: 'O PDF tem senha, e o app não abre PDF com senha. Baixe a fatura de novo no app ou no site do banco, sem senha.', frases: [
+        'Esse PDF está trancado.'
+      ] },
+      pdfNaoAbriu: { emoji: '📄', detalhe: 'Não consegui abrir esse PDF. Se for a primeira vez que você usa a leitura de PDF, abra o app uma vez com internet (o leitor fica guardado no aparelho) e tente de novo.', frases: [
+        'O PDF não abriu.'
       ] }
     };
 
@@ -17277,6 +17329,13 @@
       if (!file || !conciliacaoAtual) return;
       const reader = new FileReader();
       reader.onload = () => {
+        if (ehArquivoPdf(file, reader.result)) {
+          e.target.value = '';
+          lerPdfDaFatura(reader.result);
+          return;
+        }
+        conciliacaoAtual.origem = '';
+        conciliacaoAtual.marcadosDoPdf = 0;
         try {
           // banco brasileiro ainda exporta muito em Latin-1: se não for UTF-8, lê assim
           let texto;
@@ -17309,6 +17368,451 @@
       }
       casarConciliacao();
       renderizarConciliacao();
+    }
+
+    /* FATURA DO ITAÚ EM PDF
+       O Itaú parou de exportar a fatura do cartão em OFX/CSV; sobrou o PDF. O
+       PDF é lido aqui mesmo, no aparelho (pdf.js, em vendor/pdfjs): a fatura
+       não vai pra servidor nenhum. Só o texto, com a posição de cada pedaço,
+       chega até lerFaturaItauDoPdf — que é pura, pra poder ser testada sem PDF.
+
+       O layout da fatura: duas colunas por página; cada compra é uma linha com
+       DATA, ESTABELECIMENTO e VALOR (embaixo vem a categoria e a cidade, que não
+       interessam). As seções dizem o que entra:
+         - Pagamentos efetuados ............ o pagamento da fatura anterior (fica de fora da conta)
+         - Lançamentos: compras e saques ... compras e estornos (CANCELAMENTO DE COMPRA vem negativo)
+         - Lançamentos internacionais ...... a compra pelo valor em R$, e o repasse de IOF
+         - Lançamentos: produtos e serviços  estornos e tarifas do banco
+         - Compras parceladas - próximas faturas  NÃO entra: é das faturas seguintes
+       Os encargos (juros, IOF de financiamento) entram como uma linha, porque
+       fazem parte do total. No fim, a soma das linhas tem que dar o "Total desta
+       fatura" — é a prova de que nada foi lido errado, e a tela de revisão
+       mostra essa conta antes de qualquer coisa ir pra conciliação.
+
+       Só o Itaú, de propósito: cada banco monta o PDF de um jeito, e um leitor
+       "pra todos" quebraria calado. Outro banco entra quando houver um PDF real
+       dele pra testar. */
+    function textoChave(s) {
+      return semAcento(String(s || '')).replace(/\s+/g, ' ').trim();
+    }
+
+    // [{s, x, y, w}] de uma página -> linhas (de cima pra baixo), cada uma com os
+    // pedaços de texto já juntados ("Lan"+"ç"+"amentos" viram uma palavra só)
+    function linhasDaPagina(itens) {
+      const porY = [];
+      itens.filter(i => i && typeof i.s === 'string').forEach(i => {
+        let l = porY.find(x => Math.abs(x.y - i.y) <= 2);
+        if (!l) { l = { y: i.y, itens: [] }; porY.push(l); }
+        l.itens.push(i);
+      });
+      porY.sort((a, b) => b.y - a.y);
+      return porY.map(l => {
+        const segs = [];
+        let cur = null;
+        l.itens.sort((a, b) => a.x - b.x).forEach(i => {
+          const fim = i.x + (i.w || 0);
+          if (!i.s.trim()) {
+            // espaço largo é tabulação: fecha o pedaço; espaço curto é espaço
+            if ((i.w || 0) > 3) cur = null; else if (cur) cur.txt += ' ';
+            return;
+          }
+          if (cur && i.x - cur.fim <= 3) { cur.txt += (i.x - cur.fim > 1 ? ' ' : '') + i.s; cur.fim = Math.max(cur.fim, fim); return; }
+          cur = { txt: i.s, x: i.x, fim };
+          segs.push(cur);
+        });
+        return { y: l.y, segs: segs.map(s => ({ txt: s.txt.replace(/\s+/g, ' ').trim(), x: s.x })).filter(s => s.txt) };
+      });
+    }
+
+    // só valor no formato da fatura ("1.234,56", "-180,00"); o resto é texto
+    function valorDoPdf(txt) {
+      const s = String(txt || '').trim();
+      if (!/^-?\d{1,3}(\.\d{3})*,\d{2}$/.test(s)) return null;
+      return lerValorDoBanco(s);
+    }
+
+    // paginas: [{itens: [{s, x, y, w}]}] -> { itens: [{id, data, desc, valor, pagamento, secao}], resumo, erro? }
+    function lerFaturaItauDoPdf(paginas, cc) {
+      const r = { itens: [], resumo: { futuras: 0 } };
+      const todasAsLinhas = [];
+      paginas.forEach(p => {
+        const itens = (p.itens || []).filter(i => i && typeof i.s === 'string');
+        /* As datas mostram onde começa cada coluna: são as posições em que mais
+           aparece "dd/mm". Conta pela frequência, e não pela primeira que
+           aparecer, porque o número da parcela ("ZIG TICKETS 01/02") às vezes
+           vem como pedaço solto no meio da linha e parece uma data. */
+        const grupos = [];
+        itens.filter(i => /^\d{2}\/\d{2}\b/.test(i.s.trim())).forEach(i => {
+          const g = grupos.find(x => Math.abs(x.x - i.x) <= 3);
+          if (g) g.n++; else grupos.push({ x: i.x, n: 1 });
+        });
+        const colunasDeData = grupos.filter(g => g.n >= 3).sort((a, b) => b.n - a.n).slice(0, 2).sort((a, b) => a.x - b.x);
+        const corte = colunasDeData.length === 2 && colunasDeData[1].x - colunasDeData[0].x > 120 ? colunasDeData[1].x - 5 : Infinity;
+        const colunas = corte === Infinity ? [itens] : [itens.filter(i => i.x < corte), itens.filter(i => i.x >= corte)];
+        colunas.forEach(col => linhasDaPagina(col).forEach(l => todasAsLinhas.push(l)));
+      });
+
+      const textoDaLinha = l => l.segs.map(s => s.txt).join(' ');
+      const tudo = textoChave(todasAsLinhas.map(textoDaLinha).join('\n'));
+      if (!/itau/.test(tudo) || !/lancamentos: compras e saques/.test(tudo)) { r.erro = 'naoItau'; return r; }
+
+      // números do resumo: o valor é o último da linha que tem o rótulo
+      const valorDaLinha = re => {
+        for (const l of todasAsLinhas) {
+          if (!re.test(textoChave(textoDaLinha(l)))) continue;
+          const vals = l.segs.map(s => valorDoPdf(s.txt.replace(/^R\$\s*/, ''))).filter(v => v !== null);
+          if (vals.length) return vals[vals.length - 1];
+        }
+        return null;
+      };
+      r.resumo.totalFatura = valorDaLinha(/total desta fatura/);
+      r.resumo.encargos = valorDaLinha(/encargos \(financiamento|total de encargos em r\$/);
+      const venc = tudo.match(/vencimento:\s*(\d{2}\/\d{2}\/\d{4})/);
+      const emis = tudo.match(/emissao:\s*(\d{2}\/\d{2}\/\d{4})/);
+      const isoDe = br => br ? br.split('/').reverse().join('-') : '';
+      r.resumo.vencimento = venc ? isoDe(venc[1]) : '';
+      r.resumo.emissao = emis ? isoDe(emis[1]) : '';
+
+      let secao = '';
+      let ultimaInternacional = '';
+      todasAsLinhas.forEach(l => {
+        const chave = textoChave(textoDaLinha(l));
+        if (/^pagamentos efetuados/.test(chave)) { secao = 'pagamentos'; return; }
+        if (/^lancamentos: compras e saques/.test(chave)) { secao = 'compras'; return; }
+        if (/^lancamentos internacionais/.test(chave)) { secao = 'internacionais'; return; }
+        if (/^lancamentos: produtos e servicos/.test(chave)) { secao = 'produtos'; return; }
+        if (/^compras parceladas - proximas faturas/.test(chave)) { secao = 'futuras'; return; }
+        if (/^limites de credito|^encargos cobrados/.test(chave)) { secao = ''; return; }
+        if (secao === 'internacionais' && /^repasse de iof/.test(chave)) {
+          const v = l.segs.map(s => valorDoPdf(s.txt)).filter(x => x !== null).pop();
+          if (v) r.itens.push({ dataTxt: ultimaInternacional, desc: 'Repasse de IOF (compras internacionais)', valor: v, secao: 'iof' });
+          return;
+        }
+        if (!secao) return;
+        // a compra da linha: abre na data, junta a descrição, fecha no valor
+        // (cada coluna já veio separada, então é no máximo uma por linha)
+        let aberta = null;
+        l.segs.forEach(seg => {
+          const m = seg.txt.match(/^(\d{2}\/\d{2})(?:\s+(.*))?$/);
+          if (!aberta) {
+            if (m) aberta = { dataTxt: m[1], desc: m[2] ? [m[2]] : [] };
+            return;
+          }
+          const v = valorDoPdf(seg.txt);
+          if (v === null) { aberta.desc.push(seg.txt); return; }
+          // parcela das próximas faturas: só conta, pra revisão dizer que ficou de fora
+          if (secao === 'futuras') r.resumo.futuras++;
+          else r.itens.push({ dataTxt: aberta.dataTxt, desc: aberta.desc.join(' ').trim() || '(sem descrição)', valor: v, secao });
+          if (secao === 'internacionais') ultimaInternacional = aberta.dataTxt;
+          aberta = null;
+        });
+      });
+
+      if (r.resumo.encargos > 0) {
+        r.itens.push({ dataTxt: '', data: r.resumo.emissao, desc: 'Encargos da fatura (juros e IOF de financiamento)', valor: r.resumo.encargos, secao: 'encargos' });
+      }
+      r.itens.forEach((i, k) => {
+        if (!i.data) i.data = (i.dataTxt ? lerDataDoBanco(i.dataTxt, cc) : '') || r.resumo.emissao || '';
+        delete i.dataTxt;
+        i.valor = Math.round(i.valor * 100) / 100;
+        i.pagamento = i.secao === 'pagamentos';
+        i.id = 'b' + k;
+      });
+      return r;
+    }
+
+    // o pdf.js só é carregado quando alguém escolhe um PDF (são ~1,5 MB)
+    let promessaPdfJs = null;
+    function carregarPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (!promessaPdfJs) {
+        promessaPdfJs = new Promise((ok, falha) => {
+          const s = document.createElement('script');
+          s.src = 'vendor/pdfjs/pdf.min.js';
+          s.onload = () => {
+            if (!window.pdfjsLib) { falha(new Error('pdfjs')); return; }
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js';
+            ok(window.pdfjsLib);
+          };
+          // sem rede e sem cópia guardada: na próxima tentativa carrega de novo
+          s.onerror = () => { promessaPdfJs = null; s.remove(); falha(new Error('pdfjs')); };
+          document.head.appendChild(s);
+        });
+      }
+      return promessaPdfJs;
+    }
+
+    // só o texto, com a posição de cada pedaço — nada é desenhado
+    async function textoDoPdf(buffer) {
+      const lib = await carregarPdfJs();
+      // isEvalSupported: false — o pdf.js não monta código a partir do arquivo
+      const doc = await lib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false, disableFontFace: true }).promise;
+      const d1 = v => Math.round(v * 10) / 10;
+      const paginas = [];
+      try {
+        for (let n = 1; n <= doc.numPages; n++) {
+          const pg = await doc.getPage(n);
+          const tc = await pg.getTextContent();
+          paginas.push({ itens: tc.items.filter(t => typeof t.str === 'string')
+            .map(t => ({ s: t.str, x: d1(t.transform[4]), y: d1(t.transform[5]), w: d1(t.width || 0) })) });
+        }
+      } finally {
+        doc.destroy();
+      }
+      return paginas;
+    }
+
+    function ehArquivoPdf(file, buffer) {
+      const b = new Uint8Array(buffer, 0, Math.min(5, buffer.byteLength));
+      return String.fromCharCode(...b).startsWith('%PDF') || /\.pdf$/i.test(file.name || '') || file.type === 'application/pdf';
+    }
+
+    /* REVISÃO DO PDF
+       O que o leitor achou aparece linha a linha, com a soma comparada ao
+       "Total desta fatura". Dá pra corrigir, tirar e pôr linha. Só no "Usar na
+       conciliação" as linhas entram no mesmo caminho do CSV/OFX
+       (receberLinhasDoBanco -> casarConciliacao), e nada vira lançamento. */
+    let revisaoPdf = null;
+
+    const ROTULO_SECAO_PDF = {
+      compras: 'Compras e saques', internacionais: 'Internacionais', iof: 'Internacionais',
+      produtos: 'Produtos e serviços', encargos: 'Encargos', manual: 'Que você pôs'
+    };
+
+    async function lerPdfDaFatura(buffer) {
+      const cc = conciliacaoAtual;
+      if (!cc) return;
+      revisaoPdf = null;
+      document.getElementById('tituloRevisaoPdf').textContent = 'Fatura em PDF';
+      document.getElementById('carregandoRevisaoPdf').classList.remove('escondido');
+      document.getElementById('corpoRevisaoPdf').classList.add('escondido');
+      document.getElementById('modalRevisaoPdf').classList.remove('escondido');
+      let paginas;
+      try {
+        paginas = await textoDoPdf(buffer);
+      } catch (err) {
+        fecharRevisaoPdf();
+        avisar(err && err.name === 'PasswordException' ? 'pdfComSenha' : 'pdfNaoAbriu');
+        return;
+      }
+      // a conciliação foi fechada (ou trocada) enquanto o PDF era lido
+      if (conciliacaoAtual !== cc || document.getElementById('modalRevisaoPdf').classList.contains('escondido')) return;
+      const r = lerFaturaItauDoPdf(paginas, cc);
+      const semTexto = !paginas.some(p => p.itens.some(i => i.s.trim()));
+      if (semTexto || r.erro || !r.itens.some(i => !i.pagamento)) {
+        fecharRevisaoPdf();
+        avisar(semTexto ? 'pdfSemTexto' : r.erro === 'naoItau' ? 'pdfNaoItau' : 'arquivoBancoVazio');
+        return;
+      }
+      revisaoPdf = {
+        resumo: r.resumo,
+        pagamentos: r.itens.filter(i => i.pagamento),
+        linhas: r.itens.filter(i => !i.pagamento).map(i => ({ data: i.data, desc: i.desc, valor: i.valor, secao: i.secao })),
+        editando: -1
+      };
+      document.getElementById('tituloRevisaoPdf').textContent = 'Fatura Itaú em PDF · revisar';
+      document.getElementById('carregandoRevisaoPdf').classList.add('escondido');
+      document.getElementById('corpoRevisaoPdf').classList.remove('escondido');
+      // total já digitado na conciliação e diferente do PDF: pergunta se troca
+      const digitado = lerDinheiro('conciliarTotalBanco');
+      const totalPdf = r.resumo.totalFatura;
+      const trocar = digitado > 0 && totalPdf > 0 && Math.abs(digitado - totalPdf) >= 0.01;
+      document.getElementById('wrapTotalDoPdf').classList.toggle('escondido', !trocar);
+      document.getElementById('chkTotalDoPdf').checked = true;
+      if (trocar) {
+        document.getElementById('rotuloTotalDoPdf').textContent =
+          `Trocar o total da conciliação (${fmtVal(digitado)}) pelo total desta fatura no PDF (${fmtVal(totalPdf)})`;
+      }
+      renderizarRevisaoPdf();
+    }
+
+    function fecharRevisaoPdf() {
+      fecharModal('modalRevisaoPdf');
+      revisaoPdf = null;
+    }
+
+    // Pelas datas das compras à vista (as recentes, não as parcelas antigas),
+    // de qual fatura do app este PDF parece ser
+    function faturaProvavelDoPdf(rv, conta) {
+      const ref = rv.resumo.emissao || rv.resumo.vencimento;
+      const votos = {};
+      rv.linhas.forEach(l => {
+        if (!l.data || l.valor <= 0 || !/compras|internacionais/.test(l.secao)) return;
+        if (ref) {
+          const dias = (new Date(ref + 'T12:00:00') - new Date(l.data + 'T12:00:00')) / 86400000;
+          if (dias < -5 || dias > 45) return;
+        }
+        const f = getMesFatura(l.data, 'Crédito à Vista', conta);
+        const k = f.ano + '-' + f.mes;
+        votos[k] = (votos[k] || 0) + 1;
+      });
+      const melhor = Object.entries(votos).sort((a, b) => b[1] - a[1])[0];
+      if (!melhor) return null;
+      const [ano, mes] = melhor[0].split('-').map(Number);
+      return { mes, ano };
+    }
+
+    function renderizarRevisaoPdf() {
+      const rv = revisaoPdf;
+      const cc = conciliacaoAtual;
+      if (!rv || !cc) return;
+      const r2 = v => Math.round(v * 100) / 100;
+      const sinal = v => (v < -0.004 ? '− ' : '') + fmtOculto(Math.abs(v));
+      const ativas = rv.linhas.filter(l => !l.tirada);
+      const soma = r2(ativas.reduce((s, l) => s + l.valor, 0));
+      const total = rv.resumo.totalFatura;
+      const linha = (rotulo, valor, cor) => `<div class="linha-subtotal" style="cursor:default;"><span>${rotulo}</span><strong style="color:${cor || 'var(--texto-forte)'};">${valor}</strong></div>`;
+      let html = '';
+      let status;
+      if (total != null) {
+        const dif = r2(soma - total);
+        const bate = Math.abs(dif) < 0.01;
+        html += linha('Total desta fatura (no PDF)', sinal(total))
+          + linha(`Soma das ${ativas.length} ${ativas.length === 1 ? 'linha' : 'linhas'} abaixo`, sinal(soma), bate ? 'var(--verde)' : 'var(--amarelo)');
+        status = bate
+          ? '<span style="color:var(--verde);">✓ A soma bate com o total do PDF: nenhuma linha ficou de fora nem foi lida errada.</span>'
+          : `<span style="color:var(--amarelo);">⚠ A soma está ${fmtOculto(Math.abs(dif))} ${dif > 0 ? 'acima' : 'abaixo'} do total do PDF. Procure a linha lida errada (ou que faltou) e corrija antes de usar.</span>`;
+      } else {
+        html += linha(`Soma das ${ativas.length} ${ativas.length === 1 ? 'linha' : 'linhas'}`, sinal(soma));
+        status = '<span style="color:var(--amarelo);">⚠ Não achei o “Total desta fatura” no PDF. Confira as linhas com a fatura aberta do lado.</span>';
+      }
+      const fora = [];
+      if (rv.pagamentos.length) {
+        const pg = rv.pagamentos.reduce((s, p) => s + Math.abs(p.valor), 0);
+        fora.push(`${rv.pagamentos.length === 1 ? 'o pagamento da fatura anterior' : rv.pagamentos.length + ' pagamentos da fatura anterior'} (${fmtOculto(pg)})`);
+      }
+      const nf = rv.resumo.futuras || 0;
+      if (nf) fora.push(`${nf === 1 ? '1 parcela que é' : nf + ' parcelas que são'} das próximas faturas`);
+      html += `<p style="font-size:11.5px;line-height:1.45;margin-top:8px;">${status}</p>`;
+      if (fora.length) html += `<p style="font-size:11px;line-height:1.45;margin-top:6px;color:var(--texto-medio);">Ficam de fora da conta, como no banco: ${fora.join(' e ')}.</p>`;
+      if (rv.resumo.vencimento) html += `<p style="font-size:11px;margin-top:4px;color:var(--texto-medio);">Vencimento no PDF: ${rv.resumo.vencimento.split('-').reverse().join('/')}.</p>`;
+      const prov = faturaProvavelDoPdf(rv, cc.conta);
+      if (prov && (prov.mes !== cc.mes || prov.ano !== cc.ano)) {
+        html += `<p style="font-size:11px;line-height:1.45;margin-top:6px;color:var(--amarelo);">⚠ Pelas datas das compras, este PDF parece ser da fatura de ${NOMES_MESES[prov.mes].toLowerCase()}${prov.ano !== cc.ano ? ' de ' + prov.ano : ''}, e você está conciliando a de ${NOMES_MESES[cc.mes].toLowerCase()}${prov.ano !== cc.ano ? ' de ' + cc.ano : ''}. Confira se escolheu o PDF certo.</p>`;
+      }
+      document.getElementById('resumoRevisaoPdf').innerHTML = html;
+
+      let ultimaSecao = null;
+      const dm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : 'sem data';
+      document.getElementById('listaRevisaoPdf').innerHTML = rv.linhas.map((l, k) => {
+        const rotulo = ROTULO_SECAO_PDF[l.secao] || 'Outros';
+        let h = '';
+        if (rotulo !== ultimaSecao) { h += `<div class="titulo-secao-pdf">${rotulo}</div>`; ultimaSecao = rotulo; }
+        const tipo = l.secao === 'iof' ? 'IOF' : l.valor < 0 ? 'crédito: abate a fatura' : '';
+        const marca = l.tirada ? 'fora da conta' : l.nova ? 'você pôs' : l.editada ? 'corrigida' : '';
+        h += `<div class="linha-revisao-pdf${l.tirada ? ' tirada' : ''}${l.editada || l.nova ? ' editada' : ''}">
+          <button type="button" class="info" data-editar-pdf="${k}" aria-label="Corrigir: ${esc(l.desc)}">
+            <strong>${esc(l.desc)}</strong><span>${dm(l.data)}${tipo ? ' · ' + tipo : ''}${marca ? ' · ' + marca : ''}</span>
+          </button>
+          <span class="valor ${l.valor < 0 ? 'valor-receita' : 'valor-despesa'}">${sinal(l.valor)}</span>
+          <button type="button" class="tirar" data-tirar-pdf="${k}" aria-label="${l.tirada ? 'Pôr de volta' : 'Tirar da conta'}: ${esc(l.desc)}">${l.tirada ? '↺' : '×'}</button>
+        </div>`;
+        if (rv.editando === k) h += editorDaLinhaPdf(l);
+        return h;
+      }).join('');
+      const lista = document.getElementById('listaRevisaoPdf');
+      lista.querySelectorAll('[data-editar-pdf]').forEach(b => { b.onclick = () => editarLinhaRevisaoPdf(+b.dataset.editarPdf); });
+      lista.querySelectorAll('[data-tirar-pdf]').forEach(b => { b.onclick = () => tirarLinhaRevisaoPdf(+b.dataset.tirarPdf); });
+      const btn = document.getElementById('btnUsarRevisaoPdf');
+      btn.disabled = rv.editando >= 0 || !ativas.length;
+      btn.style.opacity = btn.disabled ? '.5' : '';
+      btn.textContent = ativas.length ? `Usar as ${ativas.length} ${ativas.length === 1 ? 'linha' : 'linhas'} na conciliação` : 'Usar na conciliação';
+      if (rv.editando >= 0) {
+        const campo = document.getElementById('revPdfDesc');
+        if (campo && !campo.value) campo.focus();
+      }
+    }
+
+    function editorDaLinhaPdf(l) {
+      return `<div class="editor-linha-pdf">
+        <div class="form-row">
+          <div class="form-group"><label for="revPdfData">Data</label><input type="date" id="revPdfData" value="${esc(l.data || '')}"></div>
+          <div class="form-group"><label for="revPdfValor">Valor</label><input type="text" id="revPdfValor" inputmode="numeric" placeholder="R$ 0,00" value="${l.valor ? fmtVal(Math.abs(l.valor)) : ''}" oninput="mascaraMoeda(this)"></div>
+        </div>
+        <div class="form-group"><label for="revPdfDesc">Descrição</label><input type="text" id="revPdfDesc" value="${esc(l.desc || '')}" placeholder="Como está na fatura"></div>
+        <label class="check-credito"><input type="checkbox" id="revPdfCredito"${l.valor < 0 ? ' checked' : ''}> É crédito (estorno ou cancelamento): abate a fatura</label>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="btn-cancelar" style="flex:1;margin:0;padding:8px;" onclick="cancelarLinhaRevisaoPdf()">Cancelar</button>
+          <button type="button" class="btn-salvar" style="flex:1;margin:0;padding:8px;" onclick="salvarLinhaRevisaoPdf()">Salvar linha</button>
+        </div>
+      </div>`;
+    }
+
+    function editarLinhaRevisaoPdf(k) {
+      if (!revisaoPdf) return;
+      // abrir outra linha descarta a que estava aberta (se era nova e vazia, some)
+      cancelarLinhaRevisaoPdf(true);
+      revisaoPdf.editando = revisaoPdf.editando === k ? -1 : k;
+      renderizarRevisaoPdf();
+    }
+
+    function tirarLinhaRevisaoPdf(k) {
+      const l = revisaoPdf && revisaoPdf.linhas[k];
+      if (!l) return;
+      l.tirada = !l.tirada;
+      renderizarRevisaoPdf();
+    }
+
+    function novaLinhaRevisaoPdf() {
+      if (!revisaoPdf) return;
+      cancelarLinhaRevisaoPdf(true);
+      revisaoPdf.linhas.push({ data: '', desc: '', valor: 0, secao: 'manual', nova: true });
+      revisaoPdf.editando = revisaoPdf.linhas.length - 1;
+      renderizarRevisaoPdf();
+    }
+
+    function cancelarLinhaRevisaoPdf(semRedesenhar) {
+      const rv = revisaoPdf;
+      if (!rv || rv.editando < 0) return;
+      const l = rv.linhas[rv.editando];
+      if (l && l.nova && !l.desc && !l.valor) rv.linhas.splice(rv.editando, 1);
+      rv.editando = -1;
+      if (semRedesenhar !== true) renderizarRevisaoPdf();
+    }
+
+    function salvarLinhaRevisaoPdf() {
+      const rv = revisaoPdf;
+      if (!rv || rv.editando < 0) return;
+      const l = rv.linhas[rv.editando];
+      const desc = document.getElementById('revPdfDesc').value.trim();
+      const v = lerDinheiro('revPdfValor');
+      const data = document.getElementById('revPdfData').value;
+      if (!desc) { avisar('semDescricao'); return; }
+      if (!(v > 0)) { avisar('valorInvalido'); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { avisar('semDataLinha'); return; }
+      const valor = document.getElementById('revPdfCredito').checked ? -v : v;
+      if (!l.nova && (l.desc !== desc || Math.abs(l.valor - valor) >= 0.005 || l.data !== data)) l.editada = true;
+      Object.assign(l, { desc, data, valor: Math.round(valor * 100) / 100, tirada: false });
+      rv.editando = -1;
+      renderizarRevisaoPdf();
+    }
+
+    function confirmarRevisaoPdf() {
+      const rv = revisaoPdf;
+      const cc = conciliacaoAtual;
+      if (!rv || !cc || rv.editando >= 0) return;
+      const linhas = rv.linhas.filter(l => !l.tirada);
+      if (!linhas.length) { avisar('arquivoBancoVazio'); return; }
+      const itens = linhas.map(l => ({ data: l.data, desc: l.desc, valor: l.valor, pagamento: false }))
+        .concat(rv.pagamentos.map(p => ({ data: p.data, desc: p.desc, valor: p.valor, pagamento: true })))
+        .map((i, k) => Object.assign(i, { id: 'b' + k, valor: Math.round(i.valor * 100) / 100 }));
+      // o total da conciliação passa a ser o do PDF (se estava vazio, ou se você deixou marcado)
+      const total = rv.resumo.totalFatura;
+      if (total > 0 && (!lerDinheiro('conciliarTotalBanco') || document.getElementById('chkTotalDoPdf').checked)) {
+        document.getElementById('conciliarTotalBanco').value = fmtVal(total);
+        registroConciliacao(cc.chave).banco = textoCentavos(total);
+        salvarConciliacoes();
+      }
+      fecharRevisaoPdf();
+      cc.origem = 'pdf';
+      receberLinhasDoBanco(itens);
+      /* O que bateu com segurança (mesmo valor, ou várias linhas do dia somando
+         o item) já fica conferido: é o mesmo "marcar os pares que batem" do
+         CSV/OFX, feito na hora porque a revisão acabou de ser confirmada. O par
+         de valor parecido continua só como sugestão — esse se corrige à mão. */
+      const ok = new Set(registroConciliacao(cc.chave).ok);
+      cc.marcadosDoPdf = Object.entries(cc.pares || {}).filter(([k, par]) => par.tipo !== 'aproximado' && !ok.has(k)).length;
+      aplicarSugestoesConciliacao();
     }
 
     /* Cada linha do banco procura um item daqui, do mais seguro pro menos:
@@ -17392,9 +17896,12 @@
       if (qtd('aproximado')) partes.push(`${qtd('aproximado')} com valor diferente (em amarelo)`);
       partes.push(`${soNoBanco.length} só no banco`, `${semPar} só no app (em destaque na lista)`);
       let html = `<div style="border:1px solid var(--borda);border-radius:10px;padding:10px;margin-bottom:10px;font-size:11.5px;line-height:1.45;color:var(--texto-medio);">
-        <div><strong style="color:var(--texto-forte);">Arquivo do banco:</strong> ${doArquivo.length} ${doArquivo.length === 1 ? 'item' : 'itens'}, ${fmtOculto(somaArq)}`
+        <div><strong style="color:var(--texto-forte);">${cc.origem === 'pdf' ? 'Fatura em PDF' : 'Arquivo do banco'}:</strong> ${doArquivo.length} ${doArquivo.length === 1 ? 'item' : 'itens'}, ${fmtOculto(somaArq)}`
         + (pagamentos.length ? ` (fora ${pagamentos.length === 1 ? 'o pagamento' : pagamentos.length + ' pagamentos'} da fatura anterior)` : '') + `.</div>
         <div>${partes.join(' · ')}.</div>`;
+      if (cc.marcadosDoPdf) {
+        html += `<div style="color:var(--verde);margin-top:4px;">✓ ${cc.marcadosDoPdf === 1 ? '1 item ficou marcado' : cc.marcadosDoPdf + ' itens ficaram marcados'} como conferido${cc.marcadosDoPdf === 1 ? '' : 's'} ao usar o PDF. Se algum não for, desmarque na lista.</div>`;
+      }
       if (aMarcar.length) {
         html += `<button type="button" class="btn-mini" style="margin-top:8px;" onclick="aplicarSugestoesConciliacao()">`
           + `Marcar ${aMarcar.length === 1 ? 'o par que bate' : 'os ' + aMarcar.length + ' pares que batem'} como conferido${aMarcar.length === 1 ? '' : 's'}</button>`;
@@ -22576,13 +23083,18 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.04-2';
+    const APP_VERSION = '2026.12.05-1';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.05-1', data: '05/12/2026', itens: [
+        'Conciliação com a fatura do Itaú em PDF: na conciliação, "Importar PDF/CSV/OFX" agora aceita o PDF da fatura do cartão Itaú (o que você baixa no app ou no site do banco). O PDF é lido aqui no celular, sem internet e sem mandar a fatura pra lugar nenhum.',
+        'Antes de usar, uma tela de revisão mostra cada linha lida (data, descrição e valor) e compara a soma com o "Total desta fatura" do PDF: bateu, aparece ✓; não bateu, mostra quanto falta ou sobra. Toque numa linha pra corrigir, use o × pra tirar e "+ linha que faltou" pra pôr. O pagamento da fatura anterior e as parcelas das próximas faturas ficam de fora, como no banco.',
+        'Em "Usar na conciliação", as linhas entram no mesmo cruzamento do CSV/OFX: o que bate com segurança já fica marcado como conferido (dá pra desmarcar), o valor parecido fica como sugestão, e o que sobrar aparece em "Só no banco" pra você decidir. Nada é lançado sem você confirmar. Por enquanto é só o Itaú; outro banco continua pelo CSV ou OFX.'
+      ] },
       { versao: '2026.12.04-2', data: '04/12/2026', itens: [
         'Câmbio de viagem também pela tela de transferência (⇄): escolha a carteira da viagem em "Para" e a tela vira compra de câmbio, com "quanto saiu em reais", "quantos pesos entraram" e a cotação calculada. Com a carteira em "De", vira trocar de volta, com a perda ou o ganho no câmbio. O "Comprar pesos" do grupo continua como atalho, e os dois gravam a mesma coisa.',
         'Pagou um pouco a menos? Em "Recebi um valor" (e "Paguei um valor"), se o que faltou for até R$ 5,00 aparece a caixinha "Perdoar os R$ X que faltaram, fica tudo quitado". O perdoado não vira receita nem despesa, e apagar o pagamento desfaz o perdão junto. O teto muda em Ajustes → Contatos de cobrança → Meus dados.'

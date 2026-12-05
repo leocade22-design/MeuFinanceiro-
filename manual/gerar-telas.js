@@ -419,6 +419,26 @@ fs.mkdirSync(OUT, { recursive: true });
     await tiro('conciliacao', '#modalConciliarFatura .modal-content');
     await page.evaluate(()=>fecharConciliacaoFatura());
   }
+
+  // 23b) a fatura do Itaú em PDF: a tela de revisão, com a fatura FICTÍCIA dos
+  // testes (a de outubro de 2026, no layout real do Itaú)
+  {
+    const { gerarPdf } = require('../testes/fatura-itau-ficticia');
+    const arqPdf = await gerarPdf(b, require('path').join(require('os').tmpdir(), 'fatura-itau-ficticia-manual.pdf'));
+    await page.evaluate(() => abrirConciliacaoFatura('Itaú', 9, 2026));
+    await page.setInputFiles('#arquivoConciliacao', arqPdf);
+    await page.waitForFunction(() => !!revisaoPdf, null, { timeout: 30000 });
+    await page.waitForTimeout(300);
+    await tiro('conciliacao_pdf', '#modalRevisaoPdf .modal-content');
+    await page.evaluate(() => {
+      const k = revisaoPdf.linhas.findIndex(l => /LOJA X/.test(l.desc));
+      editarLinhaRevisaoPdf(k);
+      document.querySelector('.editor-linha-pdf').scrollIntoView({ block: 'center' });
+    });
+    await page.waitForTimeout(300);
+    await tiro('conciliacao_pdf_editar', '#modalRevisaoPdf .modal-content');
+    await page.evaluate(() => { fecharRevisaoPdf(); fecharConciliacaoFatura(); });
+  }
   await secao('pagamentoFatura', false);
 
   // 24) mês sem cobrança num gasto fixo
