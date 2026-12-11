@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.05-1 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.11-1 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -536,10 +536,15 @@
         <li>valor parecido (até 3%) aparece como <strong>sugestão</strong>, pra você aceitar ou não.</li>
       </ul>
       O que sobra aparece em duas listas. <strong>Só no banco</strong>: compras que você não
-      lançou, com um botão <em>lançar</em> que já preenche data e valor. <strong>Só no
+      lançou, com um botão <em>lançar</em> que já preenche data e valor, e um <em>não incluir</em>
+      pra linha que você decidiu não lançar (ela vai pra <em>Você decidiu não incluir</em>, com um
+      <em>voltar</em>, e não reaparece como pendência no fechamento). <strong>Só no
       app</strong>: ficam em destaque na lista, e são as candidatas a erro de valor, compra
       duplicada ou compra que vai cair na fatura seguinte. As linhas de pagamento da fatura
       anterior são ignoradas.
+      <br><br>O arquivo <strong>fica guardado na fatura</strong> (e vai no backup): reabrir a
+      conciliação não pede ele de novo. Importou o arquivo errado? <em>tirar o arquivo</em>, no fim
+      do quadro, apaga as linhas guardadas; o que você já marcou como conferido continua.
     </div>
     <h3>Fatura do Itaú em PDF</h3>
     <p>O Itaú só entrega a fatura do cartão em PDF. Baixe o PDF no app ou no site do banco e escolha
@@ -572,6 +577,31 @@
       aparece em <em>Só no banco</em> e <em>Só no app</em>, como sempre. <strong>Nada é lançado
       sem você confirmar.</strong> Por enquanto só o PDF do Itaú: de outro banco, use o CSV ou o
       OFX. PDF de foto ou escaneado não tem texto pra ler.
+    </div>
+    <h3>De onde veio a diferença</h3>
+    <p>Quando a fatura tem um arquivo do banco na conciliação (PDF, CSV ou OFX), a janela de pagar
+       mostra, antes de você confirmar, <strong>de onde vem a diferença</strong>, em dois blocos.</p>
+    <div class="tela metade"><img src="img/fechamento_blocos.png" alt="Janela de pagar a fatura com os blocos cobrado no banco e lançado no app"></div>
+    <div class="legenda">No fechamento: o que o banco cobrou e não está no app, o que está no app e não veio, e o item com valor diferente.</div>
+    <div class="nota">
+      <strong>Cobrado no banco, não lançado no app:</strong> cada linha do arquivo que não bateu
+      com nada daqui, com data, descrição, valor e o total. <strong>Lançado no app, não veio na
+      fatura:</strong> o espelho, com o que o app esperava e o banco não cobrou. Num gasto fixo
+      vem o aviso <em>“essa cobrança não veio este mês — confira se a assinatura acabou”</em>. O que
+      você marcou como <em>não incluir</em> na conciliação fica de fora dos dois.
+      <br><br>Isto <strong>fica guardado no fechamento</strong>, junto com a escolha do que fazer
+      com a diferença. Nada é lançado aqui. Sem arquivo do banco, a janela só sugere importar um.
+    </div>
+    <div class="tela metade"><img src="img/diferenca_resumo.png" alt="Resumo guardado da diferença da fatura, com o lançar em cada linha"></div>
+    <div class="legenda">Depois, pelo card da fatura: cada linha que estava só no banco tem o seu <em>lançar</em>.</div>
+    <div class="nota">
+      <strong>Lançar depois.</strong> O card da fatura paga ganha a linha <em>📋 De onde veio a
+      diferença</em>, com o botão <em>ver</em>. Toque em <em>lançar</em> numa linha, escolha a
+      categoria (dá pra trocar a descrição) e confirme: ela vira lançamento na fatura, já
+      conferido, e fica marcada <em>✓ lançado</em>. Se a diferença tinha virado um
+      <strong>ajuste</strong>, o ajuste diminui no mesmo valor (e some quando zera), então a fatura
+      continua igual à do banco. Se ela foi pra fatura seguinte, sai de lá. Se ficou a conciliar,
+      desconta do que falta. O formulário diz o que vai acontecer antes de você confirmar.
     </div>
     <div class="nota">
       <strong>Sem arquivo também dá.</strong> Use <em>+ compra que faltou</em> pro que só está no
@@ -1040,15 +1070,18 @@
     </div>
     <div class="nota">
       <strong>Cobrança que se repete todo mês.</strong> Num gasto fixo com reembolso (a
-      mensalidade da academia dividida, por exemplo), o prazo acompanha de onde o dinheiro
-      sai: no cartão de crédito, o dia da cobrança cai no mês em que a <em>fatura</em> vence
-      — porque é aí que o dinheiro realmente sai da sua conta.
-      <br><br><strong>A cobrança só aparece 10 dias antes do prazo.</strong> A regra é a mesma pra
+      mensalidade da academia dividida, por exemplo), o prazo é o <strong>próximo dia da
+      cobrança depois do gasto</strong>, no cartão ou fora dele: com o prazo no dia 10, a academia
+      cobrada no dia 2 vence no dia 10 do mesmo mês, e a cobrada no dia 26 vence no dia 10 do mês
+      seguinte. Assim nenhuma cobrança nasce vencida, e ninguém some da lista num mês só porque o
+      cartão fechou um dia antes do gasto.
+      <br><br><strong>A cobrança só aparece 10 dias antes do prazo</strong> — e, no cartão, nunca
+      antes do dia do gasto. A regra é a mesma pra
       todo mundo: a cota de dezembro entra na lista de quem te deve no fim de novembro, com tempo
       de avisar e o dinheiro cair. Antes, como o app projeta os gastos fixos com meses de
       antecedência, as cotas dos meses seguintes já apareciam como dívida e o total da pessoa
       ficava inflado. Empréstimo comum (que não vem de gasto fixo) continua aparecendo na hora.
-      <br><br>O campo do nome aceita mais de uma pessoa: <em>“Bernardo, Emir”</em> divide a
+      <br><br>O campo do nome aceita mais de uma pessoa: <em>“Bernardo, Ana”</em> divide a
       cota e cria uma cobrança separada pra cada um. Mudou a divisão ou o valor no cadastro do
       gasto fixo? A mudança vale do mês atual em diante, só nas cotas que ainda não foram
       quitadas. O que já foi acertado não é tocado.
