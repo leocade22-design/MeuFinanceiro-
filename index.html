@@ -678,6 +678,24 @@
     .linha-revisao-pdf .valor { font-size:12.5px; white-space:nowrap; }
     .linha-revisao-pdf .tirar { background:none; border:1px solid var(--borda); border-radius:50%; width:28px; height:28px; flex-shrink:0; color:var(--texto-fraco); font-size:15px; line-height:1; cursor:pointer; }
     .editor-linha-pdf { border:1px solid var(--borda); border-radius:10px; padding:10px; margin:6px 0 8px; }
+    /* Os dois blocos da diferença da fatura (fechamento e resumo guardado) */
+    .titulo-dif { font-size:12px; font-weight:700; color:var(--texto-forte); margin:0 0 6px; }
+    .titulo-dif span { font-weight:400; color:var(--texto-tenue); }
+    .bloco-dif { border:1px solid var(--borda); border-left:3px solid var(--amarelo); border-radius:10px; padding:2px 10px; margin-bottom:8px; }
+    .bloco-dif.app { border-left-color:var(--azul); }
+    .bloco-dif summary { display:flex; justify-content:space-between; gap:8px; align-items:baseline; cursor:pointer; padding:8px 0; font-size:12px; font-weight:700; color:var(--texto-forte); list-style:none; }
+    .bloco-dif summary::-webkit-details-marker { display:none; }
+    .bloco-dif summary .qtd { font-weight:400; color:var(--texto-fraco); white-space:nowrap; font-size:11px; }
+    .bloco-dif summary .qtd::after { content:' ▸'; color:var(--texto-tenue); }
+    .bloco-dif[open] summary .qtd::after { content:' ▾'; }
+    .linha-dif { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--borda-fraca); }
+    .linha-dif .info { flex:1; min-width:0; }
+    .linha-dif .info strong { display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .linha-dif .info span { display:block; font-size:10.5px; color:var(--texto-fraco); }
+    .linha-dif .info .aviso { color:var(--amarelo); }
+    .linha-dif > span { font-size:12px; white-space:nowrap; }
+    .linha-dif.feito .info strong, .linha-dif.feito > span { opacity:.5; }
+    .nota-dif { font-size:10.5px; color:var(--texto-tenue); line-height:1.4; margin:4px 0 10px; }
 
     /* Relatório do consultor: texto corrido, tabelas com número alinhado e as
        recomendações com a borda amarela. Na impressão (PDF) só ele aparece. */
@@ -2874,6 +2892,9 @@
         </div>
       </div>
       <p id="previaAjusteFatura" style="font-size:11.5px;line-height:1.45;margin-bottom:12px;"></p>
+      <!-- de onde vem a diferença, item por item, quando há arquivo do banco
+           na conciliação (ver renderizarBlocosNoFechamento) -->
+      <div id="blocosFechamentoFatura"></div>
       <!-- O banco cobrou diferente do que está lançado: o app pergunta o que
            fazer, sem escolher por você (ver tratarDiferencaDaFatura) -->
       <div id="blocoDiferencaFatura" class="escondido" style="margin-bottom:12px;">
@@ -2960,6 +2981,19 @@
       </div>
       <div id="sugestoesConciliacao"></div>
       <div id="listaConciliacao"></div>
+    </div>
+  </div>
+
+  <!-- DE ONDE VEIO A DIFERENÇA: o que o fechamento da fatura guardou, com o
+       "lançar" em cada linha que estava só no banco (ver abrirBlocosFatura) -->
+  <div id="modalBlocosFatura" class="modal-overlay escondido" onclick="if(event.target===this) fecharBlocosFatura()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="tituloBlocosFatura">Diferença da fatura</h3>
+        <button class="btn-fechar" onclick="fecharBlocosFatura()">&times;</button>
+      </div>
+      <p id="introBlocosFatura" style="font-size:11.5px;color:var(--texto-medio);line-height:1.45;margin:0 0 10px;"></p>
+      <div id="corpoBlocosFatura"></div>
     </div>
   </div>
 
@@ -3501,8 +3535,8 @@
           <label for="diaCobrancaFixo">Prazo pra te pagar</label>
           <select id="diaCobrancaFixo"></select>
         </div>
-        <p style="font-size:11.5px;color:var(--texto-tenue);margin-bottom:10px;">Todo mês, no dia do vencimento, esse gasto entra sozinho nos seus lançamentos. No cartão de crédito, ele cai na fatura conforme o fechamento (dia 3): cobrança até o dia 3 entra na fatura do próprio mês; depois do dia 3, na do mês seguinte.</p>
-        <p id="avisoEmprestimoFixo" class="escondido" style="font-size:11.5px;color:var(--amarelo);margin-bottom:10px;line-height:1.4;">Cada mês vira uma cobrança em aberto no quadro <strong>Empréstimos</strong> (aba Faturas). O gasto continua contando normal no cartão — quando a pessoa te pagar, é só marcar "Recebi" lá e o valor entra como receita.</p>
+        <p id="dicaFechamentoFixo" style="font-size:11.5px;color:var(--texto-tenue);margin-bottom:10px;">Todo mês, no dia do vencimento, esse gasto entra sozinho nos seus lançamentos. No cartão de crédito, ele cai na fatura conforme o fechamento (dia 3): cobrança até o dia 3 entra na fatura do próprio mês; depois do dia 3, na do mês seguinte.</p>
+        <p id="avisoEmprestimoFixo" class="escondido" style="font-size:11.5px;color:var(--amarelo);margin-bottom:10px;line-height:1.4;">Cada mês vira uma cobrança em aberto no quadro <strong>Empréstimos</strong> (aba Faturas), com prazo no próximo dia escolhido depois do gasto (gasto dia 2 e prazo dia 10: até dia 10 do mesmo mês). O gasto continua contando normal no cartão — quando a pessoa te pagar, é só marcar "Recebi" lá e o valor entra como receita.</p>
         <button type="submit" class="btn-salvar">Salvar gasto fixo</button>
       </form>
     </div>
@@ -15720,6 +15754,9 @@
        seu bolso, então todas já são devidas. */
     function cobrancaJaAparece(c, hoje) {
       if (!c.lanc.fixoId) return true;
+      /* No cartão, nunca antes do gasto: o Gympass de 02/12 com prazo 10/12
+         entraria dez dias antes (30/11), cobrando o que ainda nem aconteceu. */
+      if (eCredito(c.lanc.formaModo) && (c.lanc.data || '') > hoje) return false;
       if (c.vence) return hoje >= somarDias(c.vence, -DIAS_ANTECEDENCIA_COBRANCA);
       // registro sem prazo (antigo): vale quando o gasto acontece
       return (c.lanc.data || '') <= hoje;
@@ -16675,6 +16712,17 @@
           linhaApp += `<div style="font-size:10.5px;margin-top:3px;color:var(--texto-fraco);">${fmtOculto(Math.abs(difReg.valor))} `
             + `${difReg.valor < 0 ? 'levados pra' : 'abatidos da'} fatura de ${prox}</div>`;
         }
+        // o que o fechamento guardou: de onde veio a diferença, item por item
+        const blocosReg = pago && pago.blocos;
+        if (blocosReg && blocosTemItens(blocosReg)) {
+          const nb = blocosReg.soNoBanco.length, na = blocosReg.soNoApp.length;
+          const partesB = [];
+          if (nb) partesB.push(`${nb} só no banco`);
+          if (na) partesB.push(`${na} não ${na === 1 ? 'veio' : 'vieram'} na fatura`);
+          if (!partesB.length) partesB.push('valores diferentes');
+          linhaApp += `<div style="font-size:10.5px;margin-top:3px;color:var(--texto-fraco);">📋 De onde veio a diferença: ${partesB.join(' · ')} `
+            + `<button type="button" class="btn-mini" data-blocos style="padding:1px 8px;margin-left:4px;">ver</button></div>`;
+        }
 
         const linha = document.createElement('div');
         linha.className = 'item-lancamento';
@@ -16707,6 +16755,8 @@
         };
         const btnConciliar = linha.querySelector('[data-conciliar]');
         if (btnConciliar) btnConciliar.onclick = (ev) => { ev.stopPropagation(); abrirConciliacaoFatura(c.nome, mes, ano); };
+        const btnBlocos = linha.querySelector('[data-blocos]');
+        if (btnBlocos) btnBlocos.onclick = (ev) => { ev.stopPropagation(); abrirBlocosFatura(c.nome, mes, ano); };
         if (compras.length || trazidos.length) linha.onclick = () => alternarFaturaExpandida(c.nome);
         box.appendChild(linha);
 
@@ -16925,6 +16975,7 @@
       const c = calcularPagamentoFatura();
       el.style.color = c.erro ? 'var(--amarelo)' : (c.cor || 'var(--texto-fraco)');
       el.innerHTML = c.erro || c.texto;
+      renderizarBlocosNoFechamento(c);
       // as três saídas da diferença, com o valor e o mês certos em cada uma
       const precisa = !c.erro && c.fecha && Math.abs(c.dif) >= 0.01;
       document.getElementById('blocoDiferencaFatura').classList.toggle('escondido', !precisa);
@@ -16986,6 +17037,10 @@
         }
         // fechou depois de partes: o "desfazer" volta só até elas
         if (qtdAntes) reg.pagamentosAntes = qtdAntes;
+        /* De onde veio a diferença fica guardado com o fechamento (não é só a
+           tela da hora): o card da fatura mostra depois, e dá pra lançar daí. */
+        const blocos = blocosDaFatura(conta, mes, ano);
+        if (blocosTemItens(blocos)) reg.blocos = Object.assign({ em: dataPag }, blocos);
         if (c.modo === 'parcial') {
           Object.assign(reg, { modo: 'parcial', saldo: textoCentavos(c.saldo), juros: textoCentavos(c.juros) });
           if (c.juros > 0) {
@@ -17133,6 +17188,13 @@
       document.getElementById('conciliarTotalBanco').value = banco ? fmtVal(banco) : '';
       document.getElementById('formItemDoBanco').classList.add('escondido');
       document.getElementById('sugestoesConciliacao').innerHTML = '';
+      // o arquivo importado antes continua valendo: volta com os pares refeitos
+      const arq = reg && reg.arquivo;
+      if (arq && Array.isArray(arq.linhas) && arq.linhas.length) {
+        conciliacaoAtual.banco = arq.linhas.map((l, k) => Object.assign({}, l, { id: 'b' + k }));
+        conciliacaoAtual.origem = arq.origem || '';
+        casarConciliacao();
+      }
       renderizarConciliacao();
       document.getElementById('modalConciliarFatura').classList.remove('escondido');
     }
@@ -17341,6 +17403,7 @@
           let texto;
           try { texto = new TextDecoder('utf-8', { fatal: true }).decode(reader.result); }
           catch (err) { texto = new TextDecoder('windows-1252').decode(reader.result); }
+          conciliacaoAtual.origem = /<STMTTRN>/i.test(texto) ? 'ofx' : 'csv';
           receberLinhasDoBanco(lerArquivoDoBanco(texto, conciliacaoAtual));
         } catch (err) {
           avisar('arquivoBancoVazio');
@@ -17351,11 +17414,24 @@
       reader.readAsArrayBuffer(file);
     }
 
+    /* As linhas do arquivo ficam guardadas na conciliação da fatura (e vão no
+       backup): reabrir a conciliação não pede o arquivo de novo, e é delas
+       que sai o "de onde veio a diferença" do fechamento. Uma linha é
+       reconhecida pela data, valor e descrição, e não pelo id (que muda a
+       cada importação). */
+    function chaveLinhaBanco(b) {
+      return (b.data || '') + '|' + (Math.round((b.valor || 0) * 100) / 100).toFixed(2) + '|' + textoChave(b.desc);
+    }
+
     function receberLinhasDoBanco(itens) {
       const cc = conciliacaoAtual;
       if (!cc) return;
       if (!itens.length) { avisar('arquivoBancoVazio'); return; }
       cc.banco = itens;
+      const regArq = registroConciliacao(cc.chave);
+      regArq.arquivo = { origem: cc.origem || 'csv', em: obterDataBrasilia(),
+        linhas: itens.map(i => ({ data: i.data, desc: i.desc, valor: i.valor, pagamento: !!i.pagamento })) };
+      salvarConciliacoes();
       // total do banco ainda vazio: vem do arquivo
       if (!lerDinheiro('conciliarTotalBanco')) {
         const soma = itens.filter(i => !i.pagamento).reduce((s, i) => s + i.valor, 0);
@@ -17824,14 +17900,23 @@
        4. valor parecido no mesmo dia (até R$ 1 ou 3%): a corrida de R$ 11,07
           lançada como R$ 11. Esse par é só sugestão — fica de fora do "marcar
           todos", porque o certo é corrigir o valor daqui.
-       Um item casa com uma linha só (ou um grupo), e a mais perto ganha. */
+       Um item casa com uma linha só (ou um grupo), e a mais perto ganha.
+
+       É o motor único: a tela de conciliação e os blocos do fechamento da
+       fatura (blocosDaFatura) chamam esta mesma função. */
     function casarConciliacao() {
       const cc = conciliacaoAtual;
       if (!cc) return;
-      const itens = itensDaConciliacao(cc.conta, cc.mes, cc.ano);
+      const r = casarLinhasDoBanco(itensDaConciliacao(cc.conta, cc.mes, cc.ano), cc.banco);
+      cc.pares = r.pares;
+      cc.soNoBanco = r.soNoBanco;
+    }
+
+    // itens: itensDaConciliacao(); linhas: [{id, data, desc, valor, pagamento}]
+    function casarLinhasDoBanco(itens, linhas) {
       const pares = {};
       const usados = new Set();
-      const banco = cc.banco.filter(b => !b.pagamento);
+      const banco = (linhas || []).filter(b => !b.pagamento);
       const r2 = v => Math.round(v * 100) / 100;
       const dias = (a, b) => (a && b ? Math.abs((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 86400000) : 999);
       const livres = () => banco.filter(b => !usados.has(b.id));
@@ -17874,8 +17959,7 @@
         cand.sort((x, y) => Math.abs(x.valor - b.valor) - Math.abs(y.valor - b.valor));
         casar(cand[0], [b], 'aproximado');
       });
-      cc.pares = pares;
-      cc.soNoBanco = livres();
+      return { pares, soNoBanco: livres() };
     }
 
     function renderizarSugestoesConciliacao(itens, ok) {
@@ -17891,10 +17975,16 @@
       const somaArq = doArquivo.reduce((s, b) => s + b.valor, 0);
       const semPar = itens.filter(i => !pares[i.chave]).length;
       const qtd = tipo => Object.values(pares).filter(x => x.tipo === tipo).length;
+      /* "não incluir": a linha que você decidiu não lançar sai do "Só no
+         banco" e não volta como pendência no fechamento da fatura. */
+      const naoIncluir = new Set((conciliacoes[cc.chave] || {}).naoIncluir || []);
+      const pendentesBanco = soNoBanco.filter(b => !naoIncluir.has(chaveLinhaBanco(b)));
+      const deixadas = soNoBanco.filter(b => naoIncluir.has(chaveLinhaBanco(b)));
       const partes = [`${qtd('exato')} batem`];
       if (qtd('agrupado')) partes.push(`${qtd('agrupado')} ${qtd('agrupado') === 1 ? 'bate' : 'batem'} com várias linhas do banco somadas`);
       if (qtd('aproximado')) partes.push(`${qtd('aproximado')} com valor diferente (em amarelo)`);
-      partes.push(`${soNoBanco.length} só no banco`, `${semPar} só no app (em destaque na lista)`);
+      partes.push(`${pendentesBanco.length} só no banco`, `${semPar} só no app (em destaque na lista)`);
+      if (deixadas.length) partes.push(`${deixadas.length} que você não incluiu`);
       let html = `<div style="border:1px solid var(--borda);border-radius:10px;padding:10px;margin-bottom:10px;font-size:11.5px;line-height:1.45;color:var(--texto-medio);">
         <div><strong style="color:var(--texto-forte);">${cc.origem === 'pdf' ? 'Fatura em PDF' : 'Arquivo do banco'}:</strong> ${doArquivo.length} ${doArquivo.length === 1 ? 'item' : 'itens'}, ${fmtOculto(somaArq)}`
         + (pagamentos.length ? ` (fora ${pagamentos.length === 1 ? 'o pagamento' : pagamentos.length + ' pagamentos'} da fatura anterior)` : '') + `.</div>
@@ -17906,17 +17996,53 @@
         html += `<button type="button" class="btn-mini" style="margin-top:8px;" onclick="aplicarSugestoesConciliacao()">`
           + `Marcar ${aMarcar.length === 1 ? 'o par que bate' : 'os ' + aMarcar.length + ' pares que batem'} como conferido${aMarcar.length === 1 ? '' : 's'}</button>`;
       }
-      if (soNoBanco.length) {
-        html += `<div style="margin-top:10px;font-size:10.5px;font-weight:700;color:var(--texto-tenue);text-transform:uppercase;letter-spacing:.4px;">Só no banco</div>`
-          + soNoBanco.map(b => `<div class="linha-subtotal" style="cursor:default;align-items:center;margin-bottom:4px;gap:8px;">
+      const linhaBanco = (b, botoes) => `<div class="linha-subtotal" style="cursor:default;align-items:center;margin-bottom:4px;gap:8px;">
               <span style="min-width:0;">${esc(b.desc)} <span style="color:var(--texto-tenue);">${b.data.slice(8, 10)}/${b.data.slice(5, 7)}</span></span>
               <span style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
                 <strong style="color:${b.valor < 0 ? 'var(--verde)' : 'var(--texto-forte)'};">${b.valor < 0 ? '− ' : ''}${fmtOculto(Math.abs(b.valor))}</strong>
-                <button type="button" class="btn-mini" style="padding:1px 8px;" data-lancar-banco="${esc(b.id)}">lançar</button>
-              </span></div>`).join('');
+                ${botoes}
+              </span></div>`;
+      if (pendentesBanco.length) {
+        html += `<div style="margin-top:10px;font-size:10.5px;font-weight:700;color:var(--texto-tenue);text-transform:uppercase;letter-spacing:.4px;">Só no banco</div>`
+          + pendentesBanco.map(b => linhaBanco(b,
+            `<button type="button" class="btn-mini" style="padding:1px 8px;" data-lancar-banco="${esc(b.id)}">lançar</button>`
+            + `<button type="button" class="btn-mini" style="padding:1px 8px;" data-nao-incluir="${esc(b.id)}" title="Não lançar esta linha">não incluir</button>`)).join('');
       }
+      if (deixadas.length) {
+        html += `<div style="margin-top:10px;font-size:10.5px;font-weight:700;color:var(--texto-tenue);text-transform:uppercase;letter-spacing:.4px;">Você decidiu não incluir</div>`
+          + deixadas.map(b => linhaBanco(b, `<button type="button" class="btn-mini" style="padding:1px 8px;" data-voltar-banco="${esc(b.id)}">voltar</button>`)).join('');
+      }
+      html += `<div style="margin-top:8px;font-size:10.5px;color:var(--texto-tenue);">O arquivo fica guardado nesta fatura. `
+        + `<button type="button" class="btn-mini" style="padding:1px 8px;" onclick="tirarArquivoConciliacao()">tirar o arquivo</button></div>`;
       box.innerHTML = html + '</div>';
       box.querySelectorAll('[data-lancar-banco]').forEach(bt => { bt.onclick = () => lancarItemSoNoBanco(bt.dataset.lancarBanco); });
+      box.querySelectorAll('[data-nao-incluir]').forEach(bt => { bt.onclick = () => naoIncluirLinhaBanco(bt.dataset.naoIncluir, true); });
+      box.querySelectorAll('[data-voltar-banco]').forEach(bt => { bt.onclick = () => naoIncluirLinhaBanco(bt.dataset.voltarBanco, false); });
+    }
+
+    function naoIncluirLinhaBanco(idBanco, deixar) {
+      const cc = conciliacaoAtual;
+      const b = cc && cc.banco.find(x => x.id === idBanco);
+      if (!b) return;
+      const reg = registroConciliacao(cc.chave);
+      const k = chaveLinhaBanco(b);
+      reg.naoIncluir = (reg.naoIncluir || []).filter(x => x !== k);
+      if (deixar) reg.naoIncluir.push(k);
+      if (!reg.naoIncluir.length) delete reg.naoIncluir;
+      salvarConciliacoes();
+      renderizarConciliacao();
+    }
+
+    function tirarArquivoConciliacao() {
+      const cc = conciliacaoAtual;
+      if (!cc) return;
+      if (!confirm('Tirar o arquivo do banco desta fatura? O que você marcou como conferido continua marcado.')) return;
+      const reg = registroConciliacao(cc.chave);
+      delete reg.arquivo;
+      delete reg.naoIncluir;
+      cc.banco = []; cc.pares = {}; cc.soNoBanco = []; cc.origem = ''; cc.marcadosDoPdf = 0;
+      salvarConciliacoes();
+      renderizarConciliacao();
     }
 
     function aplicarSugestoesConciliacao() {
@@ -17952,7 +18078,14 @@
       cc.itemData = b.data || null;
       document.getElementById('notaItemDoBanco').textContent = `Entra na fatura de ${NOMES_MESES[cc.mes].toLowerCase()} do ${cc.conta}`
         + (b.data ? ` (data do banco: ${b.data.split('-').reverse().join('/')})` : '') + ', já marcado como conferido.'
-        + (tipoItemDoBanco === 'estorno' ? ' Estorno abate a fatura e não entra no saldo da conta.' : '');
+        + (tipoItemDoBanco === 'estorno' ? ' Estorno abate a fatura e não entra no saldo da conta.' : '')
+        + (() => {
+          const ef = efeitoNaDiferencaDaFatura(cc.chave, 0);
+          if (!ef) return '';
+          return ef.como === 'ajuste'
+            ? ` Esta fatura foi fechada com um ajuste de ${fmtVal(Math.abs(ef.antes))}: o que você lançar aqui sai dele.`
+            : ` A diferença desta fatura (${fmtVal(Math.abs(ef.antes))}) foi pra fatura seguinte: o que você lançar aqui sai dela.`;
+        })();
       document.getElementById('formItemDoBanco').classList.remove('escondido');
     }
 
@@ -17981,18 +18114,10 @@
       if (!desc) { avisar('semDescricao'); return; }
       if (!(valor > 0)) { avisar('valorInvalido'); return; }
       const estorno = tipoItemDoBanco === 'estorno';
-      const { data, nota } = dataDentroDaFatura(cc, cc.itemData);
-      const id = novoIdLancamento();
-      lancamentos.unshift({
-        id, tipo: estorno ? 'receita' : 'despesa', descricao: desc, conta: cc.conta,
-        formaModo: 'Crédito à Vista', numParcelas: '1',
-        categoria: document.getElementById('itemBancoCategoria').value || (estorno ? '' : categoriaPadrao()),
-        observacao: (estorno ? 'Estorno lançado na conciliação da fatura.' : 'Lançado na conciliação da fatura: estava no banco e não no app.') + nota,
-        data, valor: textoCentavos(valor),
-        grupoViagemId: '', grupoViagemNome: '',
-        emprestimoPara: '', emprestimoVence: '', emprestimoQuitado: false
-      });
-      registroConciliacao(cc.chave).ok.push('l:' + id);
+      const origem = cc.itemOrigem ? cc.banco.find(x => x.id === cc.itemOrigem) : null;
+      const id = lancarLinhaNaFatura(cc, { desc, valor, estorno, dataBanco: cc.itemData,
+        categoria: document.getElementById('itemBancoCategoria').value,
+        chaveLinha: origem ? chaveLinhaBanco(origem) : '' });
       // a linha do arquivo que virou lançamento deixa de ser "só no banco"
       if (cc.itemOrigem) {
         const b = cc.banco.find(x => x.id === cc.itemOrigem);
@@ -18004,6 +18129,240 @@
       salvarLocalStorage();
       document.getElementById('formItemDoBanco').classList.add('escondido');
       atualizarTudo();
+    }
+
+
+    /* LANÇAR O QUE ESTAVA SÓ NO BANCO, DENTRO DA FATURA
+       Usado pela conciliação e pelo resumo do fechamento. Já entra marcado
+       como conferido. Se a fatura já foi fechada com a diferença num ajuste
+       (ou levada pra fatura seguinte), o que é lançado agora SAI dela: o
+       ajuste diminui no mesmo valor, e a fatura continua igual à do banco,
+       em vez de contar a compra duas vezes. */
+    function lancarLinhaNaFatura(fat, d) {
+      const { data, nota } = dataDentroDaFatura(fat, d.dataBanco);
+      const id = novoIdLancamento();
+      const l = {
+        id, tipo: d.estorno ? 'receita' : 'despesa', descricao: d.desc, conta: fat.conta,
+        formaModo: 'Crédito à Vista', numParcelas: '1',
+        categoria: d.categoria || (d.estorno ? '' : categoriaPadrao()),
+        observacao: (d.estorno ? 'Estorno lançado na conciliação da fatura.' : 'Lançado na conciliação da fatura: estava no banco e não no app.') + nota,
+        data, valor: textoCentavos(d.valor),
+        grupoViagemId: '', grupoViagemNome: '',
+        emprestimoPara: '', emprestimoVence: '', emprestimoQuitado: false
+      };
+      if (d.chaveLinha) l.origemBanco = d.chaveLinha;
+      lancamentos.unshift(l);
+      const chave = chaveFatura(fat.conta, fat.mes, fat.ano);
+      registroConciliacao(chave).ok.push('l:' + id);
+      reacomodarDiferencaDaFatura(chave, d.estorno ? -d.valor : d.valor);
+      return id;
+    }
+
+    // Quanto do ajuste (ou da diferença levada) sai quando `vSinal` é lançado:
+    // compra positiva, estorno negativo. Devolve o texto pra avisar antes.
+    function efeitoNaDiferencaDaFatura(chave, vSinal) {
+      const pg = faturasPagas[chave];
+      const d = pg && pg.diferenca;
+      if (!d || !['ajuste', 'proxima'].includes(d.como)) return null;
+      const r2 = v => Math.round(v * 100) / 100;
+      const antes = r2(Number(d.valor) || 0);
+      const depois = r2(antes - vSinal);
+      return { como: d.como, antes, depois };
+    }
+
+    function reacomodarDiferencaDaFatura(chave, vSinal) {
+      const ef = efeitoNaDiferencaDaFatura(chave, vSinal);
+      if (!ef) return;
+      const d = faturasPagas[chave].diferenca;
+      d.valor = ef.depois;
+      if (ef.como === 'ajuste' && d.ajusteId) {
+        const aj = lancamentos.find(l => l.id === d.ajusteId);
+        if (aj) {
+          if (Math.abs(ef.depois) < 0.005) {
+            lancamentos = lancamentos.filter(l => l !== aj);
+            delete d.ajusteId;
+          } else {
+            aj.tipo = ef.depois > 0 ? 'despesa' : 'receita';
+            aj.descricao = ef.depois > 0 ? 'Ajuste de fatura — não identificado' : 'Ajuste de fatura — estorno';
+            aj.valor = textoCentavos(Math.abs(ef.depois));
+          }
+        }
+      }
+      salvarFaturasPagas();
+    }
+
+    /* DE ONDE VEIO A DIFERENÇA
+       Com o arquivo do banco guardado na conciliação, o mesmo motor
+       (casarLinhasDoBanco) diz o que sobrou dos dois lados:
+         · cobrado no banco, não lançado no app — linhas sem par, tirando as
+           que você decidiu "não incluir";
+         · lançado no app, não veio na fatura — lançamentos sem par e não
+           conferidos (o gasto fixo ganha o aviso da assinatura).
+       Sem arquivo, não há blocos: não dá pra saber o que o banco tem. */
+    function blocosDaFatura(conta, mes, ano) {
+      const chave = chaveFatura(conta, mes, ano);
+      const reg = conciliacoes[chave];
+      const arq = reg && reg.arquivo;
+      if (!arq || !Array.isArray(arq.linhas) || !arq.linhas.length) return null;
+      const linhas = arq.linhas.map((l, k) => Object.assign({}, l, { id: 'b' + k }));
+      // o ajuste de fatura não é compra: se entrasse, casaria com a linha do
+      // banco de mesmo valor e esconderia de onde a diferença veio
+      const itens = itensDaConciliacao(conta, mes, ano).filter(i => !(i.lanc && i.lanc.ajusteFatura));
+      const { pares, soNoBanco } = casarLinhasDoBanco(itens, linhas);
+      const naoIncluir = new Set(reg.naoIncluir || []);
+      const ok = new Set(reg.ok || []);
+      const r2 = v => Math.round(v * 100) / 100;
+      const banco = soNoBanco.filter(b => !naoIncluir.has(chaveLinhaBanco(b)))
+        .map(b => ({ chave: chaveLinhaBanco(b), data: b.data, desc: b.desc, valor: r2(b.valor) }));
+      const app = itens.filter(i => i.lanc && !pares[i.chave] && !ok.has(i.chave))
+        .map(i => ({ id: i.lanc.id, data: i.data, desc: i.desc, valor: r2(i.valor), fixo: !!i.lanc.fixoId }));
+      const aproximados = itens.filter(i => pares[i.chave] && pares[i.chave].tipo === 'aproximado')
+        .map(i => ({ desc: i.desc, app: r2(i.valor), banco: r2(pares[i.chave].valor) }));
+      return { origem: arq.origem || 'csv', soNoBanco: banco, soNoApp: app, aproximados };
+    }
+
+    function rotuloOrigemArquivo(origem) {
+      return origem === 'pdf' ? 'da fatura em PDF' : origem === 'ofx' ? 'do arquivo OFX' : 'do arquivo CSV';
+    }
+
+    /* Os dois blocos em HTML. `acoes`: o resumo guardado ganha o "lançar" em
+       cada linha do banco (e mostra o que já foi lançado); no fechamento é
+       só leitura — ali nada é lançado. */
+    function htmlBlocosDiferenca(b, acoes) {
+      const dm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+      const sinal = v => (v < -0.004 ? '− ' : '') + fmtOculto(Math.abs(v));
+      const soma = lista => Math.round(lista.reduce((s, x) => s + x.valor, 0) * 100) / 100;
+      const lancado = x => acoes && lancamentos.some(l => l.origemBanco === x.chave);
+      const bloco = (titulo, lista, linha, cls) => {
+        if (!lista.length) return '';
+        // no fechamento, lista grande começa fechada; no resumo, sempre aberta
+        const aberto = acoes || lista.length <= 5 ? ' open' : '';
+        return `<details class="bloco-dif ${cls}"${aberto}>
+          <summary><span>${titulo}</span><span class="qtd">${lista.length} ${lista.length === 1 ? 'item' : 'itens'} · <strong>${sinal(soma(lista))}</strong></span></summary>
+          ${lista.map(linha).join('')}
+        </details>`;
+      };
+      let html = bloco('Cobrado no banco, não lançado no app', b.soNoBanco, (x, k) => {
+        const feito = lancado(x);
+        return `<div class="linha-dif${feito ? ' feito' : ''}">
+          <div class="info"><strong>${esc(x.desc)}</strong><span>${dm(x.data)}${x.valor < 0 ? ' · crédito do banco' : ''}${feito ? ' · ✓ lançado' : ''}</span></div>
+          <span class="${x.valor < 0 ? 'valor-receita' : 'valor-despesa'}">${sinal(x.valor)}</span>
+          ${acoes && !feito ? `<button type="button" class="btn-mini" style="padding:2px 9px;" data-lancar-bloco="${k}">lançar</button>` : ''}
+        </div>${acoes ? `<div id="formBloco${k}"></div>` : ''}`;
+      }, 'banco');
+      html += bloco('Lançado no app, não veio na fatura', b.soNoApp, x => {
+        const existe = !acoes || lancamentos.some(l => String(l.id) === String(x.id));
+        return `<div class="linha-dif${existe ? '' : ' feito'}">
+          <div class="info"><strong>${esc(x.desc)}</strong><span>${dm(x.data)}${existe ? '' : ' · apagado depois'}</span>
+            ${x.fixo && existe ? '<span class="aviso">Essa cobrança não veio este mês — confira se a assinatura acabou.</span>' : ''}</div>
+          <span class="${x.valor < 0 ? 'valor-receita' : 'valor-despesa'}">${sinal(x.valor)}</span>
+        </div>`;
+      }, 'app');
+      if (b.aproximados && b.aproximados.length) {
+        html += `<p class="nota-dif">E ${b.aproximados.length === 1 ? '1 item com valor diferente' : b.aproximados.length + ' itens com valor diferente'}: `
+          + b.aproximados.map(a => `${esc(a.desc)} (${fmtOculto(a.app)} aqui, ${fmtOculto(a.banco)} no banco)`).join('; ') + '.</p>';
+      }
+      return html;
+    }
+
+    function blocosTemItens(b) {
+      return !!b && (b.soNoBanco.length || b.soNoApp.length || (b.aproximados || []).length);
+    }
+
+    // No fechamento (janela de pagar a fatura): os blocos de agora, só leitura
+    function renderizarBlocosNoFechamento(c) {
+      const box = document.getElementById('blocosFechamentoFatura');
+      const f = faturaEmPagamento;
+      if (!box || !f) return;
+      if (!c || c.erro || !c.fecha) { box.innerHTML = ''; return; }
+      const b = blocosDaFatura(f.conta, f.mes, f.ano);
+      if (!blocosTemItens(b)) {
+        box.innerHTML = Math.abs(c.dif || 0) >= 0.01 && !b
+          ? `<p class="nota-dif" style="margin:-4px 0 12px;">Pra ver item por item de onde vem a diferença, importe a fatura do banco (PDF, CSV ou OFX) na conciliação antes de fechar.</p>`
+          : '';
+        return;
+      }
+      box.innerHTML = `<div class="titulo-dif">De onde vem a diferença <span>· ${rotuloOrigemArquivo(b.origem)}</span></div>`
+        + htmlBlocosDiferenca(b, false)
+        + `<p class="nota-dif">Isto fica guardado no fechamento desta fatura. Dá pra lançar o que estava só no banco depois, direto desse resumo.</p>`;
+    }
+
+    // O resumo guardado no fechamento, aberto pelo card da fatura
+    let blocosAbertos = null;
+
+    function abrirBlocosFatura(conta, mes, ano) {
+      const chave = chaveFatura(conta, mes, ano);
+      const pg = faturasPagas[chave];
+      if (!pg || !pg.blocos) return;
+      blocosAbertos = { conta, mes, ano, chave };
+      document.getElementById('tituloBlocosFatura').textContent = 'Diferença · ' + conta + ' · ' + NOMES_MESES[mes].toLowerCase();
+      renderizarBlocosFatura();
+      document.getElementById('modalBlocosFatura').classList.remove('escondido');
+    }
+
+    function fecharBlocosFatura() {
+      fecharModal('modalBlocosFatura');
+      blocosAbertos = null;
+      atualizarTudo();
+    }
+
+    function renderizarBlocosFatura() {
+      const ab = blocosAbertos;
+      const pg = ab && faturasPagas[ab.chave];
+      if (!pg || !pg.blocos) return;
+      const b = pg.blocos;
+      const quando = b.em ? b.em.split('-').reverse().join('/') : '';
+      const d = pg.diferenca;
+      const destino = !d ? '' : d.como === 'ajuste' ? 'A diferença foi pra um ajuste; o que você lançar daqui sai dele.'
+        : d.como === 'proxima' ? 'A diferença foi pra fatura seguinte; o que você lançar daqui sai dela.'
+        : 'A diferença ficou a conciliar: cada item lançado daqui desconta dela.';
+      document.getElementById('introBlocosFatura').textContent =
+        `Guardado no fechamento${quando ? ' de ' + quando : ''}, a partir ${rotuloOrigemArquivo(b.origem)}. ${destino}`;
+      const box = document.getElementById('corpoBlocosFatura');
+      box.innerHTML = htmlBlocosDiferenca(b, true);
+      box.querySelectorAll('[data-lancar-bloco]').forEach(bt => { bt.onclick = () => abrirLancarDoBloco(+bt.dataset.lancarBloco); });
+    }
+
+    // "lançar" no resumo: a linha vira um formulário curto ali mesmo
+    function abrirLancarDoBloco(k) {
+      const ab = blocosAbertos;
+      const pg = ab && faturasPagas[ab.chave];
+      const x = pg && pg.blocos && pg.blocos.soNoBanco[k];
+      if (!x) return;
+      document.querySelectorAll('#corpoBlocosFatura [id^="formBloco"]').forEach(el => { el.innerHTML = ''; });
+      const estorno = x.valor < 0;
+      const ef = efeitoNaDiferencaDaFatura(ab.chave, x.valor);
+      const nota = !ef ? '' : ef.como === 'ajuste'
+        ? (Math.abs(ef.depois) < 0.005 ? `O ajuste de ${fmtVal(Math.abs(ef.antes))} desta fatura deixa de existir: a compra explica ele inteiro.`
+          : `O ajuste desta fatura passa de ${fmtVal(Math.abs(ef.antes))} pra ${fmtVal(Math.abs(ef.depois))}.`)
+        : `A diferença levada pra fatura seguinte passa de ${fmtVal(Math.abs(ef.antes))} pra ${fmtVal(Math.abs(ef.depois))}.`;
+      const cats = (estorno ? '<option value="">sem categoria (só abate a fatura)</option>' : '')
+        + obterCategoriasDespesas().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('formBloco' + k).innerHTML = `<div class="editor-linha-pdf">
+        <div class="form-group"><label for="blocoDesc">Descrição</label><input type="text" id="blocoDesc" value="${esc(x.desc)}"></div>
+        <div class="form-group"><label for="blocoCategoria">Categoria</label><select id="blocoCategoria">${cats}</select></div>
+        <p style="font-size:10.5px;color:var(--texto-tenue);line-height:1.4;margin:-4px 0 8px;">${estorno ? 'Estorno' : 'Compra'} de ${fmtVal(Math.abs(x.valor))} na fatura de ${NOMES_MESES[ab.mes].toLowerCase()} do ${esc(ab.conta)}, já conferido. ${nota}</p>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-cancelar" style="flex:1;margin:0;padding:8px;" onclick="document.getElementById('formBloco${k}').innerHTML=''">Cancelar</button>
+          <button type="button" class="btn-salvar" style="flex:1;margin:0;padding:8px;" onclick="confirmarLancarDoBloco(${k})">Lançar</button>
+        </div>
+      </div>`;
+      document.getElementById('blocoCategoria').value = estorno ? '' : categoriaPadrao();
+    }
+
+    function confirmarLancarDoBloco(k) {
+      const ab = blocosAbertos;
+      const pg = ab && faturasPagas[ab.chave];
+      const x = pg && pg.blocos && pg.blocos.soNoBanco[k];
+      if (!x) return;
+      const desc = document.getElementById('blocoDesc').value.trim();
+      if (!desc) { avisar('semDescricao'); return; }
+      if (lancamentos.some(l => l.origemBanco === x.chave)) { renderizarBlocosFatura(); return; }
+      lancarLinhaNaFatura(ab, { desc, valor: Math.abs(x.valor), estorno: x.valor < 0, dataBanco: x.data,
+        categoria: document.getElementById('blocoCategoria').value, chaveLinha: x.chave });
+      salvarConciliacoes();
+      salvarLocalStorage();
+      renderizarBlocosFatura();
     }
 
     /* LEMBRETE DE COBRANÇA
@@ -19107,6 +19466,11 @@
         grupo.classList.add('escondido');
         document.getElementById('formaFixo').value = 'À Vista / Débito';
       }
+      // a dica diz o fechamento DESTE cartão (antes era sempre "dia 3")
+      const fecha = diasDoCartao(conta).fecha;
+      document.getElementById('dicaFechamentoFixo').textContent = contaTemCredito(conta)
+        ? `Todo mês, no dia do vencimento, esse gasto entra sozinho nos seus lançamentos. No ${conta}, ele cai na fatura conforme o fechamento (dia ${fecha}): gasto até o dia ${fecha} entra na fatura do próprio mês; depois do dia ${fecha}, na do mês seguinte.`
+        : 'Todo mês, no dia do vencimento, esse gasto entra sozinho nos seus lançamentos.';
     }
 
     function salvarFixoModal(e) {
@@ -19476,33 +19840,23 @@
 
     /* PRAZO PRA PESSOA TE REEMBOLSAR NUM GASTO FIXO
 
-       Antes era só "dia 10 do mês do gasto", e isso quebrava de duas formas:
+       O PRÓXIMO dia da cobrança depois do gasto, no cartão ou fora dele:
+       · gasto até o dia da cobrança -> no mesmo mês (Gympass de 02/12, prazo 10/12);
+       · gasto depois dele           -> no mês seguinte (Gympass de 26/11, prazo 10/12).
 
-       1. Gasto do dia 15 com prazo dia 10 nascia VENCIDO — cobrança que aparece
-          em atraso antes mesmo de existir.
-       2. No cartão de crédito o dinheiro não sai no dia da compra: sai quando a
-          fatura é paga. O Gympass de 15/08 entra na fatura que vence em setembro,
-          então quem tem que pagar até o dia 10 tem que pagar em SETEMBRO, não em
-          agosto. Cobrar antes é cobrar por um dinheiro que ainda nem saiu.
+       Assim nenhum prazo nasce vencido (o gasto do dia 15 com prazo dia 10 vai
+       pro dia 10 do mês seguinte), e é assim que as pessoas pagam de verdade.
 
-       Agora o prazo acompanha de onde o dinheiro sai:
-       · no crédito  -> dia da cobrança no mês em que a FATURA vence;
-       · nos outros  -> dia da cobrança no mês do gasto, e se esse dia já passou
-                        naquele mês, vai pro mês seguinte. */
+       Antes, no cartão, o prazo seguia o mês em que a FATURA vencia. Com o
+       cartão fechando dia 1, o gasto do dia 2 caía na fatura do mês seguinte
+       e a cobrança ia pro dia 10 do outro mês: num mês inteiro a pessoa sumia
+       do quadro de Empréstimos, enquanto a do gasto do dia 26 aparecia.
+       Decidido em 11/12/2026: vale o mês do gasto, que é como se paga. */
     function venceEmprestimoFixo(f, chaveMes) {
       if (!f.emprestimoPara) return '';
       const dia = Math.min(Math.max(parseInt(f.diaCobranca, 10) || 10, 1), 28);
       const diaStr = String(dia).padStart(2, '0');
       const diaGasto = Math.min(Math.max(parseInt(f.diaVencimento, 10) || 1, 1), 28);
-      const conta = f.conta || primeiraConta();
-      const forma = formaModoDoFixo(f);
-
-      if (eCredito(forma)) {
-        const dataGasto = chaveMes + '-' + String(diaGasto).padStart(2, '0');
-        const fat = getMesFatura(dataGasto, forma, conta);
-        return chaveMesAno(fat.ano, fat.mes) + '-' + diaStr;
-      }
-
       if (dia >= diaGasto) return chaveMes + '-' + diaStr;
       return somarMeses(chaveMes + '-' + diaStr, 1);
     }
@@ -23083,13 +23437,19 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.05-1';
+    const APP_VERSION = '2026.12.11-1';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.11-1', data: '11/12/2026', itens: [
+        'Gasto fixo com reembolso no cartão: a cobrança agora vence no próximo dia de cobrança depois do gasto, como fora do cartão. A academia do dia 2 com prazo dia 10 vence dia 10 do mesmo mês (antes, com o cartão fechando dia 1, ia pro dia 10 do mês seguinte e a pessoa sumia por um mês do quadro de Empréstimos). As cobranças que você não adiou na mão foram refeitas por essa regra. No cartão, a cobrança só entra no quadro a partir do dia do gasto.',
+        'Fechamento da fatura com "de onde veio a diferença": com o arquivo do banco (PDF, CSV ou OFX) na conciliação, a janela de pagar mostra dois blocos, "Cobrado no banco, não lançado no app" e "Lançado no app, não veio na fatura" (no gasto fixo, com o aviso pra conferir se a assinatura acabou). Eles ficam guardados no fechamento: no card da fatura, "📋 De onde veio a diferença · ver" abre o resumo, e cada linha do banco tem o seu "lançar". Se a diferença tinha virado ajuste, o ajuste diminui no mesmo valor.',
+        'Conciliação: o arquivo do banco fica guardado na fatura (reabrir não pede de novo; "tirar o arquivo" apaga), e cada linha "Só no banco" ganhou o "não incluir", pra compra que você decidiu não lançar. Ela não volta como pendência no fechamento.',
+        'Cadastro de gasto fixo: a dica diz o dia de fechamento do cartão escolhido (antes dizia sempre "dia 3").'
+      ] },
       { versao: '2026.12.05-1', data: '05/12/2026', itens: [
         'Conciliação com a fatura do Itaú em PDF: na conciliação, "Importar PDF/CSV/OFX" agora aceita o PDF da fatura do cartão Itaú (o que você baixa no app ou no site do banco). O PDF é lido aqui no celular, sem internet e sem mandar a fatura pra lugar nenhum.',
         'Antes de usar, uma tela de revisão mostra cada linha lida (data, descrição e valor) e compara a soma com o "Total desta fatura" do PDF: bateu, aparece ✓; não bateu, mostra quanto falta ou sobra. Toque numa linha pra corrigir, use o × pra tirar e "+ linha que faltou" pra pôr. O pagamento da fatura anterior e as parcelas das próximas faturas ficam de fora, como no banco.',

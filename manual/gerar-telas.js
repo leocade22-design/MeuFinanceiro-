@@ -438,6 +438,61 @@ fs.mkdirSync(OUT, { recursive: true });
     await page.waitForTimeout(300);
     await tiro('conciliacao_pdf_editar', '#modalRevisaoPdf .modal-content');
     await page.evaluate(() => { fecharRevisaoPdf(); fecharConciliacaoFatura(); });
+
+    // 23c) de onde veio a diferença: alguns gastos da fatura fictícia lançados
+    // no app, o PDF usado, uma linha "não incluir", o fechamento com os dois
+    // blocos e o resumo guardado. Tudo isso é desfeito no fim, pra não mexer
+    // nas telas seguintes.
+    const antesDoCenario = await page.evaluate(() => JSON.stringify({ l: lancamentos.length, c: Object.keys(conciliacoes), f: Object.keys(faturasPagas) }));
+    await page.evaluate(() => {
+      const L = (descricao, valor, data, extra) => lancamentos.push(Object.assign({ id: novoIdLancamento(), tipo: 'despesa', descricao, valor, data,
+        conta: 'Itaú', formaModo: 'Crédito à Vista', numParcelas: '1', categoria: 'Outros', manualDemo: true }, extra || {}));
+      L('Mercado', '300,00', '2026-09-05', { categoria: 'Alimentação' });
+      L('Farmácia', '54,95', '2026-09-08', { categoria: 'Saúde' });
+      L('Presente', '66,66', '2026-09-12');
+      L('Uber', '18,00', '2026-09-30', { categoria: 'Transporte' });
+      L('Streaming', '57,80', '2026-09-15', { categoria: 'Lazer', fixoId: 'fxManualDemo', formaModo: 'Crédito Parcelado' });
+      abrirConciliacaoFatura('Itaú', 9, 2026);
+    });
+    await page.setInputFiles('#arquivoConciliacao', arqPdf);
+    await page.waitForFunction(() => !!revisaoPdf, null, { timeout: 30000 });
+    await page.click('#btnUsarRevisaoPdf');
+    await page.evaluate(() => {
+      const b = conciliacaoAtual.soNoBanco.find(x => /ESTORNO TARIFA/.test(x.desc));
+      if (b) naoIncluirLinhaBanco(b.id, true);
+      fecharConciliacaoFatura();
+      abrirPagarFatura('Itaú', 9, 2026);
+      document.getElementById('faturaValorCobrado').value = 'R$ 945,84';
+      document.getElementById('faturaDataPagamento').value = '2026-10-10';
+      previewAjusteFatura();
+      document.querySelector('input[name="comoDiferencaFatura"][value="ajuste"]').checked = true;
+      previewAjusteFatura();
+      document.querySelector('#blocosFechamentoFatura details').open = false;
+    });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => document.getElementById('blocosFechamentoFatura').scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => { const m = document.querySelector('#modalPagarFatura .modal-content'); m.scrollTop = Math.max(0, m.scrollTop - 60); });
+    await page.waitForTimeout(200);
+    await tiro('fechamento_blocos', '#modalPagarFatura .modal-content');
+    await page.evaluate(() => {
+      confirmarPagarFatura();
+      abrirBlocosFatura('Itaú', 9, 2026);
+      const k = faturasPagas[chaveFatura('Itaú', 9, 2026)].blocos.soNoBanco.findIndex(x => /ASSINATURA/.test(x.desc));
+      abrirLancarDoBloco(k);
+      document.getElementById('blocoCategoria').value = 'Lazer';
+    });
+    await page.waitForTimeout(300);
+    await tiro('diferenca_resumo', '#modalBlocosFatura .modal-content');
+    await page.evaluate(antes => {
+      const a = JSON.parse(antes);
+      fecharModal('modalBlocosFatura'); blocosAbertos = null;
+      const dif = (faturasPagas[chaveFatura('Itaú', 9, 2026)] || {}).diferenca || {};
+      lancamentos = lancamentos.filter(l => !l.manualDemo && l.id !== dif.ajusteId);
+      Object.keys(conciliacoes).forEach(k => { if (!a.c.includes(k)) delete conciliacoes[k]; });
+      Object.keys(faturasPagas).forEach(k => { if (!a.f.includes(k)) delete faturasPagas[k]; });
+      salvarLocalStorage(); salvarConciliacoes(); salvarFaturasPagas();
+      atualizarTudo();
+    }, antesDoCenario);
   }
   await secao('pagamentoFatura', false);
 

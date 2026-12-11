@@ -165,9 +165,14 @@ iniciar('05 · empréstimos', async t => {
     // gasto que já aconteceu (dia 1º deste mês) com prazo longe: era o caso do Bernardo
     lancamentos.push(Object.assign({}, base, { id: novoIdLancamento(), descricao: 'Gympass B', valor: '189,90', data: __mes(0, 1), fixoId: 'fxB',
       emprestimoPara: 'Bernardo', emprestimoVence: __dia(20), emprestimoQuitado: false }));
-    // gasto que ainda vai acontecer, com prazo perto: entra, como o do Emir sempre entrou
-    lancamentos.push(Object.assign({}, base, { id: novoIdLancamento(), descricao: 'Gympass E', valor: '115,90', data: __dia(2), fixoId: 'fxE',
+    // gasto de hoje, com prazo perto: entra
+    lancamentos.push(Object.assign({}, base, { id: novoIdLancamento(), descricao: 'Gympass E', valor: '115,90', data: __dia(0), fixoId: 'fxE',
       emprestimoPara: 'Emir', emprestimoVence: __dia(8), emprestimoQuitado: false }));
+    // no cartão, gasto que ainda vai acontecer não entra, nem com o prazo perto
+    // (11/12/2026: o prazo passou a ser o dia 10 do mês do gasto, e o Gympass
+    // de 02/12 entraria em 30/11, antes de existir)
+    lancamentos.push(Object.assign({}, base, { id: novoIdLancamento(), descricao: 'Gympass A', valor: '99,90', data: __dia(2), fixoId: 'fxA',
+      emprestimoPara: 'Sam', emprestimoVence: __dia(8), emprestimoQuitado: false }));
     // dívida em 3 parcelas, a primeira vencida anteontem
     lancamentos.push({ id: novoIdLancamento(), tipo: 'despesa', descricao: 'Celular', valor: '300,00', data: __dia(-40), conta: 'Itaú', formaModo: 'Pix', categoria: 'Outros',
       emprestimoPara: 'Bia', emprestimoVence: __dia(-2), emprestimoQuitado: false,
@@ -178,10 +183,11 @@ iniciar('05 · empréstimos', async t => {
     // adiar a do Emir (botão de adiar) tira ela da lista: o prazo da cobrança manda
     deslocarVencimentoCompra('fixo:fxE', 1);
     const emirDepois = cobrancasAbertas().some(c => c.nome === 'Emir');
-    return { bernardo: nomes.includes('Bernardo'), emir: nomes.includes('Emir'), vencidasBia, emirDepois };
+    return { bernardo: nomes.includes('Bernardo'), emir: nomes.includes('Emir'), sam: nomes.includes('Sam'), vencidasBia, emirDepois };
   });
   t.ok(!recorrente.bernardo, 'gasto recorrente com prazo daqui a 20 dias não aparece, mesmo com o gasto já feito');
-  t.ok(recorrente.emir, 'com prazo daqui a 8 dias aparece, mesmo antes do gasto acontecer');
+  t.ok(recorrente.emir, 'com prazo daqui a 8 dias e o gasto já feito (hoje), aparece');
+  t.ok(!recorrente.sam, 'no cartão, com o prazo perto mas o gasto só daqui a 2 dias, ainda não aparece');
   t.ok(!recorrente.emirDepois, 'adiar um mês tira da lista: a lista lê o mesmo prazo que o botão move');
   t.ok(recorrente.vencidasBia === 1, 'dívida em 3 parcelas com a primeira vencida: conta 1 vencida no badge, não 3');
 
