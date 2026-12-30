@@ -99,7 +99,7 @@ iniciar('19 · ajustes da rodada 2 e agente de cobrança', async t => {
     return { faturas, graficos, botoes, velhos: !!document.getElementById('corpo-ordemFaturas') || !!document.getElementById('corpo-ordemGraficos'),
       cards: [...document.querySelectorAll('#abaConfig > .card h3, #abaConfig .titulo-pref')].filter(h => /Ordem dos cards|Cards da aba/.test(h.textContent)).length };
   });
-  t.ok(ordemCards.cards === 1 && !ordemCards.velhos && ordemCards.botoes.join('|') === 'Faturas|Gráficos', 'uma seção "Ordem dos cards" só, com o seletor Faturas | Gráficos no topo');
+  t.ok(ordemCards.cards === 1 && !ordemCards.velhos && ordemCards.botoes.join('|') === 'Faturas|Gráficos|Investim.', 'uma seção "Ordem dos cards" só, com o seletor Faturas | Gráficos | Investim. no topo');
   t.ok(ordemCards.faturas.slice(0, 5).join(',') === 'grupos,fixos,emprestimos,pagamentoFatura,lancamentosMes' && ordemCards.graficos.slice(0, 2).join(',') === 'metas,indicadores',
     'a ordem que já estava salva em cada aba continua a mesma');
 

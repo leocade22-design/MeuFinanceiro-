@@ -32,7 +32,8 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
   });
   t.ok(estrutura.velhos.length === 0, 'os cards antigos (Letra/modo, Aparência, Sons, Ordem dos cards) não existem mais como card');
   t.ok(estrutura.antes === 'Contatos de cobrança', 'Preferências fica onde estava o primeiro deles, logo depois de Contatos de cobrança');
-  t.ok(estrutura.secoes.join(' | ') === 'Aparência | Acessibilidade | Sons | Ordem dos cards', 'quatro seções, na ordem: ' + estrutura.secoes.join(' | '));
+  // (30/12/2026: entrou "Local dos lançamentos", a chave da busca do nome do lugar)
+  t.ok(estrutura.secoes.join(' | ') === 'Aparência | Acessibilidade | Sons | Local dos lançamentos | Ordem dos cards', 'cinco seções, na ordem: ' + estrutura.secoes.join(' | '));
   t.ok(estrutura.dentro && estrutura.fechadas, 'as quatro moram dentro do card e nascem fechadas');
   t.ok(estrutura.cardFechado, 'o card Preferências também nasce fechado: só o título aparece');
   const cardTodo = await p.evaluate(() => {
@@ -118,10 +119,13 @@ iniciar('20 · preferências, grupos com pessoas e viagem', async t => {
     const n = document.querySelectorAll('#seletorAbaOrdem button').length;
     botao('Gráficos').click();
     const graf = lista();
+    botao('Investim.').click();
+    const inv = lista();
     botao('Faturas').click();
-    return { graf, fat: lista(), n };
+    return { graf, inv, fat: lista(), n };
   });
-  t.ok(ordem.n === 2 && /metas/.test(ordem.graf) && /grupos/.test(ordem.fat), 'o seletor Faturas | Gráficos troca a lista de cards');
+  t.ok(ordem.n === 3 && /metas/.test(ordem.graf) && /grupos/.test(ordem.fat) && /desejos/.test(ordem.inv),
+    'o seletor Faturas | Gráficos | Investim. troca a lista de cards');
 
   /* ───────────────────────── JANELA NOVO GRUPO ───────────────────────── */
   p = await t.abrir();

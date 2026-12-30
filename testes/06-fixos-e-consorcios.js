@@ -30,7 +30,8 @@ iniciar('06 · gastos fixos e consórcios', async t => {
     const acad = lancamentos.filter(l => l.fixoId === idAcad).sort((a, b) => a.data.localeCompare(b.data));
     return {
       qtdNet: net.length, primeiro: net[0].data, ultimo: net[net.length - 1].data, esperadoPrimeiro: __mes(0, 12), esperadoUltimo: __mes(12, 12),
-      formaNet: net[0].formaModo, aPagarNet: net.some(l => l.aPagar), aPagarAcad: acad.every(l => l.aPagar), valor: acad[0].valor
+      // o mês que já passou do dia 28 (rodando o teste nos dias 29 a 31) entra pago: é retroativo
+      formaNet: net[0].formaModo, aPagarNet: net.some(l => l.aPagar), aPagarAcad: acad.filter(l => l.data >= obterDataBrasilia()).every(l => l.aPagar), valor: acad[0].valor
     };
   }, { idNet, idAcad });
   t.ok(proj.qtdNet === 13 && proj.primeiro === proj.esperadoPrimeiro && proj.ultimo === proj.esperadoUltimo, 'do mês atual até 12 meses à frente: 13 lançamentos, no dia escolhido');
@@ -40,13 +41,15 @@ iniciar('06 · gastos fixos e consórcios', async t => {
   t.ok(gerarDeNovo === 0, 'rodar o gerador de novo não duplica nada');
 
   t.secao('"PAGUEI": A BAIXA DO BOLETO');
-  const baixa = await p.evaluate(idAcad => {
-    const mes = __chaveMes(0);
+  // nos dias 29 a 31 o dia 28 deste mês já passou (nasce pago): a baixa é testada no mês seguinte
+  const K = await p.evaluate(() => parseInt(obterDataBrasilia().slice(8, 10), 10) > 28 ? 1 : 0);
+  const baixa = await p.evaluate(([idAcad, K]) => {
+    const mes = __chaveMes(K);
     const [a, m] = mes.split('-').map(Number);
     irParaFatura(m - 1, a, true);
     const antes = { saiu: resumoFaturaAtual.saiuDaConta, aPagar: resumoFaturaAtual.aPagarNoMes };
     abrirPagamentoRecorrente(idAcad, mes);
-    document.getElementById('dataPagarRecorrente').value = __mes(0, 2);
+    document.getElementById('dataPagarRecorrente').value = __mes(K, 2);
     document.getElementById('comoPagarRecorrente').value = 'pix';
     document.getElementById('contaPagarRecorrente').value = 'Carteira';
     confirmarPagamentoRecorrente();
@@ -58,9 +61,9 @@ iniciar('06 · gastos fixos e consórcios', async t => {
     abrirPagamentoRecorrente(idAcad, mes);
     desfazerPagamentoRecorrente();
     const l2 = lancamentos.find(x => x.fixoId === idAcad && mesDaParcelaConsorcio(x) === mes);
-    return { antes, depois, pago, esperado: __mes(0, 2),
-      desfeito: { aPagar: !!l2.aPagar, data: l2.data }, esperadoDesfeito: __mes(0, 28) };
-  }, idAcad);
+    return { antes, depois, pago, esperado: __mes(K, 2),
+      desfeito: { aPagar: !!l2.aPagar, data: l2.data }, esperadoDesfeito: __mes(K, 28) };
+  }, [idAcad, K]);
   console.log('   ', JSON.stringify({ antes: baixa.antes, depois: baixa.depois }));
   t.ok(baixa.antes.aPagar === 99.9 && baixa.antes.saiu === 0, 'antes da baixa: R$ 99,90 a pagar, nada saiu da conta');
   t.ok(!baixa.pago.aPagar && baixa.pago.em === baixa.esperado && baixa.pago.forma === 'Pix' && baixa.pago.data === baixa.esperado, 'Paguei: deixa de ser "a pagar", com a data e a forma da baixa (Pix)');

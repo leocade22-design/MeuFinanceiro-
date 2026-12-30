@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <!-- REDE: o app só conversa com ele mesmo. A única exceção é o serviço de
+       mapas da busca de nome do local, chamado só com a chave ligada em
+       Ajustes (ver RedeExterna). Qualquer outra conexão o navegador recusa. -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://nominatim.openstreetmap.org">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <meta name="theme-color" content="#121212">
   <link rel="manifest" href="manifest.json">
@@ -844,7 +848,32 @@
       border:none; background:rgba(0,0,0,.62); color:#fff; font-size:17px; line-height:26px; padding:0; cursor:pointer; }
     .miniatura-foto .tirar-foto::before { content:''; position:absolute; inset:-9px; }
     .botoes-foto { display:flex; gap:8px; }
-    .btn-foto { flex:1; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:13px; }
+    .btn-foto, .btn-local { flex:1; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:13px; }
+    .btn-local:disabled { opacity:.6; cursor:default; }
+    /* Local marcado na janela de observação e na ficha */
+    .info-local { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--texto-forte); margin-bottom:8px; }
+    .info-local .onde { flex:1; min-width:0; }
+    .info-local .onde small { display:block; font-size:10.5px; color:var(--texto-tenue); }
+    .link-mapa { color:var(--azul); font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    /* Metas de poupança (quadradinhos) e desejos */
+    .meta-poup, .desejo { border:1px solid var(--borda); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+    .meta-poup .cab, .desejo .cab { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    .meta-poup .cab strong, .desejo .cab strong { font-size:14px; color:var(--texto-forte); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .meta-poup .cab span, .desejo .cab span { font-size:12px; color:var(--texto-fraco); white-space:nowrap; }
+    .barra-progresso { height:8px; border-radius:6px; background:var(--campo); overflow:hidden; margin:8px 0 6px; }
+    .barra-progresso span { display:block; height:100%; background:var(--verde); border-radius:6px; }
+    .sub-progresso { font-size:11px; color:var(--texto-fraco); line-height:1.45; }
+    .grade-quadradinhos { display:grid; grid-template-columns:repeat(auto-fill, minmax(50px, 1fr)); gap:6px; margin:10px 0 8px; }
+    .quadradinho { aspect-ratio:1; border-radius:9px; border:1px solid var(--borda-forte); background:transparent; color:var(--texto-forte);
+      font-size:11.5px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px; line-height:1.15; }
+    .quadradinho small { font-size:9px; font-weight:500; color:var(--texto-tenue); }
+    .quadradinho.marcado { background:var(--verde); border-color:var(--verde); color:#10240f; }
+    .quadradinho.marcado small { color:#10240f; }
+    .acoes-meta { display:flex; gap:6px; flex-wrap:wrap; }
+    .desejo .linha { display:flex; gap:10px; align-items:center; }
+    .desejo .foto-desejo { width:56px; height:56px; border-radius:10px; object-fit:cover; flex-shrink:0; background:var(--campo);
+      display:flex; align-items:center; justify-content:center; color:var(--texto-tenue); font-size:22px; }
+    .desejo .miolo { flex:1; min-width:0; }
     .btn-foto:disabled { opacity:.45; cursor:default; }
     .icone-tem-foto { display:inline-flex; vertical-align:-1px; margin-left:6px; color:var(--texto-tenue); }
     .carrossel-ficha { margin:0 0 12px; }
@@ -1574,7 +1603,7 @@
            MESMA chave de seção de sempre (grupoInv-<tipo> / consorcio-<id>) —
            quem já tinha uma preferência salva não perde nada com a fusão.
            Com um card só, não sobra o que reordenar em Ajustes. -->
-      <div class="card">
+      <div class="card" data-card="meusInvestimentos" data-card-titulo="Meus investimentos">
         <h3 style="margin-bottom:10px;">Meus investimentos</h3>
         <div id="listaInvestimentosUnificada"></div>
         <div style="display:flex;gap:8px;">
@@ -1596,6 +1625,40 @@
           <div id="corpo-consorciosEncerrados" style="margin-top:12px;">
             <div id="listaConsorciosEncerrados"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- METAS DE POUPANÇA: o desafio dos quadradinhos. Cada quadradinho
+           marcado é um aporte de verdade (ver marcarQuadradinho). -->
+      <div class="card" data-card="metasPoupanca" data-card-titulo="Metas de poupança">
+        <button type="button" class="card-header-toggle" onclick="alternarSecao('metasPoupanca')">
+          <div style="display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;">
+            <h3>Metas de poupança</h3>
+            <span id="resumoFechado-metasPoupanca" class="escondido" style="font-size:11px;color:var(--texto-tenue);"></span>
+          </div>
+          <span class="chevron-sec" id="chevron-metasPoupanca">▸</span>
+        </button>
+        <div id="corpo-metasPoupanca" class="escondido" style="margin-top:10px;">
+          <p style="font-size:12px;color:var(--texto-medio);margin-bottom:10px;line-height:1.45;">Escolha o valor e quantos quadradinhos: o app sorteia o valor de cada um (de R$ 1 a R$ 300). Marcou um, guardou aquele valor: vira um aporte em Poupança, saindo da conta que você escolher.</p>
+          <div id="listaMetasPoupanca"></div>
+          <button type="button" class="btn-adicionar" style="margin-top:6px;" onclick="abrirNovaMetaPoupanca()">+ Nova meta</button>
+        </div>
+      </div>
+
+      <!-- DESEJOS: o que você quer comprar ou viver. Guardar dinheiro num
+           desejo é um aporte de verdade, ligado a ele (ver confirmarGuardarDesejo). -->
+      <div class="card" data-card="desejos" data-card-titulo="Desejos">
+        <button type="button" class="card-header-toggle" onclick="alternarSecao('desejos')">
+          <div style="display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;">
+            <h3>Desejos</h3>
+            <span id="resumoFechado-desejos" class="escondido" style="font-size:11px;color:var(--texto-tenue);"></span>
+          </div>
+          <span class="chevron-sec" id="chevron-desejos">▸</span>
+        </button>
+        <div id="corpo-desejos" class="escondido" style="margin-top:10px;">
+          <p style="font-size:12px;color:var(--texto-medio);margin-bottom:10px;line-height:1.45;">Uma viagem, um celular, um curso. Cada vez que guardar dinheiro pra um desejo, ele vira um aporte no grupo de investimento que você escolher, e a barra anda.</p>
+          <div id="listaDesejos"></div>
+          <button type="button" class="btn-adicionar" style="margin-top:6px;" onclick="abrirDesejo()">+ Novo desejo</button>
         </div>
       </div>
 
@@ -1779,6 +1842,24 @@
               Despesa: um toque seco. Transferência: dois toques. Receita: uma vibração
               mais longa, oscilando — a mão sente o mesmo que o ouvido escuta.
             </p>
+          </div>
+        </div>
+
+        <!-- LOCAL DOS LANÇAMENTOS: a única chave do app que liga a internet. -->
+        <div class="secao-pref">
+          <button type="button" class="card-header-toggle cabeca-pref" onclick="alternarSecao('localPref')">
+            <span class="titulo-pref">Local dos lançamentos
+              <span id="resumoFechado-localPref" class="escondido resumo-pref"></span>
+            </span>
+            <span class="chevron-sec" id="chevron-localPref">▸</span>
+          </button>
+          <div id="corpo-localPref" class="escondido corpo-pref">
+            <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;line-height:1.45;">Na janela de observação, <em>Marcar local</em> grava onde você está pelo GPS do celular, sem internet. A ficha do lançamento ganha um <em>ver no mapa</em>. O nome do lugar você escreve na observação, se quiser.</p>
+            <label class="check-credito" style="margin-bottom:6px;">
+              <input type="checkbox" id="chkBuscarNomeLocal" onchange="alternarBuscaNomeLocal()" aria-label="Buscar nome do local pela internet" style="width:auto;margin:0;">
+              <span>Buscar nome do local pela internet</span>
+            </label>
+            <p style="color:var(--amarelo);font-size:11.5px;line-height:1.45;margin-bottom:4px;">Ligada, a posição de cada local que você marcar é enviada ao OpenStreetMap (nominatim.openstreetmap.org), um serviço de mapas fora do app, pra tentar descobrir o nome do estabelecimento. Desligada, que é o padrão, nada sai do aparelho: o app continua 100% offline.</p>
           </div>
         </div>
 
@@ -2728,7 +2809,107 @@
         <input type="file" id="inputFotoGaleria" class="escondido" accept="image/*" multiple aria-label="Escolher fotos da galeria" onchange="receberFotos(event)">
         <p id="avisoFotosObs" style="font-size:11.5px;color:var(--texto-tenue);margin-top:6px;line-height:1.45;min-height:1em;"></p>
       </div>
+      <!-- LOCAL: a posição do celular (GPS), sem internet. Vira um "ver no
+           mapa" na ficha do lançamento (ver marcarLocalDoFormulario). -->
+      <div class="fotos-obs">
+        <div style="font-size:12px;color:var(--texto-medio);margin-bottom:8px;">Local</div>
+        <div id="infoLocalObs" class="info-local escondido"></div>
+        <div class="botoes-foto">
+          <button type="button" class="btn-mini btn-local" id="btnMarcarLocal" onclick="marcarLocalDoFormulario()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="rotuloMarcarLocal">Marcar local</span></button>
+        </div>
+        <p id="avisoLocalObs" style="font-size:11.5px;color:var(--texto-tenue);margin-top:6px;line-height:1.45;min-height:1em;"></p>
+      </div>
       <button type="button" class="btn-salvar" style="margin-top:0;" onclick="salvarObsModal()">OK</button>
+    </div>
+  </div>
+
+
+  <!-- NOVA META DE POUPANÇA -->
+  <div id="modalNovaMetaPoup" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalNovaMetaPoup')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Nova meta de poupança</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalNovaMetaPoup')">&times;</button>
+      </div>
+      <div class="form-group"><label for="nomeMetaPoup">Nome</label><input type="text" id="nomeMetaPoup" placeholder="ex: Reserva de emergência" maxlength="60" oninput="previaNovaMetaPoupanca()"></div>
+      <div class="form-row">
+        <div class="form-group"><label for="valorMetaPoup">Valor total</label><input type="text" id="valorMetaPoup" inputmode="numeric" placeholder="R$ 0,00" oninput="mascaraMoeda(this); previaNovaMetaPoupanca();"></div>
+        <div class="form-group"><label for="qtdMetaPoup">Quadradinhos</label><input type="number" id="qtdMetaPoup" inputmode="numeric" min="1" max="500" value="50" oninput="previaNovaMetaPoupanca()"></div>
+      </div>
+      <p id="previaMetaPoup" style="font-size:11.5px;line-height:1.45;color:var(--texto-medio);margin:-4px 0 12px;"></p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalNovaMetaPoup')">Cancelar</button>
+        <button type="button" class="btn-salvar" style="flex:1;margin:0;" id="btnCriarMetaPoup" onclick="criarMetaPoupanca()">Criar e sortear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARCAR / DESMARCAR UM QUADRADINHO -->
+  <div id="modalQuadradinho" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalQuadradinho')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="tituloQuadradinho">Quadradinho</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalQuadradinho')">&times;</button>
+      </div>
+      <p id="textoQuadradinho" style="font-size:12.5px;color:var(--texto-medio);line-height:1.5;margin-bottom:12px;"></p>
+      <div class="form-group" id="wrapContaQuadradinho"><label for="contaQuadradinho">De qual conta saiu o dinheiro?</label><select id="contaQuadradinho"></select></div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalQuadradinho')">Cancelar</button>
+        <button type="button" class="btn-salvar" style="flex:1;margin:0;" id="btnConfirmarQuadradinho" onclick="confirmarQuadradinho()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOVO / EDITAR DESEJO -->
+  <div id="modalDesejo" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalDesejo')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="tituloDesejo">Novo desejo</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalDesejo')">&times;</button>
+      </div>
+      <div class="form-group"><label for="nomeDesejo">O que é</label><input type="text" id="nomeDesejo" placeholder="ex: Viagem pro Chile" maxlength="60"></div>
+      <div class="form-group"><label for="valorDesejo">Quanto custa</label><input type="text" id="valorDesejo" inputmode="numeric" placeholder="R$ 0,00" oninput="mascaraMoeda(this)"></div>
+      <div class="fotos-obs">
+        <div style="font-size:12px;color:var(--texto-medio);margin-bottom:8px;">Foto <span style="color:var(--texto-tenue);">(opcional, fica só neste aparelho)</span></div>
+        <div id="fotoDesejoPrevia" class="escondido" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <img id="imgDesejoPrevia" alt="Foto do desejo" style="width:64px;height:64px;object-fit:cover;border-radius:10px;">
+          <button type="button" class="btn-mini" onclick="tirarFotoDesejo()">tirar foto</button>
+        </div>
+        <div class="botoes-foto">
+          <button type="button" class="btn-mini btn-local" onclick="document.getElementById('inputFotoDesejoCamera').click()">Tirar foto</button>
+          <button type="button" class="btn-mini btn-local" onclick="document.getElementById('inputFotoDesejoGaleria').click()">Da galeria</button>
+        </div>
+        <input type="file" id="inputFotoDesejoCamera" class="escondido" accept="image/*" capture="environment" aria-label="Tirar foto do desejo" onchange="receberFotoDesejo(event)">
+        <input type="file" id="inputFotoDesejoGaleria" class="escondido" accept="image/*" aria-label="Escolher foto do desejo" onchange="receberFotoDesejo(event)">
+      </div>
+      <p id="notaDesejo" style="font-size:11px;color:var(--texto-tenue);line-height:1.45;margin:0 0 12px;"></p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalDesejo')">Cancelar</button>
+        <button type="button" class="btn-salvar" style="flex:1;margin:0;" onclick="salvarDesejo()">Salvar</button>
+      </div>
+      <button type="button" class="btn-mini escondido" id="btnExcluirDesejo" style="margin-top:12px;color:var(--vermelho);border-color:var(--vermelho);" onclick="excluirDesejo()">Excluir desejo</button>
+    </div>
+  </div>
+
+  <!-- GUARDAR DINHEIRO NUM DESEJO -->
+  <div id="modalGuardarDesejo" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalGuardarDesejo')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="tituloGuardarDesejo">Guardar dinheiro</h3>
+        <button class="btn-fechar" onclick="fecharModal('modalGuardarDesejo')">&times;</button>
+      </div>
+      <div class="form-group"><label for="valorGuardarDesejo">Quanto</label><input type="text" id="valorGuardarDesejo" inputmode="numeric" placeholder="R$ 0,00" oninput="mascaraMoeda(this); previaGuardarDesejo();"></div>
+      <div class="form-row">
+        <div class="form-group"><label for="contaGuardarDesejo">Sai de qual conta</label><select id="contaGuardarDesejo"></select></div>
+        <div class="form-group"><label for="caixinhaGuardarDesejo">Entra em qual caixinha</label><select id="caixinhaGuardarDesejo"></select></div>
+      </div>
+      <p id="previaGuardarDesejo" style="font-size:11.5px;line-height:1.45;color:var(--texto-medio);margin:-4px 0 12px;"></p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalGuardarDesejo')">Cancelar</button>
+        <button type="button" class="btn-salvar" style="flex:1;margin:0;" onclick="confirmarGuardarDesejo()">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -3677,6 +3858,21 @@
     }
 
     function salvarInvest() { localStorage.setItem(STORAGE_KEY_INVEST, JSON.stringify(investimentos)); }
+
+    // Metas de poupança (quadradinhos) e desejos: valores em CENTAVOS (inteiros),
+    // pra soma dos quadradinhos bater no total sem erro de arredondamento
+    const STORAGE_KEY_METAS_POUP = 'meu_financeiro_metas_poupanca_v1';
+    const STORAGE_KEY_DESEJOS = 'meu_financeiro_desejos_v1';
+    let metasPoupanca = [];
+    let desejos = [];
+    function salvarMetasPoupanca() { localStorage.setItem(STORAGE_KEY_METAS_POUP, JSON.stringify(metasPoupanca)); }
+    function salvarDesejos() { localStorage.setItem(STORAGE_KEY_DESEJOS, JSON.stringify(desejos)); }
+    function carregarMetasEDesejos() {
+      try { metasPoupanca = JSON.parse(localStorage.getItem(STORAGE_KEY_METAS_POUP) || '[]'); } catch (e) { metasPoupanca = []; }
+      try { desejos = JSON.parse(localStorage.getItem(STORAGE_KEY_DESEJOS) || '[]'); } catch (e) { desejos = []; }
+      if (!Array.isArray(metasPoupanca)) metasPoupanca = [];
+      if (!Array.isArray(desejos)) desejos = [];
+    }
     function carregarInvest() {
       const d = localStorage.getItem(STORAGE_KEY_INVEST);
       if (d) { try { investimentos = JSON.parse(d) || []; } catch (e) { investimentos = []; } }
@@ -4359,6 +4555,7 @@
        pelo menos dois cards ordenáveis (com um só, não há o que ordenar). */
     const FIXO_NO_TOPO = {
       abaFaturas: 'O card Resumo fica sempre no topo.',
+      abaInvestimentos: 'O card Resumo fica sempre no topo.',
       abaGraficos: 'O período e o gráfico principal ficam sempre no topo.'
     };
     function abasComOrdem() {
@@ -4671,7 +4868,7 @@
       const v = document.getElementById('observacao').value.trim();
       // as fotos moram na mesma janela, então o link conta as duas coisas
       const n = fotosVisiveisDoFormulario().length;
-      const fotos = n ? n + (n === 1 ? ' foto' : ' fotos') : '';
+      const fotos = (n ? n + (n === 1 ? ' foto' : ' fotos') : '') + (localForm ? (n ? ' · ' : '') + '📍 local' : '');
       if (v) {
         link.textContent = 'obs: ' + v + (fotos ? ' · ' + fotos : '');
         link.classList.add('tem-obs');
@@ -4695,6 +4892,155 @@
       atualizarLinkObs();
       fecharModal('modalObs');
     }
+
+
+    /* LOCAL DO LANÇAMENTO
+       "Marcar local" pede a posição ao celular (GPS: funciona sem internet) e
+       guarda latitude, longitude e a precisão no lançamento (l.local). Na
+       ficha vira "ver no mapa", um link que abre a posição no Google Maps ou
+       no app de mapas do sistema — é você tocando num link, não o app
+       buscando nada. O nome do lugar só vem pela internet se a chave
+       "Buscar nome do local pela internet" estiver ligada (RedeExterna). */
+    let localForm = null;   // { lat, lng, precisao, em, nome? } do formulário aberto
+
+    function linkDoMapa(local) {
+      return 'https://www.google.com/maps/search/?api=1&query=' + local.lat + ',' + local.lng;
+    }
+
+    function textoDoLocal(local) {
+      if (!local) return '';
+      return local.nome || 'Local marcado';
+    }
+
+    function renderizarLocalDoModalObs() {
+      const box = document.getElementById('infoLocalObs');
+      if (!box) return;
+      const rot = document.getElementById('rotuloMarcarLocal');
+      if (rot) rot.textContent = localForm ? 'Marcar de novo' : 'Marcar local';
+      box.classList.toggle('escondido', !localForm);
+      if (!localForm) { box.innerHTML = ''; return; }
+      box.innerHTML = `<span class="onde"><span class="nome-local"></span>
+          <small>${localForm.lat.toFixed(5)}, ${localForm.lng.toFixed(5)}${localForm.precisao ? ' · ±' + localForm.precisao + ' m' : ''}</small></span>
+        <a class="link-mapa" href="${linkDoMapa(localForm)}" target="_blank" rel="noopener">ver no mapa</a>
+        <button type="button" class="btn-mini" style="padding:2px 9px;" onclick="tirarLocalDoFormulario()">tirar</button>`;
+      box.querySelector('.nome-local').textContent = '📍 ' + textoDoLocal(localForm);
+    }
+
+    function avisoLocal(texto) {
+      const el = document.getElementById('avisoLocalObs');
+      if (el) el.textContent = texto || '';
+    }
+
+    function tirarLocalDoFormulario() {
+      localForm = null;
+      avisoLocal('');
+      renderizarLocalDoModalObs();
+      atualizarLinkObs();
+    }
+
+    function carregarLocalDoFormulario(l) {
+      localForm = l && l.local && isFinite(l.local.lat) && isFinite(l.local.lng) ? Object.assign({}, l.local) : null;
+      avisoLocal('');
+      renderizarLocalDoModalObs();
+    }
+
+    function marcarLocalDoFormulario() {
+      const bt = document.getElementById('btnMarcarLocal');
+      if (!navigator.geolocation) { avisoLocal('Este aparelho não informa a localização.'); return; }
+      bt.disabled = true;
+      document.getElementById('rotuloMarcarLocal').textContent = 'Procurando o local…';
+      avisoLocal('Pode levar alguns segundos, principalmente sem internet.');
+      const r6 = v => Math.round(v * 1e6) / 1e6;
+      navigator.geolocation.getCurrentPosition(pos => {
+        bt.disabled = false;
+        const alvo = { lat: r6(pos.coords.latitude), lng: r6(pos.coords.longitude),
+          precisao: Math.round(pos.coords.accuracy || 0), em: new Date().toISOString() };
+        localForm = alvo;
+        avisoLocal('');
+        renderizarLocalDoModalObs();
+        atualizarLinkObs();
+        // nome pela internet: só com a chave ligada (senão nem tenta)
+        if (RedeExterna.ligada()) {
+          avisoLocal('Procurando o nome do lugar na internet…');
+          RedeExterna.nomeDoLocal(alvo.lat, alvo.lng).then(nome => {
+            if (localForm !== alvo) return;   // marcou de novo ou tirou enquanto buscava
+            if (nome) { alvo.nome = nome; avisoLocal(''); }
+            else avisoLocal('Não achei o nome deste lugar. A posição está marcada assim mesmo.');
+            renderizarLocalDoModalObs();
+            atualizarLinkObs();
+          });
+        }
+      }, erro => {
+        bt.disabled = false;
+        renderizarLocalDoModalObs();
+        avisoLocal(erro && erro.code === 1
+          ? 'O app não tem permissão de usar a localização. Libere nas configurações do navegador (ou do app) e tente de novo.'
+          : erro && erro.code === 3
+            ? 'Demorou demais pra achar a posição. Tente de novo, de preferência num lugar aberto.'
+            : 'Não deu pra achar a posição agora. Confira se a localização do celular está ligada.');
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+    }
+
+    // Ajustes → Preferências → Local dos lançamentos
+    function alternarBuscaNomeLocal() {
+      const chk = document.getElementById('chkBuscarNomeLocal');
+      if (chk.checked && !confirm('Ligar a busca do nome do local?\n\nCada local que você marcar vai ser enviado ao OpenStreetMap (nominatim.openstreetmap.org) pra descobrir o nome do lugar. Desligada, nada sai do aparelho.')) {
+        chk.checked = false;
+        return;
+      }
+      uiPrefs.buscarNomeLocal = chk.checked;
+      salvarUiPrefs();
+      atualizarPrefLocal();
+    }
+
+    function atualizarPrefLocal() {
+      const chk = document.getElementById('chkBuscarNomeLocal');
+      if (chk) chk.checked = RedeExterna.ligada();
+      const r = document.getElementById('resumoFechado-localPref');
+      if (r) r.textContent = RedeExterna.ligada() ? 'busca o nome pela internet' : 'só no aparelho';
+    }
+
+    /* ============ REDE EXTERNA: O ÚNICO LUGAR DO APP QUE FALA COM A INTERNET ============
+
+       Todo o resto do app é offline. Este módulo é a exceção, e mora sozinho
+       pra ser fácil de auditar: procure "fetch(" no arquivo e só aparecem o
+       manual (que é do próprio app) e a chamada daqui.
+
+       · Só funciona com a chave "Buscar nome do local pela internet" ligada
+         (Ajustes → Preferências → Local dos lançamentos). Desligada — o
+         padrão —, nomeDoLocal devolve nada sem tocar na rede.
+       · Manda só a latitude e a longitude, nada do lançamento (nem valor,
+         nem descrição), sem cookie (credentials: 'omit').
+       · Serviço: Nominatim, do OpenStreetMap — gratuito e sem cadastro.
+       · A política de segurança do index.html (Content-Security-Policy, lá no
+         topo) só deixa o app conectar nele mesmo e neste endereço: se um dia
+         alguém escrever outra chamada pra outro lugar, o navegador recusa. */
+    const RedeExterna = Object.freeze({
+      SERVICO: 'https://nominatim.openstreetmap.org',
+      ligada() {
+        return !!(uiPrefs && uiPrefs.buscarNomeLocal);
+      },
+      async nomeDoLocal(lat, lng) {
+        if (!this.ligada()) return null;
+        if (!isFinite(lat) || !isFinite(lng)) return null;
+        const url = this.SERVICO + '/reverse?format=jsonv2&zoom=18&addressdetails=0&accept-language=pt-BR'
+          + '&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+        const corte = new AbortController();
+        const relogio = setTimeout(() => corte.abort(), 8000);
+        try {
+          const r = await fetch(url, { credentials: 'omit', signal: corte.signal });
+          if (!r.ok) return null;
+          const j = await r.json();
+          // o nome do estabelecimento; sem ele, o começo do endereço (rua e número)
+          const nome = (j && (j.name || (j.display_name || '').split(',').slice(0, 2).join(','))) || '';
+          return nome.trim().slice(0, 80) || null;
+        } catch (e) {
+          return null;   // sem internet, serviço fora, demorou: a posição fica marcada assim mesmo
+        } finally {
+          clearTimeout(relogio);
+        }
+      }
+    });
 
     /* FOTOS E MEMÓRIAS
        Até 5 fotos por lançamento, tiradas na hora ou escolhidas da galeria —
@@ -4977,7 +5323,9 @@
        esteja em uso (outra parcela da mesma compra, por exemplo). */
     function chavesDeFotoEmUso() {
       const regs = lancamentos.concat(lixeira.filter(r => r && r.__tipoReg !== 'transferencia'));
-      return new Set(regs.map(chaveFotos));
+      const chaves = new Set(regs.map(chaveFotos));
+      desejos.forEach(d => chaves.add(chaveFotoDesejo(d)));
+      return chaves;
     }
     function descartarFotosDe(registros) {
       const emUso = chavesDeFotoEmUso();
@@ -7309,6 +7657,8 @@
         planejamento,
         faturasPagas,
         conciliacoes,
+        metasPoupanca,
+        desejos,
         contas,
         categorias,
         categoriasExcluidas,
@@ -7517,6 +7867,9 @@
           lancamentos = Array.isArray(data.lancamentos) ? data.lancamentos : [];
           fixos = Array.isArray(data.fixos) ? data.fixos : [];
           investimentos = Array.isArray(data.investimentos) ? data.investimentos : [];
+          // backup de antes das metas e dos desejos: começam vazios
+          metasPoupanca = Array.isArray(data.metasPoupanca) ? data.metasPoupanca : [];
+          desejos = Array.isArray(data.desejos) ? data.desejos : [];
           // backup antigo não tem a chave: array vazio, sem quebrar
           consorcios = Array.isArray(data.consorcios) ? data.consorcios : [];
           if (Array.isArray(data.tiposAtivo) && data.tiposAtivo.length > 0) tiposAtivo = data.tiposAtivo;
@@ -7554,6 +7907,8 @@
           salvarCorrecoes();
           salvarFixos();
           salvarInvest();
+          salvarMetasPoupanca();
+          salvarDesejos();
           salvarTiposAtivo();
           salvarConsorcios();
           salvarGrupos();
@@ -10447,6 +10802,8 @@
       // que sair daqui (o novo, a compra parcelada ou o editado)
       const fotosPendentes = fotosForm;
       let chaveDasFotos = '';
+      const localPendente = localForm ? Object.assign({}, localForm) : null;
+      const idsAntesDoSalvar = new Set(lancamentos.map(l => l.id));
 
       if (idEditando) {
         const idx = lancamentos.findIndex(l => l.id === parseInt(idEditando, 10));
@@ -10605,6 +10962,13 @@
         : (idCriado ? lancamentos.find(l => l.id === idCriado) : null);
       if (alvoCarteira) carimbarCarteira(alvoCarteira, cartDoForm);
 
+      // LOCAL: no lançamento salvo e nas parcelas da mesma compra (como as fotos)
+      const editado = idEditando ? lancamentos.find(l => l.id === parseInt(idEditando, 10)) : null;
+      const comLocal = editado
+        ? lancamentos.filter(l => l === editado || (editado.grupoId && l.grupoId === editado.grupoId))
+        : lancamentos.filter(l => !idsAntesDoSalvar.has(l.id));
+      comLocal.forEach(l => { if (localPendente) l.local = Object.assign({}, localPendente); else delete l.local; });
+
       salvarLocalStorage();
       // DESTINO = TIPO DE ATIVO: o lançamento normal já foi criado acima do
       // jeito de sempre — aqui só carimba o aporte, com o mesmo valor, conta
@@ -10653,6 +11017,7 @@
       document.getElementById('dataCompra').value = item.data;
       document.getElementById('observacao').value = item.observacao || '';
       carregarFotosDoFormulario(item);
+      carregarLocalDoFormulario(item);
       atualizarLinkObs();
       document.getElementById('emprestimoPara').value = item.emprestimoPara || '';
       document.getElementById('emprestimoVence').value = item.emprestimoVence || '';
@@ -10741,6 +11106,7 @@
       document.getElementById('formLancamento').reset();
       document.getElementById('observacao').value = '';
       limparFotosDoFormulario();
+      carregarLocalDoFormulario(null);
       atualizarLinkObs();
       document.getElementById('emprestimoPara').value = '';
       document.getElementById('emprestimoVence').value = '';
@@ -18713,6 +19079,10 @@
         ${linhaDetalhe('Parcela', rotuloParcela(l))}
         ${linhaDetalhe('Grupo', l.grupoViagemNome)}
         ${linhaDetalhe('Gasto fixo', l.fixoId ? 'sim — se repete todo mês' : '')}
+        ${l.local && isFinite(l.local.lat) ? `<div class="linha-subtotal" style="cursor:default;align-items:center;" id="localDaFicha">
+            <span>Local</span><span style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <strong class="nome-local" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></strong>
+              <a class="link-mapa" href="${linkDoMapa(l.local)}" target="_blank" rel="noopener">ver no mapa</a></span></div>` : ''}
         ${!c && l.emprestimoPara ? linhaDetalhe('Emprestado a', l.emprestimoPara, 'var(--azul)') : ''}
         ${c ? linhaDetalhe(atrasado ? 'Venceu' : 'Vence', dia(c.vence), atrasado ? 'var(--vermelho)' : '') : ''}
         ${c ? linhaDetalhe('Adiada', c.adiamentos ? c.adiamentos + (c.adiamentos === 1 ? ' vez' : ' vezes') : '', 'var(--amarelo)') : ''}
@@ -18728,6 +19098,7 @@
       // O texto entra por textContent, e não no HTML acima: observação é texto
       // digitado por você, e um "<" no meio viraria marcação em vez de sinal.
       if (l.observacao) document.querySelector('#obsDaFicha .texto-obs').textContent = l.observacao;
+      if (l.local && isFinite(l.local.lat)) document.querySelector('#localDaFicha .nome-local').textContent = '📍 ' + textoDoLocal(l.local);
 
       // Recebi/Paguei e Quitar são de dívida: fora do card de empréstimos não
       // existe cobrança pra dar baixa, então eles nem aparecem.
@@ -21295,6 +21666,8 @@
       }
 
       renderizarListaInvestimentosUnificada(ordem, porTipo);
+      renderizarMetasPoupanca();
+      renderizarDesejos();
     }
 
     /* Monta o card de UM tipo de ativo (extraído do antigo forEach de
@@ -21565,15 +21938,8 @@
         ? `Excluir este aporte de ${fmtVal(parseVal(inv.valor))}?\n\nO lançamento "${lanc.descricao}" que ele gerou vai junto pra lixeira.`
         : `Excluir este aporte de ${fmtVal(parseVal(inv.valor))}?`;
       if (!confirm(pergunta)) return;
-      investimentos = investimentos.filter(i => i.id !== inv.id);
-      salvarInvest();
-      if (lanc) {
-        // a lixeira guarda o aporte junto do primeiro: restaurar traz os dois
-        const ligados = lancamentos.filter(l => l.aporteId === inv.id || l.id === lanc.id);
-        lancamentos = lancamentos.filter(l => !ligados.includes(l));
-        ligados.forEach((l, k) => mandarPraLixeira(k === 0 ? Object.assign({}, l, { __aporte: inv }) : l, 'lancamento'));
-        salvarLocalStorage();
-      }
+      // a lixeira guarda o aporte junto do primeiro: restaurar traz os dois
+      removerAporteELancamento(inv);
       fecharModal('modalEditarAporte');
       renderizarInvestimentos();
       atualizarTudo();
@@ -21613,6 +21979,510 @@
       investimentos.push(inv);
       salvarInvest();
       return inv;
+    }
+
+    /* O APORTE INTEIRO: o registro na carteira e a despesa "Investimento" na
+       conta de onde o dinheiro saiu (é ela que desce o saldo). Usado pelo
+       "+ Novo aporte", pelos quadradinhos das metas e pelos desejos. `liga`
+       carimba no aporte de onde ele veio (metaId/metaQuadrado, desejoId). */
+    function registrarAporteComLancamento(valor, origem, tipoAtivo, data, descricao, observacao, liga) {
+      const idLanc = novoIdLancamento();
+      const inv = registrarAporte(valor, origem, tipoAtivo, data, idLanc);
+      if (liga) { Object.assign(inv, liga); salvarInvest(); }
+      lancamentos.unshift({
+        id: idLanc,
+        aporteId: inv.id,
+        tipo: 'despesa',
+        descricao,
+        conta: origem || primeiraConta(),
+        formaModo: 'À Vista / Débito',
+        numParcelas: '1',
+        categoria: 'Investimento',
+        observacao: observacao || '',
+        data,
+        valor: valor.toFixed(2).replace('.', ',')
+      });
+      salvarLocalStorage();
+      return inv;
+    }
+
+    /* Desfaz um aporte: sai da carteira, e o lançamento que ele gerou vai pra
+       lixeira com ele (restaurar traz os dois de volta, ligações inclusas). */
+    function removerAporteELancamento(inv) {
+      if (!inv) return;
+      const lanc = lancamentoDoAporte(inv);
+      investimentos = investimentos.filter(i => i.id !== inv.id);
+      salvarInvest();
+      if (lanc) {
+        const ligados = lancamentos.filter(l => l.aporteId === inv.id || l.id === lanc.id);
+        lancamentos = lancamentos.filter(l => !ligados.includes(l));
+        ligados.forEach((l, k) => mandarPraLixeira(k === 0 ? Object.assign({}, l, { __aporte: inv }) : l, 'lancamento'));
+        salvarLocalStorage();
+      }
+    }
+
+
+    /* ============ METAS DE POUPANÇA (DESAFIO DOS QUADRADINHOS) ============
+
+       Você diz o valor e quantos quadradinhos; o app sorteia o valor de cada
+       um, de R$ 1 a R$ 300, somando EXATAMENTE o total. Marcar um quadradinho
+       é guardar aquele valor: vira um aporte em Poupança, saindo da conta que
+       você escolher. Desmarcar desfaz o aporte.
+
+       O quadradinho não guarda "marcado": ele está marcado se existe um aporte
+       com metaId/metaQuadrado dele. Assim, apagar o aporte por outro caminho
+       desmarca, e restaurar da lixeira marca de novo, sem nada fora de lugar.
+
+       Sortear de novo mexe só nos quadradinhos que faltam: o que já virou
+       aporte é dinheiro guardado e fica como está. */
+    const QUADRADINHO_MIN = 100, QUADRADINHO_MAX = 30000;   // centavos: R$ 1 a R$ 300
+    const QUADRADINHOS_NO_MAXIMO = 500;
+    const CAIXINHA_DAS_METAS = 'Poupança';
+
+    // Valores inteiros em reais (os centavos do total, se houver, vão num só)
+    function sortearQuadradinhos(totalCent, n) {
+      n = parseInt(n, 10);
+      if (!(n >= 1) || !(totalCent >= n * QUADRADINHO_MIN) || totalCent > n * QUADRADINHO_MAX) return null;
+      const reais = Math.floor(totalCent / 100), resto = totalCent % 100;
+      const min = 1, max = 300;
+      if (reais < n * min || reais > n * max) return null;
+      // pesos aleatórios dão valores variados; depois, o acerto até a soma exata
+      const pesos = Array.from({ length: n }, () => 0.15 + Math.random());
+      const somaP = pesos.reduce((a, b) => a + b, 0);
+      const v = pesos.map(w => Math.min(max, Math.max(min, Math.round(min + (reais - n * min) * w / somaP))));
+      let dif = reais - v.reduce((a, b) => a + b, 0);
+      let guarda = 0;
+      while (dif !== 0 && guarda++ < 100000) {
+        const k = Math.floor(Math.random() * n);
+        if (dif > 0 && v[k] < max) { const d = Math.min(dif, max - v[k], 1 + Math.floor(Math.random() * 25)); v[k] += d; dif -= d; }
+        else if (dif < 0 && v[k] > min) { const d = Math.min(-dif, v[k] - min, 1 + Math.floor(Math.random() * 25)); v[k] -= d; dif += d; }
+      }
+      if (dif !== 0) return null;
+      const cent = v.map(x => x * 100);
+      if (resto) {
+        const k = cent.findIndex(x => x + resto <= QUADRADINHO_MAX);
+        if (k < 0) return null;
+        cent[k] += resto;
+      }
+      return cent;
+    }
+
+    // Quantos quadradinhos cabem num total (cada um de R$ 1 a R$ 300)
+    function faixaDeQuadradinhos(totalCent) {
+      return { min: Math.max(1, Math.ceil(totalCent / QUADRADINHO_MAX)), max: Math.floor(totalCent / QUADRADINHO_MIN) };
+    }
+
+    const reaisDe = cent => cent / 100;
+    function fmtQuadradinho(cent) {
+      if (valoresOcultos) return '•••';
+      return cent % 100 ? (cent / 100).toFixed(2).replace('.', ',') : String(cent / 100);
+    }
+
+    function aporteDoQuadradinho(meta, k) {
+      return investimentos.find(i => i.metaId === meta.id && i.metaQuadrado === k) || null;
+    }
+
+    function estadoDaMeta(meta) {
+      const marcados = meta.quadrados.map((_, k) => aporteDoQuadradinho(meta, k));
+      const guardado = marcados.reduce((s, inv) => s + (inv ? Math.round(parseVal(inv.valor) * 100) : 0), 0);
+      const n = marcados.filter(Boolean).length;
+      return { marcados, guardado, n, pct: meta.total ? Math.min(100, Math.round(guardado / meta.total * 100)) : 0 };
+    }
+
+    function abrirNovaMetaPoupanca() {
+      document.getElementById('nomeMetaPoup').value = '';
+      document.getElementById('valorMetaPoup').value = '';
+      document.getElementById('qtdMetaPoup').value = '50';
+      previaNovaMetaPoupanca();
+      document.getElementById('modalNovaMetaPoup').classList.remove('escondido');
+      document.getElementById('nomeMetaPoup').focus();
+    }
+
+    // A conta da meta antes de criar: média por quadradinho, ou o que mudar
+    function previaNovaMetaPoupanca() {
+      const totalCent = Math.round(lerDinheiro('valorMetaPoup') * 100);
+      const n = parseInt(document.getElementById('qtdMetaPoup').value, 10) || 0;
+      const el = document.getElementById('previaMetaPoup');
+      const bt = document.getElementById('btnCriarMetaPoup');
+      let ok = false, txt = '', cor = 'var(--texto-medio)';
+      if (!(totalCent > 0)) txt = 'Digite o valor total da meta.';
+      else if (!(n >= 1)) txt = 'Digite quantos quadradinhos você quer.';
+      else if (n > QUADRADINHOS_NO_MAXIMO) { txt = `O máximo é ${QUADRADINHOS_NO_MAXIMO} quadradinhos.`; cor = 'var(--amarelo)'; }
+      else {
+        const f = faixaDeQuadradinhos(totalCent);
+        if (n < f.min) {
+          cor = 'var(--amarelo)';
+          txt = f.min > QUADRADINHOS_NO_MAXIMO
+            ? `Com até R$ 300 por quadradinho, ${fmtVal(reaisDe(totalCent))} não cabe nem em ${QUADRADINHOS_NO_MAXIMO} quadradinhos. Diminua o valor da meta.`
+            : `Com ${n} quadradinhos a média passa de R$ 300 (o teto de cada um). Aumente pra pelo menos ${f.min}.`;
+        } else if (n > f.max) {
+          cor = 'var(--amarelo)';
+          txt = `Com ${n} quadradinhos a média fica abaixo de R$ 1 (o mínimo de cada um). Use no máximo ${f.max}.`;
+        } else {
+          ok = true;
+          txt = `Média de ${fmtVal(reaisDe(totalCent) / n)} por quadradinho. O app sorteia valores de R$ 1 a R$ 300 que somam exatamente ${fmtVal(reaisDe(totalCent))}. Cada quadradinho marcado vira um aporte em ${CAIXINHA_DAS_METAS}.`;
+        }
+      }
+      el.textContent = txt;
+      el.style.color = cor;
+      bt.disabled = !ok;
+      bt.style.opacity = ok ? '' : '.5';
+      return ok;
+    }
+
+    function criarMetaPoupanca() {
+      if (!previaNovaMetaPoupanca()) return;
+      const nome = document.getElementById('nomeMetaPoup').value.trim() || 'Minha meta';
+      const totalCent = Math.round(lerDinheiro('valorMetaPoup') * 100);
+      const n = parseInt(document.getElementById('qtdMetaPoup').value, 10);
+      const quadrados = sortearQuadradinhos(totalCent, n);
+      if (!quadrados) return;
+      metasPoupanca.push({ id: 'm' + Date.now() + Math.floor(Math.random() * 1000), nome, total: totalCent, quadrados, criadaEm: obterDataBrasilia() });
+      salvarMetasPoupanca();
+      uiPrefs.secao_metasPoupanca = true;
+      salvarUiPrefs();
+      aplicarSecao('metasPoupanca');
+      fecharModal('modalNovaMetaPoup');
+      renderizarMetasPoupanca();
+    }
+
+    function renderizarMetasPoupanca() {
+      const box = document.getElementById('listaMetasPoupanca');
+      if (!box) return;
+      const resumo = document.getElementById('resumoFechado-metasPoupanca');
+      if (!metasPoupanca.length) {
+        box.innerHTML = '<p style="color:var(--texto-medio);font-size:13px;margin-bottom:6px;">Nenhuma meta ainda.</p>';
+        if (resumo) resumo.textContent = '';
+        return;
+      }
+      let somaG = 0, somaT = 0;
+      box.innerHTML = metasPoupanca.map(m => {
+        const e = estadoDaMeta(m);
+        somaG += e.guardado; somaT += m.total;
+        const feita = e.n === m.quadrados.length;
+        const faltam = m.quadrados.length - e.n;
+        return `<div class="meta-poup" data-meta="${esc(m.id)}">
+          <div class="cab"><strong>${feita ? '🎉 ' : ''}${esc(m.nome)}</strong><span>${fmtOculto(reaisDe(e.guardado))} de ${fmtOculto(reaisDe(m.total))}</span></div>
+          <div class="barra-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.pct}"><span style="width:${e.pct}%"></span></div>
+          <div class="sub-progresso">${feita ? 'Meta concluída! ' : ''}${e.n} de ${m.quadrados.length} quadradinhos · ${e.pct}% · cada um vira aporte em ${CAIXINHA_DAS_METAS}</div>
+          <div class="grade-quadradinhos">${m.quadrados.map((c, k) => `<button type="button" class="quadradinho${e.marcados[k] ? ' marcado' : ''}" data-quadradinho="${k}"
+              aria-pressed="${e.marcados[k] ? 'true' : 'false'}" aria-label="${e.marcados[k] ? 'Marcado: ' : 'Guardar '}R$ ${fmtQuadradinho(c)}"><small>R$</small>${fmtQuadradinho(c)}${e.marcados[k] ? '<small>✓</small>' : ''}</button>`).join('')}</div>
+          <div class="acoes-meta">
+            ${faltam ? `<button type="button" class="btn-mini" data-sortear>sortear de novo</button>` : ''}
+            <button type="button" class="btn-mini" data-excluir-meta>excluir meta</button>
+          </div>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.meta-poup').forEach(el => {
+        const id = el.dataset.meta;
+        el.querySelectorAll('[data-quadradinho]').forEach(b => { b.onclick = () => abrirQuadradinho(id, +b.dataset.quadradinho); });
+        const bs = el.querySelector('[data-sortear]');
+        if (bs) bs.onclick = () => sortearDeNovo(id);
+        el.querySelector('[data-excluir-meta]').onclick = () => excluirMetaPoupanca(id);
+      });
+      if (resumo) resumo.textContent = `${metasPoupanca.length} ${metasPoupanca.length === 1 ? 'meta' : 'metas'} · ${somaT ? Math.round(somaG / somaT * 100) : 0}%`;
+    }
+
+    let quadradinhoAberto = null;
+
+    function abrirQuadradinho(metaId, k) {
+      const m = metasPoupanca.find(x => x.id === metaId);
+      if (!m || m.quadrados[k] == null) return;
+      const inv = aporteDoQuadradinho(m, k);
+      quadradinhoAberto = { metaId, k };
+      const valor = fmtVal(reaisDe(m.quadrados[k]));
+      const sel = document.getElementById('contaQuadradinho');
+      document.getElementById('wrapContaQuadradinho').classList.toggle('escondido', !!inv);
+      if (inv) {
+        document.getElementById('tituloQuadradinho').textContent = 'Desmarcar ' + valor + '?';
+        document.getElementById('textoQuadradinho').textContent =
+          `O aporte de ${fmtVal(parseVal(inv.valor))} em ${inv.tipoAtivo || CAIXINHA_DAS_METAS}, que saiu de ${inv.origem} em ${(inv.data || '').split('-').reverse().join('/')}, `
+          + 'vai ser desfeito junto: sai da carteira, e o lançamento dele vai pra lixeira (o dinheiro volta pro saldo da conta).';
+        document.getElementById('btnConfirmarQuadradinho').textContent = 'Desmarcar';
+      } else {
+        document.getElementById('tituloQuadradinho').textContent = 'Guardar ' + valor;
+        document.getElementById('textoQuadradinho').textContent =
+          `Quadradinho da meta "${m.nome}". Vira um aporte de ${valor} em ${CAIXINHA_DAS_METAS}, com a data de hoje: sai da conta escolhida e soma nos seus investimentos.`;
+        sel.innerHTML = contas.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+        const ultima = uiPrefs.contaDasMetas;
+        sel.value = ultima && contas.some(c => c.nome === ultima) ? ultima : primeiraConta();
+        document.getElementById('btnConfirmarQuadradinho').textContent = 'Guardar';
+      }
+      document.getElementById('modalQuadradinho').classList.remove('escondido');
+    }
+
+    function garantirCaixinha(nome) {
+      if (!tiposAtivo.includes(nome)) { tiposAtivo.push(nome); salvarTiposAtivo(); popularSelectsTiposAtivo(); }
+      return nome;
+    }
+
+    function confirmarQuadradinho() {
+      const q = quadradinhoAberto;
+      const m = q && metasPoupanca.find(x => x.id === q.metaId);
+      if (!m) return;
+      const inv = aporteDoQuadradinho(m, q.k);
+      if (inv) {
+        removerAporteELancamento(inv);
+      } else {
+        const conta = document.getElementById('contaQuadradinho').value || primeiraConta();
+        uiPrefs.contaDasMetas = conta;
+        salvarUiPrefs();
+        registrarAporteComLancamento(reaisDe(m.quadrados[q.k]), conta, garantirCaixinha(CAIXINHA_DAS_METAS), obterDataBrasilia(),
+          'Aporte - meta: ' + m.nome, 'Quadradinho de ' + fmtVal(reaisDe(m.quadrados[q.k])) + ' da meta de poupança',
+          { metaId: m.id, metaQuadrado: q.k });
+      }
+      quadradinhoAberto = null;
+      fecharModal('modalQuadradinho');
+      renderizarInvestimentos();
+      atualizarTudo();
+    }
+
+    function sortearDeNovo(metaId) {
+      const m = metasPoupanca.find(x => x.id === metaId);
+      if (!m) return;
+      const e = estadoDaMeta(m);
+      const livres = m.quadrados.map((c, k) => k).filter(k => !e.marcados[k]);
+      if (!livres.length) return;
+      if (!confirm(e.n
+        ? `Sortear de novo os ${livres.length} quadradinhos que faltam? Os ${e.n} já marcados ficam como estão.`
+        : 'Sortear de novo os valores dos quadradinhos?')) return;
+      const restoCent = m.total - m.quadrados.reduce((s, c, k) => s + (e.marcados[k] ? c : 0), 0);
+      const novos = sortearQuadradinhos(restoCent, livres.length);
+      if (!novos) return;
+      livres.forEach((k, i) => { m.quadrados[k] = novos[i]; });
+      salvarMetasPoupanca();
+      renderizarMetasPoupanca();
+    }
+
+    function excluirMetaPoupanca(metaId) {
+      const m = metasPoupanca.find(x => x.id === metaId);
+      if (!m) return;
+      const ligados = investimentos.filter(i => i.metaId === m.id);
+      if (!confirm(`Excluir a meta "${m.nome}"?` + (ligados.length
+        ? `\n\nOs ${ligados.length === 1 ? '1 aporte que você já fez continua' : ligados.length + ' aportes que você já fez continuam'} na carteira: é dinheiro guardado de verdade. Só deixa${ligados.length === 1 ? '' : 'm'} de contar pra meta.`
+        : ''))) return;
+      ligados.forEach(i => { delete i.metaId; delete i.metaQuadrado; });
+      if (ligados.length) salvarInvest();
+      metasPoupanca = metasPoupanca.filter(x => x.id !== m.id);
+      salvarMetasPoupanca();
+      renderizarMetasPoupanca();
+    }
+
+    /* ============ DESEJOS ============
+
+       Um desejo é um nome, um valor e (se quiser) uma foto, que fica no banco
+       de fotos do aparelho, com a chave "d:<id>". Guardar dinheiro nele é um
+       aporte de verdade, no grupo de investimento que você escolher, com o
+       desejoId carimbado: "quanto já foi guardado" é a soma desses aportes,
+       mesmo misturados com outros na mesma poupança. */
+    function chaveFotoDesejo(d) { return 'd:' + d.id; }
+
+    function guardadoNoDesejo(d) {
+      return investimentos.filter(i => i.desejoId === d.id).reduce((s, i) => s + Math.round(parseVal(i.valor) * 100), 0);
+    }
+
+    const urlsFotoDesejo = new Map();   // id do desejo → url da miniatura (ou '' sem foto)
+
+    async function carregarFotoDesejo(d) {
+      if (urlsFotoDesejo.has(d.id)) return urlsFotoDesejo.get(d.id);
+      let url = '';
+      if (d.temFoto) {
+        try { const fs = await fotosDaChave(chaveFotoDesejo(d)); if (fs[0]) url = urlDaFoto(fs[0].mini || fs[0].foto); } catch (e) { /* sem banco de fotos */ }
+      }
+      urlsFotoDesejo.set(d.id, url);
+      return url;
+    }
+
+    function renderizarDesejos() {
+      const box = document.getElementById('listaDesejos');
+      if (!box) return;
+      const resumo = document.getElementById('resumoFechado-desejos');
+      if (!desejos.length) {
+        box.innerHTML = '<p style="color:var(--texto-medio);font-size:13px;margin-bottom:6px;">Nenhum desejo ainda.</p>';
+        if (resumo) resumo.textContent = '';
+        return;
+      }
+      box.innerHTML = desejos.map(d => {
+        const g = guardadoNoDesejo(d);
+        const falta = Math.max(0, d.total - g);
+        const pct = d.total ? Math.round(g / d.total * 100) : 0;
+        return `<div class="desejo" data-desejo="${esc(d.id)}">
+          <div class="linha">
+            <div class="foto-desejo" data-foto-desejo>🎁</div>
+            <div class="miolo">
+              <div class="cab"><strong>${pct >= 100 ? '🎉 ' : ''}${esc(d.nome)}</strong><span>${pct}%</span></div>
+              <div class="barra-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, pct)}"><span style="width:${Math.min(100, pct)}%"></span></div>
+              <div class="sub-progresso">${fmtOculto(reaisDe(g))} de ${fmtOculto(reaisDe(d.total))} · ${falta ? 'falta ' + fmtOculto(reaisDe(falta)) : 'você juntou tudo!'}</div>
+            </div>
+          </div>
+          <div class="acoes-meta" style="margin-top:8px;">
+            <button type="button" class="btn-mini" data-guardar>guardar dinheiro</button>
+            <button type="button" class="btn-mini" data-editar-desejo>editar</button>
+          </div>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.desejo').forEach(el => {
+        const d = desejos.find(x => x.id === el.dataset.desejo);
+        el.querySelector('[data-guardar]').onclick = () => abrirGuardarDesejo(d.id);
+        el.querySelector('[data-editar-desejo]').onclick = () => abrirDesejo(d.id);
+        carregarFotoDesejo(d).then(url => {
+          const alvo = el.querySelector('[data-foto-desejo]');
+          if (url && alvo) alvo.outerHTML = `<img class="foto-desejo" src="${url}" alt="Foto de ${esc(d.nome)}">`;
+        });
+      });
+      const somaG = desejos.reduce((s, d) => s + guardadoNoDesejo(d), 0);
+      if (resumo) resumo.textContent = `${desejos.length} ${desejos.length === 1 ? 'desejo' : 'desejos'} · ${fmtOculto(reaisDe(somaG))} guardados`;
+    }
+
+    // janela do desejo: novo ou editar (a foto só vai pro banco no Salvar)
+    let desejoAberto = null;   // { id|null, foto: {foto, mini}|null, tirarFoto: bool }
+
+    function abrirDesejo(id) {
+      const d = id ? desejos.find(x => x.id === id) : null;
+      desejoAberto = { id: d ? d.id : null, foto: null, tirarFoto: false };
+      document.getElementById('tituloDesejo').textContent = d ? 'Editar desejo' : 'Novo desejo';
+      document.getElementById('nomeDesejo').value = d ? d.nome : '';
+      document.getElementById('valorDesejo').value = d ? fmtVal(reaisDe(d.total)) : '';
+      document.getElementById('btnExcluirDesejo').classList.toggle('escondido', !d);
+      const g = d ? guardadoNoDesejo(d) : 0;
+      document.getElementById('notaDesejo').textContent = d && g
+        ? `Já guardado: ${fmtVal(reaisDe(g))}, em aportes ligados a este desejo.` : '';
+      const prev = document.getElementById('fotoDesejoPrevia');
+      prev.classList.add('escondido');
+      if (d && d.temFoto) carregarFotoDesejo(d).then(url => {
+        if (!url || !desejoAberto || desejoAberto.id !== d.id) return;
+        document.getElementById('imgDesejoPrevia').src = url;
+        prev.classList.remove('escondido');
+      });
+      document.getElementById('modalDesejo').classList.remove('escondido');
+    }
+
+    async function receberFotoDesejo(e) {
+      const arq = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!arq || !desejoAberto) return;
+      try {
+        const f = await comprimirFoto(arq);
+        desejoAberto.foto = f;
+        desejoAberto.tirarFoto = false;
+        document.getElementById('imgDesejoPrevia').src = URL.createObjectURL(f.mini);
+        document.getElementById('fotoDesejoPrevia').classList.remove('escondido');
+      } catch (err) {
+        avisar('fotoNaoGravada');
+      }
+    }
+
+    function tirarFotoDesejo() {
+      if (!desejoAberto) return;
+      desejoAberto.foto = null;
+      desejoAberto.tirarFoto = true;
+      document.getElementById('fotoDesejoPrevia').classList.add('escondido');
+    }
+
+    async function salvarDesejo() {
+      const da = desejoAberto;
+      if (!da) return;
+      const nome = document.getElementById('nomeDesejo').value.trim();
+      const totalCent = Math.round(lerDinheiro('valorDesejo') * 100);
+      if (!nome) { avisar('semDescricao'); return; }
+      if (!(totalCent > 0)) { avisar('valorInvalido'); return; }
+      let d = da.id ? desejos.find(x => x.id === da.id) : null;
+      if (!d) { d = { id: 'd' + Date.now() + Math.floor(Math.random() * 1000), criadoEm: obterDataBrasilia() }; desejos.push(d); }
+      d.nome = nome;
+      d.total = totalCent;
+      salvarDesejos();
+      fecharModal('modalDesejo');
+      desejoAberto = null;
+      uiPrefs.secao_desejos = true;
+      salvarUiPrefs();
+      aplicarSecao('desejos');
+      // a foto: troca (apaga a antiga e grava a nova) ou só tira
+      if (da.foto || da.tirarFoto) {
+        try {
+          await apagarFotosDasChaves([chaveFotoDesejo(d)]);
+          if (da.foto) {
+            await gravarFotos([{ id: novoIdFoto(), chave: chaveFotoDesejo(d), ordem: Date.now(), criadaEm: new Date().toISOString(),
+              foto: da.foto.foto, mini: da.foto.mini, bytes: da.foto.foto.size + da.foto.mini.size }]);
+            pedirArmazenamentoPersistente();
+          }
+          d.temFoto = !!da.foto;
+        } catch (e) {
+          avisar('fotoNaoGravada');
+        }
+        urlsFotoDesejo.delete(d.id);
+        salvarDesejos();
+      }
+      renderizarDesejos();
+    }
+
+    function excluirDesejo() {
+      const d = desejoAberto && desejos.find(x => x.id === desejoAberto.id);
+      if (!d) return;
+      const ligados = investimentos.filter(i => i.desejoId === d.id);
+      if (!confirm(`Excluir o desejo "${d.nome}"?` + (ligados.length
+        ? `\n\nO dinheiro que você guardou (${fmtVal(reaisDe(guardadoNoDesejo(d)))}) continua nos seus investimentos: só deixa de contar pra este desejo.`
+        : ''))) return;
+      ligados.forEach(i => { delete i.desejoId; });
+      if (ligados.length) salvarInvest();
+      desejos = desejos.filter(x => x.id !== d.id);
+      salvarDesejos();
+      if (d.temFoto) apagarFotosDasChaves([chaveFotoDesejo(d)]).catch(() => {});
+      urlsFotoDesejo.delete(d.id);
+      fecharModal('modalDesejo');
+      desejoAberto = null;
+      renderizarDesejos();
+    }
+
+    // guardar dinheiro num desejo: um aporte de verdade, ligado a ele
+    let desejoGuardando = null;
+
+    function abrirGuardarDesejo(id) {
+      const d = desejos.find(x => x.id === id);
+      if (!d) return;
+      desejoGuardando = d.id;
+      document.getElementById('tituloGuardarDesejo').textContent = 'Guardar pra: ' + d.nome;
+      document.getElementById('valorGuardarDesejo').value = '';
+      const selC = document.getElementById('contaGuardarDesejo');
+      selC.innerHTML = contas.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+      const ultima = uiPrefs.contaDosDesejos;
+      selC.value = ultima && contas.some(c => c.nome === ultima) ? ultima : primeiraConta();
+      const selT = document.getElementById('caixinhaGuardarDesejo');
+      selT.innerHTML = tiposAtivo.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      const ultimaCx = d.caixinha || uiPrefs.caixinhaDosDesejos;
+      selT.value = ultimaCx && tiposAtivo.includes(ultimaCx) ? ultimaCx : (tiposAtivo.includes('Poupança') ? 'Poupança' : tipoAtivoPadrao());
+      previaGuardarDesejo();
+      document.getElementById('modalGuardarDesejo').classList.remove('escondido');
+    }
+
+    function previaGuardarDesejo() {
+      const d = desejos.find(x => x.id === desejoGuardando);
+      const el = document.getElementById('previaGuardarDesejo');
+      if (!d || !el) return;
+      const v = Math.round(lerDinheiro('valorGuardarDesejo') * 100);
+      const g = guardadoNoDesejo(d) + Math.max(0, v);
+      const pct = d.total ? Math.round(g / d.total * 100) : 0;
+      el.textContent = v > 0
+        ? `Depois disso: ${fmtVal(reaisDe(g))} de ${fmtVal(reaisDe(d.total))} (${pct}%). Sai da conta escolhida e entra nos seus investimentos.`
+        : `Até agora: ${fmtVal(reaisDe(guardadoNoDesejo(d)))} de ${fmtVal(reaisDe(d.total))}.`;
+    }
+
+    function confirmarGuardarDesejo() {
+      const d = desejos.find(x => x.id === desejoGuardando);
+      if (!d) return;
+      const valor = lerDinheiro('valorGuardarDesejo');
+      if (!(valor > 0)) { avisar('valorInvalido'); return; }
+      const conta = document.getElementById('contaGuardarDesejo').value || primeiraConta();
+      const caixinha = document.getElementById('caixinhaGuardarDesejo').value || tipoAtivoPadrao();
+      uiPrefs.contaDosDesejos = conta;
+      uiPrefs.caixinhaDosDesejos = caixinha;
+      salvarUiPrefs();
+      d.caixinha = caixinha;
+      salvarDesejos();
+      registrarAporteComLancamento(valor, conta, caixinha, obterDataBrasilia(), 'Aporte - desejo: ' + d.nome, '', { desejoId: d.id });
+      desejoGuardando = null;
+      fecharModal('modalGuardarDesejo');
+      renderizarInvestimentos();
+      atualizarTudo();
     }
 
     /* APORTE ⇄ LANÇAMENTO
@@ -21700,23 +22570,7 @@
       const data = obterDataBrasilia();
       const observacao = document.getElementById('obsAporte').value.trim();
 
-      const idLanc = novoIdLancamento();
-      const inv = registrarAporte(valor, origem, tipoAtivo, data, idLanc);
-
-      lancamentos.unshift({
-        id: idLanc,
-        aporteId: inv.id,
-        tipo: 'despesa',
-        descricao: 'Aporte - poupança/investimento',
-        conta: origem || primeiraConta(),
-        formaModo: 'À Vista / Débito',
-        numParcelas: '1',
-        categoria: 'Investimento',
-        observacao,
-        data,
-        valor: valor.toFixed(2).replace('.', ',')
-      });
-      salvarLocalStorage();
+      registrarAporteComLancamento(valor, origem, tipoAtivo, data, 'Aporte - poupança/investimento', observacao);
       prepararObsDiscreta('Aporte', '');
 
       fecharModal('modalAporte');
@@ -22778,11 +23632,31 @@ let lancamentoVozPendente = null;
 // que permite o segundo toque no botão desligar a escuta em vez de abrir outra.
 let reconhecimentoVoz = null;
 let vozCanceladaManual = false;
+/* O mesmo ouvido serve pra duas coisas: ditar o LANÇAMENTO (o mic do
+   formulário) ou ditar a OBSERVAÇÃO do lançamento que está na tela de
+   confirmação ("Adicionar observação"). Muda só o que se faz com o texto. */
+let destinoFalaVoz = 'lancamento';
 
 function desligarMic() {
   reconhecimentoVoz = null;
   const btnMic = document.getElementById('btnMic');
   if (btnMic) btnMic.classList.remove('mic-animando');
+  mostrarEscutaObsVoz(false);
+}
+
+// o botão "Adicionar observação" vira "ouvindo…" enquanto o mic está aberto
+function mostrarEscutaObsVoz(ouvindo) {
+  const bt = document.getElementById('btnObsVoz');
+  if (!bt) return;
+  bt.classList.toggle('mic-animando', !!ouvindo);
+  bt.textContent = ouvindo ? '🎙️ Ouvindo… fale a observação' : '🎙️ Adicionar observação';
+}
+
+function avisoObsVoz(texto) {
+  const el = document.getElementById('statusObsVoz');
+  if (!el) return;
+  el.textContent = texto || '';
+  el.classList.toggle('escondido', !texto);
 }
 
 /* ============ VOZ ONDE O NAVEGADOR NÃO DEIXA ============
@@ -22840,9 +23714,16 @@ function pedirDitadoNoTeclado(input) {
 
 function abrirDitado(primeiraVez) {
   desligarMic();
+  const obs = destinoFalaVoz === 'observacao';
+  document.getElementById('tituloDitado').textContent = obs ? 'Ditar a observação' : 'Ditar o lançamento';
+  document.getElementById('exemploDitado').classList.toggle('escondido', obs);
+  document.getElementById('btnLancarDitado').textContent = obs ? 'Salvar com a observação' : 'Entendi, lançar';
+  document.getElementById('textoDitado').placeholder = obs ? 'ex: almoço com o pessoal do trabalho' : 'mercado 50 reais no crédito';
   const dica = document.getElementById('dicaDitado');
   if (dica) {
-    dica.textContent = primeiraVez
+    dica.textContent = obs
+      ? 'Toque no campo e use o microfone do seu teclado pra falar a observação. O lançamento é salvo com ela.'
+      : primeiraVez
       ? 'Este aparelho não deixa o app ouvir direto. Mas dá no mesmo: toque no campo abaixo e use o microfone do seu teclado.'
       : 'Toque no campo e use o microfone do seu teclado — ou escreva do jeito que você falaria.';
   }
@@ -22856,10 +23737,30 @@ function lancarTextoDitado() {
   const texto = document.getElementById('textoDitado').value.trim();
   if (!texto) { avisar('vozNaoEntendi'); return; }
   fecharModal('modalDitado');
+  if (destinoFalaVoz === 'observacao') { salvarVozComObservacao(texto); return; }
   interpretarFala(texto);        // exatamente o mesmo caminho da voz do Android
 }
 
-function iniciarReconhecimentoVoz() {
+/* "Adicionar observação" na tela de confirmação: abre o microfone de novo e,
+   com o texto ouvido, já salva o lançamento — sem voltar pra confirmação.
+   Errou a transcrição? Corrige depois, abrindo o lançamento. Não ouviu nada
+   ou foi cancelado? Nada é salvo: a confirmação continua ali. */
+function ouvirObservacaoVoz() {
+  if (!lancamentoVozPendente) return;
+  avisoObsVoz('');
+  iniciarReconhecimentoVoz('observacao');
+}
+
+function salvarVozComObservacao(texto) {
+  // fechou a confirmação no ✕ enquanto ouvia: desistiu, nada é salvo
+  if (!lancamentoVozPendente || document.getElementById('modalVoz').classList.contains('escondido')) return;
+  const t = String(texto || '').trim();
+  if (!t) { avisoObsVoz('Não ouvi a observação. Toque de novo, ou confirme sem ela.'); return; }
+  lancamentoVozPendente.observacao = t.charAt(0).toUpperCase() + t.slice(1);
+  confirmarLancamentoVoz();
+}
+
+function iniciarReconhecimentoVoz(destino) {
   // TOGGLE: se já está escutando, o toque desliga e o botão volta pra cor de "off"
   if (reconhecimentoVoz) {
     vozCanceladaManual = true;
@@ -22867,6 +23768,8 @@ function iniciarReconhecimentoVoz() {
     desligarMic();
     return;
   }
+  destinoFalaVoz = destino === 'observacao' ? 'observacao' : 'lancamento';
+  const paraObs = destinoFalaVoz === 'observacao';
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition || motorDeVozQuebrado()) {
@@ -22894,7 +23797,8 @@ function iniciarReconhecimentoVoz() {
   recognition.onstart = () => {
     comecou = true;
     clearTimeout(vigia);
-    btnMic.classList.add('mic-animando');
+    if (paraObs) mostrarEscutaObsVoz(true);
+    else btnMic.classList.add('mic-animando');
   };
 
   recognition.onspeechend = () => {
@@ -22906,6 +23810,7 @@ function iniciarReconhecimentoVoz() {
     marcarMotorDeVoz(false);       // ouviu: este aparelho está de boa
     desligarMic();
     const fala = event.results[0][0].transcript;
+    if (paraObs) { salvarVozComObservacao(fala); return; }
     interpretarFala(fala);
   };
 
@@ -22921,6 +23826,8 @@ function iniciarReconhecimentoVoz() {
       abrirDitado(true);
       return;
     }
+    // na observação o aviso fica na própria confirmação: nada foi salvo
+    if (paraObs) { avisoObsVoz('Não entendi. Toque de novo, ou confirme sem observação.'); return; }
     avisar('vozNaoEntendi');
   };
 
@@ -23335,6 +24242,8 @@ function interpretarFala(fala) {
     + (emprestimoPara ? ' · empréstimo p/ ' + emprestimoPara : '')
     + (data !== obterDataBrasilia() ? ' · ' + data.split('-').reverse().join('/') : '');
 
+  avisoObsVoz('');
+  mostrarEscutaObsVoz(false);
   document.getElementById('modalVoz').classList.remove('escondido');
 }
 
@@ -23364,7 +24273,9 @@ function preencherFormularioVoz() {
   }
 
   document.getElementById('dataCompra').value = lancamentoVozPendente.data || obterDataBrasilia();
-  document.getElementById('observacao').value = 'Lançamento via voz';
+  // sem texto automático: a observação é só o que você disser em "Adicionar
+  // observação" — igual a um lançamento feito por qualquer outro caminho
+  document.getElementById('observacao').value = lancamentoVozPendente.observacao || '';
   // "emprestei 50 pro Bernardo" já entra como cobrança em aberto, com prazo no
   // vencimento do cartão — sem precisar reabrir o formulário depois
   const paraQuem = lancamentoVozPendente.emprestimoPara || '';
@@ -23437,13 +24348,20 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.11-1';
+    const APP_VERSION = '2026.12.30-1';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.30-1', data: '30/12/2026', itens: [
+        'Lançamento por voz: a observação não ganha mais "Lançamento via voz" sozinha — fica vazia, como em qualquer lançamento. E a confirmação ganhou "🎙️ Adicionar observação": toque, fale a observação e o lançamento já é salvo com ela. Transcrição torta? Corrija depois, abrindo o lançamento.',
+        'Local do lançamento: na janela de observação, "Marcar local" grava onde você está pelo GPS do celular, sem internet. A ficha ganha "ver no mapa", que abre a posição no Google Maps. Quem quiser o nome do lugar pode ligar "Buscar nome do local pela internet" em Ajustes → Preferências → Local dos lançamentos (desligada, o padrão, nada sai do aparelho).',
+        'Metas de poupança, na aba Investimentos: escolha o valor e quantos quadradinhos, e o app sorteia o valor de cada um (R$ 1 a R$ 300, somando exatamente o total). Marcar um quadradinho pergunta de qual conta saiu o dinheiro e vira um aporte em Poupança; desmarcar desfaz o aporte. "Sortear de novo" mexe só nos que faltam.',
+        'Desejos, também na aba Investimentos: nome, valor e uma foto (que fica só no aparelho), com barra, quanto falta e o percentual. "Guardar dinheiro" é um aporte de verdade: você escolhe a conta e a caixinha (Poupança, Tesouro…), e o app sabe quanto foi pra cada desejo.',
+        'A aba Investimentos entrou em Ajustes → Preferências → Ordem dos cards: dá pra reordenar ou esconder Meus investimentos, Metas de poupança e Desejos.'
+      ] },
       { versao: '2026.12.11-1', data: '11/12/2026', itens: [
         'Gasto fixo com reembolso no cartão: a cobrança agora vence no próximo dia de cobrança depois do gasto, como fora do cartão. A academia do dia 2 com prazo dia 10 vence dia 10 do mesmo mês (antes, com o cartão fechando dia 1, ia pro dia 10 do mês seguinte e a pessoa sumia por um mês do quadro de Empréstimos). As cobranças que você não adiou na mão foram refeitas por essa regra. No cartão, a cobrança só entra no quadro a partir do dia do gasto.',
         'Fechamento da fatura com "de onde veio a diferença": com o arquivo do banco (PDF, CSV ou OFX) na conciliação, a janela de pagar mostra dois blocos, "Cobrado no banco, não lançado no app" e "Lançado no app, não veio na fatura" (no gasto fixo, com o aviso pra conferir se a assinatura acabou). Eles ficam guardados no fechamento: no card da fatura, "📋 De onde veio a diferença · ver" abre o resumo, e cada linha do banco tem o seu "lançar". Se a diferença tinha virado ajuste, o ajuste diminui no mesmo valor.',
@@ -23582,6 +24500,7 @@ function confirmarLancamentoVoz() {
     migrarCarimbosDeCobranca();
     carregarFixos();
     carregarInvest();
+    carregarMetasEDesejos();
     carregarTiposAtivo();
     migrarInvestimentos();   // depois de carregarInvest e carregarTiposAtivo
     vincularAportesAntigos();
@@ -23617,6 +24536,9 @@ function confirmarLancamentoVoz() {
     equiparCamposComCalculadora();   // todo campo de dinheiro da tela, inclusive os dos modais
     aplicarOrdemCards('abaFaturas');
     aplicarOrdemCards('abaGraficos');
+    aplicarOrdemCards('abaInvestimentos');
+    aplicarSecao('metasPoupanca');
+    aplicarSecao('desejos');
     aplicarSecao('indicadores');
     aplicarSecao('metas');
     aplicarSecao('fixos');
@@ -23629,6 +24551,8 @@ function confirmarLancamentoVoz() {
     aplicarSecao('contasCategorias');
     aplicarSecao('preferencias');
     aplicarSecao('ordemCards');
+    aplicarSecao('localPref');
+    atualizarPrefLocal();
     if (uiPrefs['secao_graficoPrincipal'] === undefined) uiPrefs['secao_graficoPrincipal'] = true;
     aplicarSecao('graficoPrincipal');
     // (a seção "gruposInvestimento" virou a janela de Contas e categorias)
@@ -23776,7 +24700,7 @@ function confirmarLancamentoVoz() {
 <div id="modalDitado" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalDitado')">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>Ditar o lançamento</h3>
+      <h3 id="tituloDitado">Ditar o lançamento</h3>
       <button class="btn-fechar" onclick="fecharModal('modalDitado')">&times;</button>
     </div>
     <p id="dicaDitado" style="color:var(--texto-medio);font-size:13px;margin-bottom:10px;line-height:1.5;"></p>
@@ -23784,13 +24708,13 @@ function confirmarLancamentoVoz() {
       <textarea id="textoDitado" rows="3" placeholder="mercado 50 reais no crédito"
                 onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();lancarTextoDitado();}"></textarea>
     </div>
-    <p style="color:var(--texto-tenue);font-size:11.5px;margin-bottom:14px;line-height:1.45;">
+    <p id="exemploDitado" style="color:var(--texto-tenue);font-size:11.5px;margin-bottom:14px;line-height:1.45;">
       Fale como falaria pra um amigo: <em>“uber 32 no débito”</em>, <em>“recebi 3 mil de salário”</em>,
       <em>“mercado 240 em 3 vezes no cartão”</em>. O app separa valor, categoria e forma sozinho.
     </p>
     <div style="display:flex;gap:10px;">
       <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalDitado')">Cancelar</button>
-      <button type="button" class="btn-salvar" style="flex:1;margin:0;" onclick="lancarTextoDitado()">Entendi, lançar</button>
+      <button type="button" class="btn-salvar" id="btnLancarDitado" style="flex:1;margin:0;" onclick="lancarTextoDitado()">Entendi, lançar</button>
     </div>
   </div>
 </div>
@@ -23801,7 +24725,7 @@ function confirmarLancamentoVoz() {
       <h3>Confira seu lançamento</h3>
       <button class="btn-fechar" onclick="fecharModal('modalVoz')">&times;</button>
     </div>
-    <p style="color:var(--texto-medio); font-size:13px; margin-bottom:12px;">Entendemos o seguinte da sua fala. Se estiver tudo certo, toque em Confirmar; se quiser ajustar algo antes, toque em Editar:</p>
+    <p style="color:var(--texto-medio); font-size:13px; margin-bottom:12px;">Entendemos o seguinte da sua fala. Se estiver tudo certo, toque em Confirmar; se quiser ajustar algo antes, toque em Editar. Quer contar mais? Toque em Adicionar observação e fale: o lançamento já é salvo com ela.</p>
     <div class="resumo-voz">
       <p><strong>Tipo:</strong> <span id="vozTipo" style="font-weight:bold;"></span></p>
       <p><strong>Descrição:</strong> <span id="vozDescricao"></span></p>
@@ -23809,6 +24733,9 @@ function confirmarLancamentoVoz() {
       <p><strong>Categoria:</strong> <span id="vozCategoria"></span></p>
       <p><strong>Forma:</strong> <span id="vozForma"></span></p>
     </div>
+    <!-- terceiro caminho: falar a observação e já salvar (ver ouvirObservacaoVoz) -->
+    <button type="button" class="btn-cancelar" id="btnObsVoz" style="width:100%; margin:0 0 10px;" onclick="ouvirObservacaoVoz()">🎙️ Adicionar observação</button>
+    <p id="statusObsVoz" class="escondido" style="font-size:11.5px; color:var(--amarelo); margin:-4px 0 10px; line-height:1.4;"></p>
     <div style="display:flex; gap:10px;">
       <button type="button" class="btn-cancelar" style="flex:1; margin:0;" onclick="editarLancamentoVoz()">Editar</button>
       <button type="button" class="btn-salvar" style="flex:1; margin:0; background-color:var(--verde); color:var(--texto);" onclick="confirmarLancamentoVoz()">Confirmar</button>

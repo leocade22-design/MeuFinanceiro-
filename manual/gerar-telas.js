@@ -807,6 +807,85 @@ fs.mkdirSync(OUT, { recursive: true });
   else console.log('!! a faixa de backup não apareceu (histórico com menos de 15 dias)');
   await page.evaluate(()=>{ localStorage.setItem(CHAVE_ULTIMO_BACKUP, obterDataBrasilia()); atualizarAvisoBackup(); });
 
+  // 40) voz: a confirmação com "Adicionar observação"
+  await page.evaluate(()=>{ mudarAba('abaLancamentos', document.querySelector('.nav-tab[onclick*="abaLancamentos"]')); interpretarFala('padaria 18 reais no débito'); });
+  await page.waitForTimeout(300);
+  await tiro('voz_observacao', '#modalVoz .modal-content');
+  await page.evaluate(()=>{ fecharModal('modalVoz'); lancamentoVozPendente = null; });
+
+  // 41) local do lançamento: a janela de observação com o local marcado, e a ficha
+  await page.evaluate(()=>{
+    abrirModalObs();
+    localForm = { lat: -23.561414, lng: -46.655881, precisao: 12, em: new Date().toISOString() };
+    renderizarLocalDoModalObs(); atualizarLinkObs();
+    document.getElementById('obsTemp').value = 'café da tarde com o pessoal';
+  });
+  await page.waitForTimeout(300);
+  await tiro('local_obs', '#modalObs .modal-content');
+  const idLocal = await page.evaluate(()=>{
+    salvarObsModal();
+    document.getElementById('descricao').value = 'Cafeteria';
+    document.getElementById('valor').value = 'R$ 32,50';
+    document.getElementById('conta').value = contas[0].nome;
+    atualizarVisibilidadeForma();
+    executarSalvarLancamento(32.5);
+    const l = lancamentos.find(x => x.descricao === 'Cafeteria');
+    abrirDetalheLancamentoPorId(l.id);
+    return l.id;
+  });
+  await page.waitForTimeout(400);
+  await tiro('local_ficha', '#modalDetalheCobranca .modal-content');
+  await page.evaluate(id=>{ fecharModal('modalDetalheCobranca'); lancamentos = lancamentos.filter(l => l.id !== id); salvarLocalStorage(); atualizarTudo(); }, idLocal);
+
+  // 42) a chave da busca de nome, em Ajustes → Preferências
+  await abrir('Ajustes');
+  await page.evaluate(()=>{ ['preferencias', 'localPref'].forEach(n => { uiPrefs['secao_' + n] = true; aplicarSecao(n); }); salvarUiPrefs();
+    document.getElementById('corpo-localPref').closest('.secao-pref').scrollIntoView({ block: 'start' }); });
+  await page.waitForTimeout(300);
+  await tiro('pref_local', '#corpo-localPref');
+  await page.evaluate(()=>{ ['localPref', 'preferencias'].forEach(n => { uiPrefs['secao_' + n] = false; aplicarSecao(n); }); salvarUiPrefs(); });
+
+  // 43) metas de poupança e desejos (fictícios), na aba Investimentos
+  await abrir('Investim.');
+  await page.evaluate(async ()=>{
+    const qs = sortearQuadradinhos(500000, 30);
+    metasPoupanca = [{ id: 'mDemo', nome: 'Reserva de emergência', total: 500000, quadrados: qs, criadaEm: obterDataBrasilia() }];
+    salvarMetasPoupanca();
+    [2, 5, 6, 11, 17, 23].forEach(k => registrarAporteComLancamento(qs[k] / 100, contas[0].nome, garantirCaixinha('Poupança'), obterDataBrasilia(),
+      'Aporte - meta: Reserva de emergência', '', { metaId: 'mDemo', metaQuadrado: k }));
+    // a foto do desejo: um desenho feito aqui mesmo (céu, mar e areia)
+    const c = document.createElement('canvas'); c.width = 600; c.height = 400;
+    const g = c.getContext('2d');
+    g.fillStyle = '#7cc6f2'; g.fillRect(0, 0, 600, 200);
+    g.fillStyle = '#ffd36b'; g.beginPath(); g.arc(470, 80, 46, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#1f7bb6'; g.fillRect(0, 200, 600, 110);
+    g.fillStyle = '#f2d9a0'; g.fillRect(0, 310, 600, 90);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
+    abrirDesejo();
+    desejoAberto.foto = await comprimirFoto(new File([blob], 'praia.png', { type: 'image/png' }));
+    document.getElementById('nomeDesejo').value = 'Viagem pro litoral';
+    document.getElementById('valorDesejo').value = 'R$ 6.000,00';
+    await salvarDesejo();
+    registrarAporteComLancamento(1800, contas[0].nome, 'Tesouro Direto', obterDataBrasilia(), 'Aporte - desejo: Viagem pro litoral', '', { desejoId: desejos[0].id });
+    desejos.push({ id: 'dDemo2', nome: 'Curso de inglês', total: 240000, criadoEm: obterDataBrasilia() });
+    salvarDesejos();
+    ['metasPoupanca', 'desejos'].forEach(n => { uiPrefs['secao_' + n] = true; aplicarSecao(n); }); salvarUiPrefs();
+    renderizarInvestimentos();
+    document.querySelector('[data-card="metasPoupanca"]').scrollIntoView({ block: 'start' });
+  });
+  await page.waitForTimeout(800);
+  await tiro('metas_poupanca', '[data-card="metasPoupanca"]');
+  await page.evaluate(()=>abrirQuadradinho('mDemo', 0));
+  await page.waitForTimeout(300);
+  await tiro('meta_quadradinho', '#modalQuadradinho .modal-content');
+  await page.evaluate(()=>{ fecharModal('modalQuadradinho'); document.querySelector('[data-card="desejos"]').scrollIntoView({ block: 'start' }); });
+  await page.waitForTimeout(500);
+  await tiro('desejos', '[data-card="desejos"]');
+  await page.evaluate(()=>{ abrirGuardarDesejo(desejos[0].id); document.getElementById('valorGuardarDesejo').value = 'R$ 300,00'; previaGuardarDesejo(); });
+  await page.waitForTimeout(300);
+  await tiro('desejo_guardar', '#modalGuardarDesejo .modal-content');
+  await page.evaluate(()=>fecharModal('modalGuardarDesejo'));
+
   // 30) primeira vez no app: o tutorial abre por cima e, embaixo, o cartão de boas-vindas
   await page.evaluate(()=>localStorage.clear());
   await page.reload(); await page.waitForTimeout(900);

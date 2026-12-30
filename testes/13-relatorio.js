@@ -51,7 +51,8 @@ iniciar('13 · relatório do consultor', async t => {
   t.ok(/Alimentação: R\$ [\d.]+,\d\d \(\d+% dos gastos\)/.test(r.texto) && /PicPay: R\$ 1\.500,00/.test(r.texto), 'para onde vai: por categoria e por conta (o aluguel no PicPay)');
   t.ok(/Parcelas em aberto: 1 compra, R\$ 1\.200,00 ainda por vir/.test(r.texto) && /Gastos fixos: 1, somando R\$ 55,90 por mês/.test(r.texto), 'compromissos: o fixo e a TV parcelada que ainda vem');
   t.ok(/Te devem R\$ 200,00/.test(r.texto) && /Bia: R\$ 200,00 \(R\$ 200,00 já vencidos\)/.test(r.texto), 'empréstimos: quem deve e o que já venceu');
-  t.ok(/Meta de Lazer estourada: R\$ 2\.000,00 de R\$ 500,00/.test(r.texto), 'dica: meta estourada');
+  // R$ 2.000,00 do show, mais o streaming de R$ 55,90 depois do dia 20
+  t.ok(/Meta de Lazer estourada: R\$ 2\.0(00|55),(00|90) de R\$ 500,00/.test(r.texto), 'dica: meta estourada');
   t.ok(/de juros e encargos do cartão/.test(r.texto) && /venceram há mais de 30 dias/.test(r.texto) && /Não há reserva de emergência/.test(r.texto),
     'dicas: juros pagos ao banco, cobrança velha e a reserva que falta');
   t.ok(/<table>/.test(r.html) && !/<script/i.test(r.html), 'na tela, as tabelas viram tabela de verdade');
