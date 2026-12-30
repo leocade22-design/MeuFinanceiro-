@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.30-2 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.30-3 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -449,14 +449,29 @@
     <div class="nota">
       <ul>
         <li><strong>O nome do lugar</strong> você escreve na observação, se quiser — o mapa já mostra onde foi.
-            Quem preferir que o app tente descobrir o nome pode ligar <em>Buscar nome do local pela internet</em>
-            em Ajustes (capítulo 14). Desligada, que é o padrão, nada sai do aparelho.</li>
+            Quem preferir que o app ajude pode ligar <em>Buscar nome do local pela internet</em> em Ajustes
+            (capítulo 14). Desligada, que é o padrão, nada sai do aparelho.</li>
         <li><strong>Com local marcado, o alfinete fica verde</strong> e aparece uma etiqueta embaixo da linha de ícones
             (a coordenada, ou o nome do lugar) com um <strong>✕</strong> pra tirar. Tocar no alfinete de novo mostra o
             local: a precisão, <em>ver no mapa</em> e <em>marcar de novo</em>. Como as fotos, só vale quando você
             salva o lançamento. Na compra parcelada, todas as parcelas ficam com o local.</li>
         <li><strong>Sem permissão de localização</strong>, o app avisa como liberar nas configurações do
             navegador (ou do app instalado).</li>
+      </ul>
+    </div>
+    <div class="tela metade"><img src="img/local_lugares.png" alt="Lista de lugares perto, do mais perto pro mais longe, com o tipo e a distância"></div>
+    <div class="legenda">Com a busca ligada: os lugares em volta, do mais perto pro mais longe. Toque no certo.</div>
+    <div class="nota">
+      <strong>Lugares perto.</strong> Com <em>Buscar nome do local pela internet</em> ligada, ao marcar o local o app
+      procura no <strong>OpenStreetMap</strong> os estabelecimentos cadastrados num raio de uns 100 metros e mostra
+      a lista, <strong>do mais perto pro mais longe</strong>, com o tipo (padaria, farmácia…) e a distância. Toque no
+      certo e o lançamento fica com <strong>esse nome</strong> — "Padaria Exemplo" em vez da rua ou da coordenada.
+      <ul>
+        <li><strong>Não achou nenhum?</strong> O cadastro do OpenStreetMap é feito por voluntários e pode estar
+            incompleto. Sem nenhum lugar no raio (ou tocando em <em>nenhum destes</em>), fica o nome da rua, como antes.</li>
+        <li><strong>Escolheu errado?</strong> Toque no alfinete e em <em>trocar o lugar</em>: a lista volta.</li>
+        <li>O app não usa o Google: a busca de lugares de lá pede uma chave paga, ligada a um cartão de crédito.
+            O OpenStreetMap é gratuito e não pede cadastro.</li>
       </ul>
     </div>
   </div>
@@ -1599,13 +1614,14 @@
             contar pra meta.</li>
         <li><strong>Cada meta abre e fecha.</strong> Fechada, mostra só o nome, a barra e quanto já foi guardado;
             toque no nome pra ver a grade inteira. Com várias metas (a viagem, o fundo de emergência), o card fica
-            curto.</li>
+            curto. Aberta, o <strong>lápis</strong> e a <strong>lixeira</strong> ficam no canto, acima da grade, e o
+            <em>sortear de novo</em> continua no rodapé.</li>
       </ul>
     </div>
     <div class="tela metade"><img src="img/meta_editar.png" alt="Janela de editar a meta, com o aviso de quantos quadradinhos ficam e quantos são sorteados"></div>
     <div class="legenda">Editar a meta: o que já foi marcado fica, só os vazios são sorteados de novo.</div>
     <div class="nota">
-      <strong>Editar a meta.</strong> Com a meta aberta, <em>editar</em> troca o nome, o valor total e a quantidade
+      <strong>Editar a meta.</strong> Com a meta aberta, o <strong>lápis</strong> troca o nome, o valor total e a quantidade
       de quadradinhos. Os já marcados (que viraram aporte) <strong>não mudam</strong>: o app calcula quanto falta
       pra nova meta e sorteia de novo só os vazios, de R$ 1 a R$ 300 cada. Se não couber — por exemplo, muito
       dinheiro pra poucos quadradinhos vazios —, a janela avisa e diz quantos quadradinhos usar.
@@ -1617,19 +1633,20 @@
        como as fotos dos lançamentos. O card mostra a barra, quanto já foi guardado, quanto falta e o
        percentual.</p>
     <div class="tela metade"><img src="img/desejos.png" alt="Card Desejos com dois desejos e a barra de progresso"></div>
-    <div class="tela metade"><img src="img/desejo_guardar.png" alt="Janela de guardar dinheiro num desejo, com conta e caixinha"></div>
-    <div class="legenda">Um desejo aberto (o outro, fechado) e a janela do <em>trocar</em>: de qual conta sai, em qual caixinha entra.</div>
+    <div class="tela metade"><img src="img/desejo_guardar.png" alt="Janela Incluir valor, com o valor, a conta e a caixinha"></div>
+    <div class="legenda">Um desejo aberto (o outro, fechado) e a janela do <em>Incluir valor</em>: quanto, de qual conta sai, em qual caixinha entra.</div>
     <div class="nota">
       <strong>Cada desejo abre e fecha.</strong> Fechado, mostra só o nome e a porcentagem; toque pra ver a foto, a
       barra, quanto foi e quanto falta. No canto ficam o <strong>lápis</strong> (troca nome, valor e foto) e a
       <strong>lixeira</strong> (exclui o desejo; o dinheiro guardado continua nos seus investimentos).
     </div>
     <div class="nota">
-      <strong>Guardar dinheiro num desejo também é aporte de verdade.</strong> Embaixo do desejo aberto ficam o
-      campo de valor e o botão <strong>Guardar</strong>, em verde. A linha de baixo diz de qual conta sai e em qual
-      <em>caixinha</em> entra (os mesmos grupos de investimento de sempre: Poupança, um Tesouro Direto…), e
-      <em>trocar</em> abre a janela pra escolher outras — o desejo lembra a escolha. O aporte fica ligado ao
-      desejo: mesmo misturado com outros na mesma poupança, o app sabe quanto foi guardado pra ele.
+      <strong>Guardar dinheiro num desejo também é aporte de verdade.</strong> Embaixo da barra do desejo aberto
+      fica um botão só: <strong>Incluir valor</strong>. Ele abre uma janela pra dizer quanto, de qual conta sai e em
+      qual <em>caixinha</em> entra (os mesmos grupos de investimento de sempre: Poupança, um Tesouro Direto…). A janela
+      já vem com a última conta e caixinha usadas naquele desejo. Confirmando, o saldo da conta desce, o aporte entra e a
+      barra anda. O aporte fica ligado ao desejo: mesmo misturado com outros na mesma poupança, o app sabe quanto foi
+      guardado pra ele.
     </div>
   </div>
 </section>
@@ -1733,13 +1750,13 @@
     <h3>Preferências: Local dos lançamentos</h3>
     <p>Em <em>Preferências → Local dos lançamentos</em> fica a única chave do app que liga a internet:
        <strong>Buscar nome do local pela internet</strong>. Ela nasce <strong>desligada</strong>, e assim o app é
-       100% offline: o <em>Marcar local</em> usa só o GPS do celular.</p>
+       100% offline: o alfinete da observação usa só o GPS do celular.</p>
     <div class="tela metade"><img src="img/pref_local.png" alt="Preferências, Local dos lançamentos, com a chave Buscar nome do local pela internet"></div>
     <div class="nota atencao">
       <strong>Ligada</strong> (o app pede confirmação), a posição de cada local que você marcar é enviada ao
-      OpenStreetMap (nominatim.openstreetmap.org), um serviço de mapas fora do app, pra tentar descobrir o nome
-      do lugar. Vai só a latitude e a longitude — nada do lançamento. É o único ponto do app que conversa com
-      a internet, e o app trava qualquer outra conexão.
+      OpenStreetMap — <em>overpass-api.de</em>, pra listar os estabelecimentos em volta, e
+      <em>nominatim.openstreetmap.org</em>, pro nome da rua quando não há nenhum. Vai só a latitude e a longitude —
+      nada do lançamento. É o único ponto do app que conversa com a internet, e o app trava qualquer outra conexão.
     </div>
 
     <h3>Preferências: Acessibilidade e Ajuda</h3>

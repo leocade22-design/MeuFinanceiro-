@@ -2,10 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <!-- REDE: o app só conversa com ele mesmo. A única exceção é o serviço de
-       mapas da busca de nome do local, chamado só com a chave ligada em
-       Ajustes (ver RedeExterna). Qualquer outra conexão o navegador recusa. -->
-  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://nominatim.openstreetmap.org">
+  <!-- REDE: o app só conversa com ele mesmo. A única exceção são os dois
+       endereços do OpenStreetMap da busca do nome do local (lugares perto e
+       rua), chamados só com a chave ligada em Ajustes (ver RedeExterna).
+       Qualquer outra conexão o navegador recusa. -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://nominatim.openstreetmap.org https://overpass-api.de">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <meta name="theme-color" content="#121212">
   <link rel="manifest" href="manifest.json">
@@ -865,13 +866,20 @@
     .cont-fotos { margin-left:auto; font-size:11px; color:var(--texto-tenue); }
     .aviso-obs { font-size:11.5px; color:var(--texto-tenue); margin-top:6px; line-height:1.45; }
     .aviso-obs:empty { display:none; }
-    .etiqueta-local { margin-top:8px; display:inline-flex; flex-direction:column; gap:4px; max-width:100%;
+    .etiqueta-local { margin-top:8px; display:flex; flex-direction:column; gap:4px; max-width:100%;
       border:1px solid var(--borda); border-radius:10px; padding:5px 6px 5px 10px; font-size:12px; color:var(--texto-forte); }
     .etiqueta-local .linha-et { display:flex; align-items:center; gap:6px; min-width:0; }
     .etiqueta-local .nome-local { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
     .etiqueta-local .tirar-local { border:none; background:none; color:var(--texto-fraco); font-size:16px; line-height:1; cursor:pointer; padding:2px 6px; }
     .etiqueta-local .det-local { font-size:11px; color:var(--texto-tenue); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
     .etiqueta-local .det-local button { border:none; background:none; color:var(--azul); font-size:11.5px; font-weight:600; cursor:pointer; padding:0; }
+    .lugares-perto { display:flex; flex-direction:column; gap:4px; margin-top:4px; padding-top:6px; border-top:1px solid var(--borda-fraca); }
+    .lugares-perto .titulo-lugares { font-size:11px; color:var(--texto-tenue); }
+    .lugar-perto { display:flex; justify-content:space-between; align-items:baseline; gap:10px; text-align:left; background:var(--campo);
+      border:1px solid var(--borda); border-radius:8px; padding:8px 10px; color:var(--texto-forte); font:inherit; font-size:12.5px; cursor:pointer; min-height:40px; }
+    .lugar-perto .nome-lugar { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .lugar-perto small { flex-shrink:0; color:var(--texto-tenue); font-size:11px; }
+    .lugares-perto .nenhum-lugar { border:none; background:none; color:var(--azul); font-size:11.5px; font-weight:600; cursor:pointer; padding:4px 0; text-align:left; }
     /* Local marcado na janela de observação e na ficha */
     .info-local { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--texto-forte); margin-bottom:8px; }
     .info-local .onde { flex:1; min-width:0; }
@@ -904,12 +912,12 @@
     .icones-desejo { display:flex; gap:4px; flex-shrink:0; }
     .btn-icone-desejo { width:34px; height:34px; border-radius:9px; border:1px solid var(--borda); background:transparent; color:var(--texto-fraco);
       display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-    .guardar-desejo { display:flex; gap:8px; margin-top:10px; }
-    .guardar-desejo input { flex:1; min-width:0; margin:0; }
-    .btn-guardar-desejo { flex:0 0 auto; min-height:44px; padding:0 18px; border:none; border-radius:10px; background:var(--verde); color:#10240f; font-weight:700; font-size:14px; cursor:pointer; }
-    .destino-desejo { font-size:11px; color:var(--texto-tenue); margin-top:6px; }
-    .destino-desejo strong { color:var(--texto-fraco); font-weight:600; }
-    .destino-desejo button { border:none; background:none; color:var(--azul); font-size:11px; font-weight:600; cursor:pointer; padding:0; }
+    /* "Incluir valor": o mesmo verde do "+ Novo desejo", menor */
+    .btn-incluir-valor { margin-top:10px; min-height:40px; padding:8px 16px; border-radius:10px; cursor:pointer; font-family:inherit;
+      background:rgba(95,153,51,.10); border:1px solid rgba(95,153,51,.30); color:var(--acento-claro); font-size:13px; font-weight:600; }
+    .btn-incluir-valor:active { background:rgba(95,153,51,.20); }
+    .linha-meta { display:flex; align-items:flex-start; gap:8px; }
+    .linha-meta .sub-progresso { flex:1; min-width:0; }
     .btn-foto:disabled { opacity:.45; cursor:default; }
     .icone-tem-foto { display:inline-flex; vertical-align:-1px; margin-left:6px; color:var(--texto-tenue); }
     .carrossel-ficha { margin:0 0 12px; }
@@ -1899,12 +1907,12 @@
             <span class="chevron-sec" id="chevron-localPref">▸</span>
           </button>
           <div id="corpo-localPref" class="escondido corpo-pref">
-            <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;line-height:1.45;">Na janela de observação, <em>Marcar local</em> grava onde você está pelo GPS do celular, sem internet. A ficha do lançamento ganha um <em>ver no mapa</em>. O nome do lugar você escreve na observação, se quiser.</p>
+            <p style="color:var(--texto-medio);font-size:12px;margin-bottom:10px;line-height:1.45;">Na janela de observação, o alfinete grava onde você está pelo GPS do celular, sem internet. A ficha do lançamento ganha um <em>ver no mapa</em>. Com a busca abaixo ligada, o app mostra os estabelecimentos em volta pra você tocar no certo.</p>
             <label class="check-credito" style="margin-bottom:6px;">
               <input type="checkbox" id="chkBuscarNomeLocal" onchange="alternarBuscaNomeLocal()" aria-label="Buscar nome do local pela internet" style="width:auto;margin:0;">
               <span>Buscar nome do local pela internet</span>
             </label>
-            <p style="color:var(--amarelo);font-size:11.5px;line-height:1.45;margin-bottom:4px;">Ligada, a posição de cada local que você marcar é enviada ao OpenStreetMap (nominatim.openstreetmap.org), um serviço de mapas fora do app, pra tentar descobrir o nome do estabelecimento. Desligada, que é o padrão, nada sai do aparelho: o app continua 100% offline.</p>
+            <p style="color:var(--amarelo);font-size:11.5px;line-height:1.45;margin-bottom:4px;">Ligada, a posição de cada local que você marcar é enviada ao OpenStreetMap (overpass-api.de e nominatim.openstreetmap.org), serviços de mapas fora do app, pra listar os estabelecimentos em volta (ou, sem nenhum, o nome da rua). Desligada, que é o padrão, nada sai do aparelho: o app continua 100% offline.</p>
           </div>
         </div>
 
@@ -2930,7 +2938,7 @@
   <div id="modalGuardarDesejo" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalGuardarDesejo')">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 id="tituloGuardarDesejo">Guardar dinheiro</h3>
+        <h3 id="tituloGuardarDesejo">Incluir valor</h3>
         <button class="btn-fechar" onclick="fecharModal('modalGuardarDesejo')">&times;</button>
       </div>
       <div class="form-group"><label for="valorGuardarDesejo">Quanto</label><input type="text" id="valorGuardarDesejo" inputmode="numeric" placeholder="R$ 0,00" oninput="mascaraMoeda(this); previaGuardarDesejo();"></div>
@@ -2941,7 +2949,7 @@
       <p id="previaGuardarDesejo" style="font-size:11.5px;line-height:1.45;color:var(--texto-medio);margin:-4px 0 12px;"></p>
       <div style="display:flex;gap:10px;">
         <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalGuardarDesejo')">Cancelar</button>
-        <button type="button" class="btn-salvar" style="flex:1;margin:0;" onclick="confirmarGuardarDesejo()">Guardar</button>
+        <button type="button" class="btn-salvar" style="flex:1;margin:0;" onclick="confirmarGuardarDesejo()">Incluir</button>
       </div>
     </div>
   </div>
@@ -4963,7 +4971,7 @@
         bt.title = rot;
       }
       box.classList.toggle('escondido', !localForm);
-      if (!localForm) { box.innerHTML = ''; localDetalhado = false; return; }
+      if (!localForm) { box.innerHTML = ''; localDetalhado = false; lugaresPerto = null; return; }
       const coord = localForm.lat.toFixed(5) + ', ' + localForm.lng.toFixed(5);
       box.innerHTML = `<span class="linha-et"><span class="nome-local"></span>
           <button type="button" class="tirar-local" aria-label="Tirar o local" title="Tirar o local" onclick="tirarLocalDoFormulario()">✕</button></span>`
@@ -4971,6 +4979,80 @@
             <a class="link-mapa" href="${linkDoMapa(localForm)}" target="_blank" rel="noopener">ver no mapa</a>
             <button type="button" onclick="marcarLocalDoFormulario()">marcar de novo</button></span>` : '');
       box.querySelector('.nome-local').textContent = '📍 ' + (localForm.nome || coord);
+      // a lista dos lugares perto, quando há (e o "trocar o lugar" no detalhe)
+      const temLista = lugaresPerto && lugaresPerto.alvo === localForm;
+      if (temLista && localDetalhado) {
+        box.querySelector('.det-local').insertAdjacentHTML('beforeend', '<button type="button" onclick="reabrirLugaresPerto()">trocar o lugar</button>');
+      }
+      if (temLista && lugaresPerto.aberta) {
+        const lista = document.createElement('div');
+        lista.className = 'lugares-perto';
+        lista.innerHTML = '<span class="titulo-lugares">Lugares perto · toque no certo</span>'
+          + lugaresPerto.lista.map((l, k) => `<button type="button" class="lugar-perto" data-lugar="${k}"><span class="nome-lugar"></span>`
+            + `<small>${l.tipo ? esc(l.tipo) + ' · ' : ''}${Math.max(5, Math.round(l.dist / 5) * 5)} m</small></button>`).join('')
+          + '<button type="button" class="nenhum-lugar" onclick="nenhumLugarPerto()">nenhum destes (usar a rua)</button>';
+        lista.querySelectorAll('[data-lugar]').forEach(b => {
+          b.querySelector('.nome-lugar').textContent = lugaresPerto.lista[+b.dataset.lugar].nome;
+          b.onclick = () => escolherLugarPerto(+b.dataset.lugar);
+        });
+        box.appendChild(lista);
+      }
+    }
+
+    /* LUGARES PERTO (com a chave ligada): primeiro os estabelecimentos em
+       volta, do mais perto pro mais longe, pra você tocar no certo — o nome
+       dele vai pro lançamento. Sem nenhum cadastrado perto (ou se você tocar
+       em "nenhum destes"), fica o nome da rua, como antes. */
+    let lugaresPerto = null;   // { alvo, lista, aberta }
+
+    function buscarLugaresPerto(alvo) {
+      avisoLocal('Procurando lugares perto…');
+      RedeExterna.lugaresPerto(alvo.lat, alvo.lng).then(lista => {
+        if (localForm !== alvo) return;   // marcou de novo ou tirou enquanto buscava
+        if (lista && lista.length) {
+          lugaresPerto = { alvo, lista, aberta: true };
+          avisoLocal('');
+          renderizarLocalDoModalObs();
+        } else {
+          buscarRuaDoLocal(alvo);
+        }
+      });
+    }
+
+    function buscarRuaDoLocal(alvo) {
+      avisoLocal('Procurando o nome da rua…');
+      RedeExterna.nomeDoLocal(alvo.lat, alvo.lng).then(nome => {
+        if (localForm !== alvo) return;
+        if (nome) { alvo.nome = nome; avisoLocal(''); }
+        else avisoLocal('Não achei o nome deste lugar. A posição está marcada assim mesmo.');
+        renderizarLocalDoModalObs();
+        atualizarLinkObs();
+      });
+    }
+
+    function escolherLugarPerto(k) {
+      const lp = lugaresPerto;
+      if (!lp || lp.alvo !== localForm || !lp.lista[k]) return;
+      localForm.nome = lp.lista[k].nome;
+      lp.aberta = false;
+      localDetalhado = false;
+      renderizarLocalDoModalObs();
+      atualizarLinkObs();
+    }
+
+    function nenhumLugarPerto() {
+      const lp = lugaresPerto;
+      if (!lp || lp.alvo !== localForm) return;
+      lp.aberta = false;
+      renderizarLocalDoModalObs();
+      buscarRuaDoLocal(localForm);
+    }
+
+    function reabrirLugaresPerto() {
+      if (!lugaresPerto || lugaresPerto.alvo !== localForm) return;
+      lugaresPerto.aberta = true;
+      localDetalhado = false;
+      renderizarLocalDoModalObs();
     }
 
     function tocarIconeLocal() {
@@ -4994,6 +5076,7 @@
     function carregarLocalDoFormulario(l) {
       localForm = l && l.local && isFinite(l.local.lat) && isFinite(l.local.lng) ? Object.assign({}, l.local) : null;
       localDetalhado = false;
+      lugaresPerto = null;
       avisoLocal('');
       renderizarLocalDoModalObs();
     }
@@ -5016,16 +5099,7 @@
         renderizarLocalDoModalObs();
         atualizarLinkObs();
         // nome pela internet: só com a chave ligada (senão nem tenta)
-        if (RedeExterna.ligada()) {
-          avisoLocal('Procurando o nome do lugar na internet…');
-          RedeExterna.nomeDoLocal(alvo.lat, alvo.lng).then(nome => {
-            if (localForm !== alvo) return;   // marcou de novo ou tirou enquanto buscava
-            if (nome) { alvo.nome = nome; avisoLocal(''); }
-            else avisoLocal('Não achei o nome deste lugar. A posição está marcada assim mesmo.');
-            renderizarLocalDoModalObs();
-            atualizarLinkObs();
-          });
-        }
+        if (RedeExterna.ligada()) buscarLugaresPerto(alvo);
       }, erro => {
         bt.disabled = false;
         bt.classList.remove('procurando');
@@ -5041,7 +5115,7 @@
     // Ajustes → Preferências → Local dos lançamentos
     function alternarBuscaNomeLocal() {
       const chk = document.getElementById('chkBuscarNomeLocal');
-      if (chk.checked && !confirm('Ligar a busca do nome do local?\n\nCada local que você marcar vai ser enviado ao OpenStreetMap (nominatim.openstreetmap.org) pra descobrir o nome do lugar. Desligada, nada sai do aparelho.')) {
+      if (chk.checked && !confirm('Ligar a busca do nome do local?\n\nCada local que você marcar vai ser enviado ao OpenStreetMap (overpass-api.de e nominatim.openstreetmap.org) pra listar os lugares em volta. Desligada, nada sai do aparelho.')) {
         chk.checked = false;
         return;
       }
@@ -5061,43 +5135,108 @@
 
        Todo o resto do app é offline. Este módulo é a exceção, e mora sozinho
        pra ser fácil de auditar: procure "fetch(" no arquivo e só aparecem o
-       manual (que é do próprio app) e a chamada daqui.
+       manual (que é do próprio app) e a chamada daqui (_json).
 
        · Só funciona com a chave "Buscar nome do local pela internet" ligada
          (Ajustes → Preferências → Local dos lançamentos). Desligada — o
-         padrão —, nomeDoLocal devolve nada sem tocar na rede.
+         padrão —, nada sai daqui: _json devolve nada sem tocar na rede.
        · Manda só a latitude e a longitude, nada do lançamento (nem valor,
          nem descrição), sem cookie (credentials: 'omit').
-       · Serviço: Nominatim, do OpenStreetMap — gratuito e sem cadastro.
+       · Serviços: dois endereços do OpenStreetMap, gratuitos e sem cadastro.
+         O Overpass (overpass-api.de) diz quais estabelecimentos existem em
+         volta; o Nominatim (nominatim.openstreetmap.org), a rua, quando não
+         há estabelecimento cadastrado perto. Google Places ficou de fora de
+         propósito: pede chave com cartão e cobra por consulta.
        · A política de segurança do index.html (Content-Security-Policy, lá no
-         topo) só deixa o app conectar nele mesmo e neste endereço: se um dia
-         alguém escrever outra chamada pra outro lugar, o navegador recusa. */
+         topo) só deixa o app conectar nele mesmo e nesses dois endereços: se
+         um dia alguém escrever outra chamada pra outro lugar, o navegador recusa. */
     const RedeExterna = Object.freeze({
-      SERVICO: 'https://nominatim.openstreetmap.org',
+      SERVICOS: Object.freeze({
+        rua: 'https://nominatim.openstreetmap.org',   // o endereço (rua e número) de um ponto
+        lugares: 'https://overpass-api.de'            // os estabelecimentos cadastrados em volta
+      }),
+      RAIO_LUGARES: 100,   // metros
       ligada() {
         return !!(uiPrefs && uiPrefs.buscarNomeLocal);
       },
-      async nomeDoLocal(lat, lng) {
+      // A ÚNICA chamada de rede do módulo, e só pros dois endereços acima
+      async _json(url, opcoes) {
         if (!this.ligada()) return null;
-        if (!isFinite(lat) || !isFinite(lng)) return null;
-        const url = this.SERVICO + '/reverse?format=jsonv2&zoom=18&addressdetails=0&accept-language=pt-BR'
-          + '&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+        if (!Object.values(this.SERVICOS).some(h => url.startsWith(h + '/'))) return null;
         const corte = new AbortController();
-        const relogio = setTimeout(() => corte.abort(), 8000);
+        const relogio = setTimeout(() => corte.abort(), 10000);
         try {
-          const r = await fetch(url, { credentials: 'omit', signal: corte.signal });
+          const r = await fetch(url, Object.assign({ credentials: 'omit', signal: corte.signal }, opcoes || {}));
           if (!r.ok) return null;
-          const j = await r.json();
-          // o nome do estabelecimento; sem ele, o começo do endereço (rua e número)
-          const nome = (j && (j.name || (j.display_name || '').split(',').slice(0, 2).join(','))) || '';
-          return nome.trim().slice(0, 80) || null;
+          return await r.json();
         } catch (e) {
           return null;   // sem internet, serviço fora, demorou: a posição fica marcada assim mesmo
         } finally {
           clearTimeout(relogio);
         }
+      },
+      // o nome da rua (ou do lugar exato) de um ponto
+      async nomeDoLocal(lat, lng) {
+        if (!isFinite(lat) || !isFinite(lng)) return null;
+        const j = await this._json(this.SERVICOS.rua + '/reverse?format=jsonv2&zoom=18&addressdetails=0&accept-language=pt-BR'
+          + '&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng));
+        // o nome do estabelecimento; sem ele, o começo do endereço (rua e número)
+        const nome = (j && (j.name || (j.display_name || '').split(',').slice(0, 2).join(','))) || '';
+        return nome.trim().slice(0, 80) || null;
+      },
+      /* Os estabelecimentos com nome num raio de RAIO_LUGARES metros, do mais
+         perto pro mais longe. null = não deu pra buscar; [] = não tem nenhum. */
+      async lugaresPerto(lat, lng) {
+        if (!isFinite(lat) || !isFinite(lng)) return null;
+        const r = this.RAIO_LUGARES;
+        const tipos = ['amenity', 'shop', 'tourism', 'leisure', 'office', 'craft', 'healthcare'];
+        const consulta = '[out:json][timeout:10];('
+          + tipos.map(k => `nwr(around:${r},${lat},${lng})["name"]["${k}"];`).join('') + ');out center 60;';
+        const j = await this._json(this.SERVICOS.lugares + '/api/interpreter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(consulta)
+        });
+        if (!j || !Array.isArray(j.elements)) return null;
+        const vistos = new Set();
+        return j.elements.map(e => {
+          const t = e.tags || {};
+          const la = e.lat != null ? e.lat : (e.center && e.center.lat);
+          const lo = e.lon != null ? e.lon : (e.center && e.center.lon);
+          return { nome: String(t.name || '').trim().slice(0, 80), tipo: tipoDoLugar(t), dist: distanciaEmMetros(lat, lng, la, lo) };
+        })
+          .filter(x => x.nome && isFinite(x.dist) && x.dist <= r + 20)
+          .sort((a, b) => a.dist - b.dist)
+          .filter(x => { const k = textoChave(x.nome); if (vistos.has(k)) return false; vistos.add(k); return true; })
+          .slice(0, 12);
       }
     });
+
+    function distanciaEmMetros(lat1, lng1, lat2, lng2) {
+      if (![lat1, lng1, lat2, lng2].every(isFinite)) return NaN;
+      const rad = g => g * Math.PI / 180;
+      const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // o tipo do lugar em português, pros mais comuns (os outros ficam sem)
+    const TIPOS_DE_LUGAR = {
+      restaurant: 'restaurante', cafe: 'café', fast_food: 'lanchonete', bar: 'bar', pub: 'bar', ice_cream: 'sorveteria',
+      pharmacy: 'farmácia', fuel: 'posto', bank: 'banco', atm: 'caixa eletrônico', parking: 'estacionamento',
+      hospital: 'hospital', clinic: 'clínica', dentist: 'dentista', doctors: 'consultório', school: 'escola',
+      cinema: 'cinema', theatre: 'teatro', marketplace: 'feira', place_of_worship: 'igreja',
+      supermarket: 'supermercado', bakery: 'padaria', convenience: 'conveniência', butcher: 'açougue', clothes: 'roupas',
+      shoes: 'calçados', mall: 'shopping', greengrocer: 'hortifrúti', hairdresser: 'cabeleireiro', beauty: 'beleza',
+      books: 'livraria', electronics: 'eletrônicos', hardware: 'ferragens', pet: 'pet shop', optician: 'ótica',
+      hotel: 'hotel', hostel: 'hostel', museum: 'museu', fitness_centre: 'academia', sports_centre: 'esportes', gym: 'academia'
+    };
+    function tipoDoLugar(t) {
+      for (const k of ['shop', 'amenity', 'tourism', 'leisure', 'healthcare']) {
+        if (t[k] && TIPOS_DE_LUGAR[t[k]]) return TIPOS_DE_LUGAR[t[k]];
+      }
+      return '';
+    }
 
     /* FOTOS E MEMÓRIAS
        Até 5 fotos por lançamento, tiradas na hora ou escolhidas da galeria —
@@ -22312,14 +22451,16 @@
             <span class="chevron-sec">${aberta ? '▾' : '▸'}</span>
           </button>
           <div class="barra-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.pct}"><span style="width:${e.pct}%"></span></div>
-          ${aberta ? `<div class="sub-progresso">${feita ? 'Meta concluída! ' : ''}${e.n} de ${m.quadrados.length} quadradinhos · ${e.pct}% · cada um vira aporte em ${CAIXINHA_DAS_METAS}</div>
+          ${aberta ? `<div class="linha-meta">
+            <div class="sub-progresso">${feita ? 'Meta concluída! ' : ''}${e.n} de ${m.quadrados.length} quadradinhos · ${e.pct}% · cada um vira aporte em ${CAIXINHA_DAS_METAS}</div>
+            <div class="icones-desejo">
+              <button type="button" class="btn-icone-desejo" data-editar-meta aria-label="Editar ${esc(m.nome)}" title="Editar">${SVG_LAPIS_DESEJO}</button>
+              <button type="button" class="btn-icone-desejo" data-excluir-meta aria-label="Excluir ${esc(m.nome)}" title="Excluir">${SVG_LIXO_DESEJO}</button>
+            </div>
+          </div>
           <div class="grade-quadradinhos">${m.quadrados.map((c, k) => `<button type="button" class="quadradinho${e.marcados[k] ? ' marcado' : ''}" data-quadradinho="${k}"
               aria-pressed="${e.marcados[k] ? 'true' : 'false'}" aria-label="${e.marcados[k] ? 'Marcado: ' : 'Guardar '}R$ ${fmtQuadradinho(c)}"><small>R$</small>${fmtQuadradinho(c)}${e.marcados[k] ? '<small>✓</small>' : ''}</button>`).join('')}</div>
-          <div class="acoes-meta">
-            <button type="button" class="btn-mini" data-editar-meta>editar</button>
-            ${faltam ? `<button type="button" class="btn-mini" data-sortear>sortear de novo</button>` : ''}
-            <button type="button" class="btn-mini" data-excluir-meta>excluir meta</button>
-          </div>` : ''}
+          ${faltam ? `<div class="acoes-meta"><button type="button" class="btn-mini" data-sortear>sortear de novo</button></div>` : ''}` : ''}
         </div>`;
       }).join('');
       box.querySelectorAll('.meta-poup').forEach(el => {
@@ -22450,9 +22591,9 @@
 
     /* Cada desejo abre e fecha (secao_desejo-<id>): fechado, só o nome e a
        porcentagem; aberto, a foto, a barra, quanto foi e quanto falta, o lápis
-       e a lixeira no canto e, embaixo, o valor + "Guardar". Guardar usa a
-       conta e a caixinha da linha de baixo (a última usada); "trocar" abre a
-       janela pra escolher outras. */
+       e a lixeira no canto e, embaixo, um botão só: "Incluir valor". O valor,
+       a conta de onde sai e a caixinha onde entra ficam na janela que ele
+       abre (já com a última conta e caixinha usadas nesse desejo). */
     function destinoDoDesejo(d) {
       const conta = [d.conta, uiPrefs.contaDosDesejos].find(c => c && contas.some(x => x.nome === c)) || primeiraConta();
       const caixinha = [d.caixinha, uiPrefs.caixinhaDosDesejos].find(t => t && tiposAtivo.includes(t))
@@ -22474,7 +22615,6 @@
         const falta = Math.max(0, d.total - g);
         const pct = d.total ? Math.round(g / d.total * 100) : 0;
         const aberto = secaoEstaAberta('desejo-' + d.id);
-        const dest = destinoDoDesejo(d);
         return `<div class="desejo${aberto ? ' aberto' : ''}" data-desejo="${esc(d.id)}">
           <button type="button" class="cab-item" data-alternar aria-expanded="${aberto}">
             <span class="cab"><strong>${pct >= 100 ? '🎉 ' : ''}${esc(d.nome)}</strong><span>${pct}%</span></span>
@@ -22491,11 +22631,7 @@
               <button type="button" class="btn-icone-desejo" data-excluir-desejo aria-label="Excluir ${esc(d.nome)}" title="Excluir">${SVG_LIXO_DESEJO}</button>
             </div>
           </div>
-          <div class="guardar-desejo">
-            <input type="text" inputmode="numeric" placeholder="R$ 0,00" data-valor-desejo aria-label="Quanto guardar em ${esc(d.nome)}" oninput="mascaraMoeda(this)">
-            <button type="button" class="btn-guardar-desejo" data-guardar>Guardar</button>
-          </div>
-          <div class="destino-desejo">sai de <strong>${esc(dest.conta)}</strong> · entra em <strong>${esc(dest.caixinha)}</strong> · <button type="button" data-trocar>trocar</button></div>` : ''}
+          <button type="button" class="btn-incluir-valor" data-incluir>Incluir valor</button>` : ''}
         </div>`;
       }).join('');
       box.querySelectorAll('.desejo').forEach(el => {
@@ -22504,10 +22640,7 @@
         if (!secaoEstaAberta('desejo-' + d.id)) return;
         el.querySelector('[data-editar-desejo]').onclick = () => abrirDesejo(d.id);
         el.querySelector('[data-excluir-desejo]').onclick = () => excluirDesejo(d.id);
-        const campo = el.querySelector('[data-valor-desejo]');
-        el.querySelector('[data-guardar]').onclick = () => guardarNoDesejo(d.id, campo.value);
-        campo.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); guardarNoDesejo(d.id, campo.value); } };
-        el.querySelector('[data-trocar]').onclick = () => abrirGuardarDesejo(d.id, campo.value);
+        el.querySelector('[data-incluir]').onclick = () => abrirGuardarDesejo(d.id);
         carregarFotoDesejo(d).then(url => {
           const alvo = el.querySelector('[data-foto-desejo]');
           if (url && alvo) alvo.outerHTML = `<img class="foto-desejo" src="${url}" alt="Foto de ${esc(d.nome)}">`;
@@ -22515,18 +22648,6 @@
       });
       const somaG = desejos.reduce((s, d) => s + guardadoNoDesejo(d), 0);
       if (resumo) resumo.textContent = `${desejos.length} ${desejos.length === 1 ? 'desejo' : 'desejos'} · ${fmtOculto(reaisDe(somaG))} guardados`;
-    }
-
-    // "Guardar" do próprio card: aporte direto, na conta e caixinha mostradas
-    function guardarNoDesejo(id, texto) {
-      const d = desejos.find(x => x.id === id);
-      if (!d) return;
-      const valor = parseVal(String(texto || '').replace('R$', '').trim());
-      if (!(valor > 0)) { avisar('valorInvalido'); return; }
-      const dest = destinoDoDesejo(d);
-      registrarAporteComLancamento(valor, dest.conta, dest.caixinha, obterDataBrasilia(), 'Aporte - desejo: ' + d.nome, '', { desejoId: d.id });
-      renderizarInvestimentos();
-      atualizarTudo();
     }
 
     // janela do desejo: novo ou editar (a foto só vai pro banco no Salvar)
@@ -22638,18 +22759,18 @@
       const d = desejos.find(x => x.id === id);
       if (!d) return;
       desejoGuardando = d.id;
-      document.getElementById('tituloGuardarDesejo').textContent = 'Guardar pra: ' + d.nome;
+      document.getElementById('tituloGuardarDesejo').textContent = 'Incluir valor · ' + d.nome;
       document.getElementById('valorGuardarDesejo').value = valorTexto || '';
+      const dest = destinoDoDesejo(d);
       const selC = document.getElementById('contaGuardarDesejo');
       selC.innerHTML = contas.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
-      const ultima = uiPrefs.contaDosDesejos;
-      selC.value = ultima && contas.some(c => c.nome === ultima) ? ultima : primeiraConta();
+      selC.value = dest.conta;
       const selT = document.getElementById('caixinhaGuardarDesejo');
       selT.innerHTML = tiposAtivo.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
-      const ultimaCx = d.caixinha || uiPrefs.caixinhaDosDesejos;
-      selT.value = ultimaCx && tiposAtivo.includes(ultimaCx) ? ultimaCx : (tiposAtivo.includes('Poupança') ? 'Poupança' : tipoAtivoPadrao());
+      selT.value = dest.caixinha;
       previaGuardarDesejo();
       document.getElementById('modalGuardarDesejo').classList.remove('escondido');
+      document.getElementById('valorGuardarDesejo').focus();
     }
 
     function previaGuardarDesejo() {
@@ -24561,13 +24682,18 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.30-2';
+    const APP_VERSION = '2026.12.30-3';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.30-3', data: '30/12/2026', itens: [
+        'Local com nome de verdade: com "Buscar nome do local pela internet" ligada, ao marcar o local o app lista os estabelecimentos em volta (uns 100 m), do mais perto pro mais longe. Toque no certo e o lançamento fica com esse nome. Sem nenhum cadastrado perto, fica o nome da rua, como antes. Tudo pelo OpenStreetMap, gratuito e sem cadastro.',
+        'Metas de poupança: editar e excluir viraram lápis e lixeira no canto da meta, como nos desejos. "Sortear de novo" continua no rodapé.',
+        'Desejos: no lugar do campo de valor e do Guardar, um botão só, "Incluir valor". Ele abre a janela com o valor, a conta de onde sai e a caixinha onde entra (já com a última usada naquele desejo).'
+      ] },
       { versao: '2026.12.30-2', data: '30/12/2026', itens: [
         'Observação mais limpa: câmera, galeria e local viraram três ícones numa linha só. Com local marcado, o alfinete fica verde e aparece uma etiqueta pequena embaixo, com ✕ pra tirar; tocar no alfinete de novo mostra o local (ver no mapa, marcar de novo).',
         'Lançamento por voz: no lugar do botão grande, um microfone pequeno ao lado de "Observação", no card da confirmação. A observação ditada aparece ali pra você conferir (tocando de novo, regrava) e o lançamento só é salvo no Confirmar.',

@@ -164,28 +164,31 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   const pref = await p.evaluate(() => ({ chk: document.getElementById('chkBuscarNomeLocal').checked, resumo: __texto('#resumoFechado-localPref'),
     aviso: __texto('#corpo-localPref') }));
   t.ok(!pref.chk && pref.resumo === 'só no aparelho', 'em Ajustes → Preferências, "Buscar nome do local pela internet" nasce desligada');
-  t.ok(/OpenStreetMap \(nominatim\.openstreetmap\.org\)/.test(pref.aviso) && /nada sai do aparelho: o app continua 100% offline/.test(pref.aviso),
+  t.ok(/OpenStreetMap \(overpass-api\.de e nominatim\.openstreetmap\.org\)/.test(pref.aviso) && /nada sai do aparelho: o app continua 100% offline/.test(pref.aviso),
     'o aviso diz pra onde a localização vai quando liga, e que desligada nada sai');
   t.ok(await p.evaluate(async () => (await RedeExterna.nomeDoLocal(-23.5, -46.6)) === null), 'desligada, o módulo devolve nada sem tocar na rede');
   t.ok(externos.length === 0, 'e nenhuma conexão saiu');
   await ctx.grantPermissions(['geolocation']);
-  await p.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: 'Padaria Exemplo', display_name: 'Padaria Exemplo, Rua Exemplo, 10' }) }));
+  // sem nenhum estabelecimento cadastrado em volta, o app cai na rua (a lista dos lugares é testada na 26)
+  await p.route('https://overpass-api.de/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) }));
+  await p.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: '', display_name: 'Rua Exemplo, 10, Bairro Exemplo' }) }));
   await p.evaluate(() => { document.getElementById('chkBuscarNomeLocal').checked = true; alternarBuscaNomeLocal(); });
   t.ok(await p.evaluate(() => uiPrefs.buscarNomeLocal === true && __texto('#resumoFechado-localPref') === 'busca o nome pela internet'), 'ligar pede confirmação e fica guardado no aparelho');
   await p.evaluate(() => abrirModalObs());
   await p.click('#btnMarcarLocal');
   await p.waitForFunction(() => localForm && localForm.nome, null, { timeout: 10000 });
   const comNome = await p.evaluate(() => ({ nome: localForm.nome, info: __texto('#infoLocalObs') }));
-  t.ok(comNome.nome === 'Padaria Exemplo' && /📍 Padaria Exemplo/.test(comNome.info), 'ligada, o nome do lugar vem da internet: "Padaria Exemplo"');
-  t.ok(externos.length === 1 && /^https:\/\/nominatim\.openstreetmap\.org\/reverse\?/.test(externos[0]) && /lat=-23\.561414&lon=-46\.655881$/.test(externos[0]),
-    'a única conexão foi pro serviço de mapas, levando só a latitude e a longitude');
+  t.ok(comNome.nome === 'Rua Exemplo, 10' && /📍 Rua Exemplo, 10/.test(comNome.info), 'ligada e sem estabelecimento perto, fica o nome da rua: "Rua Exemplo, 10"');
+  t.ok(externos.length === 2 && /^https:\/\/overpass-api\.de\/api\/interpreter$/.test(externos[0]) && /^https:\/\/nominatim\.openstreetmap\.org\/reverse\?/.test(externos[1])
+    && /lat=-23\.561414&lon=-46\.655881$/.test(externos[1]),
+    'as conexões foram só pros dois endereços do OpenStreetMap (lugares perto, depois a rua), levando só a latitude e a longitude');
   await p.evaluate(() => fecharModal('modalObs'));
   const csp = await p.evaluate(async () => { try { await fetch('https://example.com/'); return 'passou'; } catch (e) { return 'recusado'; } });
   t.ok(csp === 'recusado', 'qualquer outro endereço o navegador recusa (política de segurança do index.html)');
-  t.ok(/<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https:\/\/nominatim\.openstreetmap\.org">/.test(html),
-    'a política só deixa o app conectar nele mesmo e no serviço de mapas');
+  t.ok(/<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https:\/\/nominatim\.openstreetmap\.org https:\/\/overpass-api\.de">/.test(html),
+    'a política só deixa o app conectar nele mesmo e nos dois endereços do OpenStreetMap');
   const chamadas = (html.match(/\bfetch\(/g) || []).length - (html.match(/procure "fetch\(" no arquivo/g) || []).length;
-  t.ok(chamadas === 2 && /const r = await fetch\(url, \{ credentials: 'omit'/.test(html) && /fetch\(urlDoManual\(\)\)/.test(html),
+  t.ok(chamadas === 2 && /const r = await fetch\(url, Object\.assign\(\{ credentials: 'omit'/.test(html) && /fetch\(urlDoManual\(\)\)/.test(html),
     'no código inteiro só há duas chamadas de rede: o manual (do próprio app) e a do RedeExterna');
   await p.evaluate(() => { document.getElementById('chkBuscarNomeLocal').checked = false; alternarBuscaNomeLocal(); });
 
