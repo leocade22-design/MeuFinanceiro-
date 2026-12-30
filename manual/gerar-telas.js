@@ -807,8 +807,9 @@ fs.mkdirSync(OUT, { recursive: true });
   else console.log('!! a faixa de backup não apareceu (histórico com menos de 15 dias)');
   await page.evaluate(()=>{ localStorage.setItem(CHAVE_ULTIMO_BACKUP, obterDataBrasilia()); atualizarAvisoBackup(); });
 
-  // 40) voz: a confirmação com "Adicionar observação"
-  await page.evaluate(()=>{ mudarAba('abaLancamentos', document.querySelector('.nav-tab[onclick*="abaLancamentos"]')); interpretarFala('padaria 18 reais no débito'); });
+  // 40) voz: a confirmação com a observação ditada e o microfone pequeno
+  await page.evaluate(()=>{ mudarAba('abaLancamentos', document.querySelector('.nav-tab[onclick*="abaLancamentos"]')); interpretarFala('padaria 18 reais no débito');
+    definirObservacaoVoz('pão de queijo pro café da tarde'); });
   await page.waitForTimeout(300);
   await tiro('voz_observacao', '#modalVoz .modal-content');
   await page.evaluate(()=>{ fecharModal('modalVoz'); lancamentoVozPendente = null; });
@@ -869,7 +870,9 @@ fs.mkdirSync(OUT, { recursive: true });
     registrarAporteComLancamento(1800, contas[0].nome, 'Tesouro Direto', obterDataBrasilia(), 'Aporte - desejo: Viagem pro litoral', '', { desejoId: desejos[0].id });
     desejos.push({ id: 'dDemo2', nome: 'Curso de inglês', total: 240000, criadoEm: obterDataBrasilia() });
     salvarDesejos();
-    ['metasPoupanca', 'desejos'].forEach(n => { uiPrefs['secao_' + n] = true; aplicarSecao(n); }); salvarUiPrefs();
+    metasPoupanca.push({ id: 'mDemo2', nome: 'Viagem de férias', total: 300000, quadrados: sortearQuadradinhos(300000, 20), criadaEm: obterDataBrasilia() });
+    salvarMetasPoupanca();
+    ['metasPoupanca', 'desejos', 'metaPoup-mDemo'].forEach(n => { uiPrefs['secao_' + n] = true; aplicarSecao(n); }); salvarUiPrefs();
     renderizarInvestimentos();
     document.querySelector('[data-card="metasPoupanca"]').scrollIntoView({ block: 'start' });
   });
@@ -878,10 +881,14 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.evaluate(()=>abrirQuadradinho('mDemo', 0));
   await page.waitForTimeout(300);
   await tiro('meta_quadradinho', '#modalQuadradinho .modal-content');
+  await page.evaluate(()=>{ fecharModal('modalQuadradinho'); abrirEditarMetaPoupanca('mDemo'); document.getElementById('valorMetaPoup').value = 'R$ 6.000,00'; previaNovaMetaPoupanca(); });
+  await page.waitForTimeout(300);
+  await tiro('meta_editar', '#modalNovaMetaPoup .modal-content');
+  await page.evaluate(()=>fecharModal('modalNovaMetaPoup'));
   await page.evaluate(()=>{ fecharModal('modalQuadradinho'); document.querySelector('[data-card="desejos"]').scrollIntoView({ block: 'start' }); });
   await page.waitForTimeout(500);
   await tiro('desejos', '[data-card="desejos"]');
-  await page.evaluate(()=>{ abrirGuardarDesejo(desejos[0].id); document.getElementById('valorGuardarDesejo').value = 'R$ 300,00'; previaGuardarDesejo(); });
+  await page.evaluate(()=>{ abrirGuardarDesejo(desejos[0].id, 'R$ 300,00'); previaGuardarDesejo(); });
   await page.waitForTimeout(300);
   await tiro('desejo_guardar', '#modalGuardarDesejo .modal-content');
   await page.evaluate(()=>fecharModal('modalGuardarDesejo'));

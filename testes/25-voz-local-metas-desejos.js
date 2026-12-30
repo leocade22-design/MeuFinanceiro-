@@ -1,6 +1,8 @@
 /* BRIEFING DE 30/12/2026
    1. Voz: a observação não ganha mais "Lançamento via voz" sozinha, e a tela
-      de confirmação tem "Adicionar observação": ouve a observação e já salva.
+      de confirmação tem um microfone pequeno ao lado de "Observação": ouve a
+      observação, mostra no card pra conferir e só salva no Confirmar (o
+      "salvar na hora" de 29/12 foi trocado pelo briefing de 30/12).
    2. Local: "Marcar local" na janela de observação grava a posição (GPS, sem
       internet) e a ficha ganha "ver no mapa". O nome do lugar pela internet
       só com a chave ligada em Ajustes, por um módulo único (RedeExterna), e a
@@ -47,9 +49,10 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   await instalarMicrofone();
   await p.evaluate(() => { interpretarFala('mercado 50 reais no pix'); });
   const conf = await p.evaluate(() => ({ aberto: !document.getElementById('modalVoz').classList.contains('escondido'),
-    botoes: [...document.querySelectorAll('#modalVoz button')].map(b => b.textContent.trim()) }));
-  t.ok(conf.aberto && conf.botoes.includes('🎙️ Adicionar observação') && conf.botoes.includes('Editar') && conf.botoes.includes('Confirmar'),
-    'a confirmação da voz tem três caminhos: Adicionar observação, Editar e Confirmar');
+    botoes: [...document.querySelectorAll('#modalVoz button')].map(b => b.textContent.trim()), mic: document.getElementById('btnObsVoz').getAttribute('aria-label'),
+    obs: __texto('#vozObservacao'), noCard: !!document.querySelector('.resumo-voz #btnObsVoz') }));
+  t.ok(conf.aberto && conf.botoes.includes('Editar') && conf.botoes.includes('Confirmar') && conf.mic === 'Ditar a observação' && conf.noCard && conf.obs === 'nenhuma',
+    'a confirmação tem Editar e Confirmar, e um microfone pequeno ao lado de "Observação" (nenhuma), dentro do card');
   await p.evaluate(() => confirmarLancamentoVoz());
   const sem = await p.evaluate(() => lancamentos.find(l => /mercado/i.test(l.descricao)));
   t.ok(sem && sem.observacao === '', 'confirmar sem falar observação: o lançamento sai com a observação vazia');
@@ -58,23 +61,32 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   t.ok(await p.evaluate(() => document.getElementById('observacao').value === ''), '"Editar" também abre o formulário com a observação vazia');
   await p.evaluate(() => cancelarEdicao());
 
-  t.secao('VOZ: "ADICIONAR OBSERVAÇÃO" OUVE E JÁ SALVA');
+  t.secao('VOZ: O MICROFONE DA OBSERVAÇÃO PREENCHE, O CONFIRMAR SALVA');
   await p.evaluate(() => { window.__fala = 'compras da semana com a família'; window.__erroFala = null; interpretarFala('padaria 18 reais no pix'); });
   const n0 = await p.evaluate(() => lancamentos.length);
   await p.click('#btnObsVoz');
-  await p.waitForFunction(n => lancamentos.length === n + 1, n0, { timeout: 5000 });
+  await p.waitForFunction(() => /Compras da semana/.test(__texto('#vozObservacao')), null, { timeout: 5000 });
+  const preenchida = await p.evaluate(n => ({ salvou: lancamentos.length !== n, aberto: !document.getElementById('modalVoz').classList.contains('escondido'),
+    obs: __texto('#vozObservacao'), mic: document.getElementById('btnObsVoz').getAttribute('aria-label') }), n0);
+  t.ok(!preenchida.salvou && preenchida.aberto && preenchida.obs === 'Compras da semana com a família',
+    'a fala aparece no card pra conferir, e nada é salvo ainda: "' + preenchida.obs + '"');
+  t.ok(preenchida.mic === 'Regravar a observação', 'com observação, o mesmo microfone vira "regravar"');
+  await p.evaluate(() => { window.__fala = 'compras do mês com a família'; });
+  await p.click('#btnObsVoz');
+  await p.waitForFunction(() => /Compras do mês/.test(__texto('#vozObservacao')), null, { timeout: 5000 });
+  t.ok(await p.evaluate(n => lancamentos.length === n, n0), 'regravar troca o texto, e ainda não salva');
+  await p.evaluate(() => confirmarLancamentoVoz());
   const comObs = await p.evaluate(() => ({ l: lancamentos.find(l => /padaria/i.test(l.descricao)), modal: document.getElementById('modalVoz').classList.contains('escondido') }));
-  t.ok(comObs.l && comObs.l.observacao === 'Compras da semana com a família' && comObs.l.valor === '18,00',
-    'a fala vira a observação e o lançamento é salvo na hora: "' + (comObs.l && comObs.l.observacao) + '"');
-  t.ok(comObs.modal, 'sem passar de novo pela confirmação: a janela fecha');
+  t.ok(comObs.l && comObs.l.observacao === 'Compras do mês com a família' && comObs.l.valor === '18,00' && comObs.modal,
+    'só no Confirmar o lançamento é salvo, com a observação regravada');
 
   await p.evaluate(() => { window.__erroFala = 'no-speech'; interpretarFala('farmacia 40 no pix'); });
   const n1 = await p.evaluate(() => lancamentos.length);
   await p.click('#btnObsVoz');
   await p.waitForFunction(() => !document.getElementById('statusObsVoz').classList.contains('escondido'), null, { timeout: 5000 });
   const falhou = await p.evaluate(n => ({ salvou: lancamentos.length !== n, aberto: !document.getElementById('modalVoz').classList.contains('escondido'),
-    status: __texto('#statusObsVoz'), botao: __texto('#btnObsVoz') }), n1);
-  t.ok(!falhou.salvou && falhou.aberto && /Não entendi/.test(falhou.status) && falhou.botao === '🎙️ Adicionar observação',
+    status: __texto('#statusObsVoz'), obs: __texto('#vozObservacao'), pulsa: document.getElementById('btnObsVoz').classList.contains('mic-animando') }), n1);
+  t.ok(!falhou.salvou && falhou.aberto && /Não entendi/.test(falhou.status) && falhou.obs === 'nenhuma' && !falhou.pulsa,
     'não ouviu nada: não salva, a confirmação continua aberta e diz pra tocar de novo ou confirmar sem');
   await p.evaluate(() => fecharModal('modalVoz'));
 
@@ -83,11 +95,14 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   await p.click('#btnObsVoz');
   const ditado = await p.evaluate(() => ({ aberto: !document.getElementById('modalDitado').classList.contains('escondido'),
     titulo: __texto('#tituloDitado'), botao: __texto('#btnLancarDitado'), exemplo: document.getElementById('exemploDitado').classList.contains('escondido') }));
-  t.ok(ditado.aberto && ditado.titulo === 'Ditar a observação' && ditado.botao === 'Salvar com a observação' && ditado.exemplo,
+  t.ok(ditado.aberto && ditado.titulo === 'Ditar a observação' && ditado.botao === 'Usar na observação' && ditado.exemplo,
     'sem o ouvido do navegador, abre a caixa de ditado pra observação (título e botão certos)');
   await p.evaluate(() => { document.getElementById('textoDitado').value = 'estreia do filme'; lancarTextoDitado(); });
+  t.ok(await p.evaluate(() => __texto('#vozObservacao') === 'Estreia do filme' && !lancamentos.some(x => /cinema/i.test(x.descricao))),
+    'o texto ditado vai pro card da confirmação, sem salvar');
+  await p.evaluate(() => confirmarLancamentoVoz());
   t.ok(await p.evaluate(() => { const l = lancamentos.find(x => /cinema/i.test(x.descricao)); return l && l.observacao === 'Estreia do filme'; }),
-    'e salva o lançamento com a observação ditada');
+    'e o Confirmar salva com a observação ditada');
   await p.evaluate(() => { localStorage.removeItem('meu_financeiro_voz_sem_motor'); abrirDitado(true); });
   t.ok(await p.evaluate(() => { destinoFalaVoz = 'lancamento'; abrirDitado(true); return __texto('#tituloDitado') === 'Ditar o lançamento' && __texto('#btnLancarDitado') === 'Entendi, lançar'; }),
     'o ditado do lançamento continua igual');
@@ -102,11 +117,15 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   await p.evaluate(() => abrirModalObs());
   await p.click('#btnMarcarLocal');
   await p.waitForFunction(() => !!localForm, null, { timeout: 10000 });
-  const marcado = await p.evaluate(() => ({ local: localForm, info: __texto('#infoLocalObs'), link: __texto('#linkObs'), botao: __texto('#rotuloMarcarLocal') }));
+  const marcado = await p.evaluate(() => ({ local: localForm, info: __texto('#infoLocalObs'), link: __texto('#linkObs'),
+    ativo: document.getElementById('btnMarcarLocal').classList.contains('ativo'), rot: document.getElementById('btnMarcarLocal').getAttribute('aria-label') }));
   t.ok(marcado.local.lat === -23.561414 && marcado.local.lng === -46.655881 && marcado.local.precisao === 12,
     '"Marcar local" grava latitude, longitude e a precisão (±12 m)');
-  t.ok(/📍 Local marcado/.test(marcado.info) && /ver no mapa/.test(marcado.info) && marcado.botao === 'Marcar de novo' && /📍 local/.test(marcado.link),
-    'a janela mostra o local com "ver no mapa" e "tirar", e o link da observação avisa que tem local');
+  t.ok(/📍 -23\.56141, -46\.65588/.test(marcado.info) && /✕/.test(marcado.info) && marcado.ativo && marcado.rot === 'Local marcado: ver o local' && /📍 local/.test(marcado.link),
+    'o ícone do local fica ativo, a etiqueta embaixo mostra a coordenada com ✕, e o link da observação avisa que tem local');
+  await p.click('#btnMarcarLocal');
+  t.ok(await p.evaluate(() => /±12 m · ver no mapa marcar de novo/.test(__texto('#infoLocalObs')) && localForm.lat === -23.561414),
+    'tocar no ícone ativo não marca de novo: mostra o local (precisão, ver no mapa, marcar de novo)');
   await p.evaluate(() => { document.getElementById('obsTemp').value = 'almoço'; salvarObsModal(); __lancar({ descricao: 'Restaurante', valor: '45,00', conta: 'PicPay', forma: 'Pix' }); });
   const rest = await p.evaluate(() => lancamentos.find(x => x.descricao === 'Restaurante'));
   t.ok(rest.local && rest.local.lat === -23.561414 && rest.observacao === 'almoço', 'salvo, o lançamento leva o local (e a observação)');
@@ -120,7 +139,8 @@ iniciar('25 · voz, local, metas e desejos', async t => {
 
   // editar: o local vem junto, e "tirar" tira
   await p.evaluate(id => { prepararEdicao(id); abrirModalObs(); }, rest.id);
-  t.ok(await p.evaluate(() => !!localForm && /Local marcado/.test(__texto('#infoLocalObs'))), 'editar o lançamento traz o local de volta pra janela');
+  t.ok(await p.evaluate(() => !!localForm && /📍 -23\.56141/.test(__texto('#infoLocalObs')) && document.getElementById('btnMarcarLocal').classList.contains('ativo')),
+    'editar o lançamento traz o local de volta pra janela');
   await p.evaluate(() => { tirarLocalDoFormulario(); salvarObsModal(); executarSalvarLancamento(45); });
   t.ok(await p.evaluate(id => !lancamentos.find(x => x.id === id).local, rest.id), '"tirar" e salvar: o lançamento fica sem local');
 
@@ -264,7 +284,7 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   await p.waitForFunction(() => document.querySelector('#listaDesejos img.foto-desejo'), null, { timeout: 5000 });
   const des = await p.evaluate(async () => { const d = desejos[0]; const fotos = await fotosDaChave(chaveFotoDesejo(d)); return { d, fotos: fotos.length, card: __texto('#listaDesejos') }; });
   t.ok(des.d.nome === 'Viagem pro litoral' && des.d.total === 500000 && des.d.temFoto && des.fotos === 1, 'o desejo nasce com nome, valor e a foto guardada no aparelho');
-  t.ok(/Viagem pro litoral 0% R\$ 0,00 de R\$ 5\.000,00 · falta R\$ 5\.000,00/.test(des.card), 'o card mostra a barra, quanto já foi, quanto falta e o percentual');
+  t.ok(/Viagem pro litoral 0% ▾ R\$ 0,00 de R\$ 5\.000,00 · falta R\$ 5\.000,00/.test(des.card), 'o card mostra a barra, quanto já foi, quanto falta e o percentual');
   await p.evaluate(() => abrirGuardarDesejo(desejos[0].id));
   const guardar = await p.evaluate(() => ({ contas: [...document.querySelectorAll('#contaGuardarDesejo option')].map(o => o.value), caixinhas: [...document.querySelectorAll('#caixinhaGuardarDesejo option')].map(o => o.value) }));
   t.ok(guardar.contas.join() === 'Itaú,PicPay' && guardar.caixinhas.includes('Tesouro Direto') && guardar.caixinhas.includes('Poupança'),
@@ -277,10 +297,10 @@ iniciar('25 · voz, local, metas e desejos', async t => {
   t.ok(guardou.inv && guardou.inv.tipoAtivo === 'Tesouro Direto' && guardou.inv.valor === '1250,00' && guardou.inv.origem === 'PicPay',
     'guardar vira um aporte de verdade, na caixinha escolhida (Tesouro Direto), ligado ao desejo');
   t.ok(guardou.l && guardou.l.categoria === 'Investimento' && /Aporte - desejo: Viagem pro litoral/.test(guardou.l.descricao), 'com a despesa "Investimento" na conta');
-  t.ok(/25% R\$ 1\.250,00 de R\$ 5\.000,00 · falta R\$ 3\.750,00/.test(guardou.card), 'a barra do desejo anda: R$ 1.250,00 de R$ 5.000,00, falta R$ 3.750,00');
+  t.ok(/25% ▾ R\$ 1\.250,00 de R\$ 5\.000,00 · falta R\$ 3\.750,00/.test(guardou.card), 'a barra do desejo anda: R$ 1.250,00 de R$ 5.000,00, falta R$ 3.750,00');
   // outro aporte na mesma caixinha, sem desejo: não conta pro desejo
   await p.evaluate(() => { registrarAporteComLancamento(300, 'Itaú', 'Tesouro Direto', obterDataBrasilia(), 'Aporte - poupança/investimento', ''); renderizarInvestimentos(); });
-  t.ok(/25% R\$ 1\.250,00/.test(await p.evaluate(() => __texto('#listaDesejos'))), 'outro aporte no mesmo Tesouro Direto, sem o desejo, não entra na conta dele');
+  t.ok(/25% ▾ R\$ 1\.250,00/.test(await p.evaluate(() => __texto('#listaDesejos'))), 'outro aporte no mesmo Tesouro Direto, sem o desejo, não entra na conta dele');
 
   t.secao('METAS E DESEJOS NO BACKUP');
   const bk = await p.evaluate(async () => {

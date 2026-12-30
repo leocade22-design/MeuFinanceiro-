@@ -239,6 +239,11 @@
 .resumo-voz p { margin-bottom: 8px; color: var(--texto-forte); }
 .resumo-voz p:last-child { margin-bottom: 0; }
 .resumo-voz strong { color: var(--texto-fraco); display: inline-block; width: 85px; }
+.resumo-voz .linha-obs-voz { display:flex; align-items:center; gap:8px; }
+.resumo-voz .linha-obs-voz strong { flex-shrink:0; }
+#vozObservacao { flex:1; min-width:0; overflow-wrap:anywhere; }
+#vozObservacao.vazia { color: var(--texto-tenue); }
+.btn-mic-obs { width:32px; height:32px; flex:0 0 32px; }
 
     /* PAINEL TOPO */
     .painel-topo { 
@@ -850,6 +855,23 @@
     .botoes-foto { display:flex; gap:8px; }
     .btn-foto, .btn-local { flex:1; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:13px; }
     .btn-local:disabled { opacity:.6; cursor:default; }
+    /* Linha de ícones da observação: câmera, galeria e local, só o desenho */
+    .icones-obs { display:flex; align-items:center; gap:8px; }
+    .btn-icone-obs { flex:0 0 44px; width:44px; height:44px; min-height:44px; padding:0; border-radius:12px; border:1px solid var(--borda);
+      background:transparent; color:var(--texto-medio); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+    .btn-icone-obs:disabled { opacity:.4; cursor:default; }
+    .btn-icone-obs.ativo { color:var(--verde); border-color:var(--verde); background:var(--campo); }
+    .btn-icone-obs.procurando { animation: pulseMic 1.5s infinite; }
+    .cont-fotos { margin-left:auto; font-size:11px; color:var(--texto-tenue); }
+    .aviso-obs { font-size:11.5px; color:var(--texto-tenue); margin-top:6px; line-height:1.45; }
+    .aviso-obs:empty { display:none; }
+    .etiqueta-local { margin-top:8px; display:inline-flex; flex-direction:column; gap:4px; max-width:100%;
+      border:1px solid var(--borda); border-radius:10px; padding:5px 6px 5px 10px; font-size:12px; color:var(--texto-forte); }
+    .etiqueta-local .linha-et { display:flex; align-items:center; gap:6px; min-width:0; }
+    .etiqueta-local .nome-local { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+    .etiqueta-local .tirar-local { border:none; background:none; color:var(--texto-fraco); font-size:16px; line-height:1; cursor:pointer; padding:2px 6px; }
+    .etiqueta-local .det-local { font-size:11px; color:var(--texto-tenue); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+    .etiqueta-local .det-local button { border:none; background:none; color:var(--azul); font-size:11.5px; font-weight:600; cursor:pointer; padding:0; }
     /* Local marcado na janela de observação e na ficha */
     .info-local { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--texto-forte); margin-bottom:8px; }
     .info-local .onde { flex:1; min-width:0; }
@@ -874,6 +896,20 @@
     .desejo .foto-desejo { width:56px; height:56px; border-radius:10px; object-fit:cover; flex-shrink:0; background:var(--campo);
       display:flex; align-items:center; justify-content:center; color:var(--texto-tenue); font-size:22px; }
     .desejo .miolo { flex:1; min-width:0; }
+    /* cabeçalho que abre e fecha cada meta e cada desejo */
+    .cab-item { width:100%; display:flex; align-items:center; gap:8px; background:none; border:none; padding:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+    .cab-item .cab { flex:1; min-width:0; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    .meta-poup:not(.aberta) .barra-progresso { margin-bottom:2px; }
+    .desejo .linha { margin-top:10px; align-items:flex-start; }
+    .icones-desejo { display:flex; gap:4px; flex-shrink:0; }
+    .btn-icone-desejo { width:34px; height:34px; border-radius:9px; border:1px solid var(--borda); background:transparent; color:var(--texto-fraco);
+      display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+    .guardar-desejo { display:flex; gap:8px; margin-top:10px; }
+    .guardar-desejo input { flex:1; min-width:0; margin:0; }
+    .btn-guardar-desejo { flex:0 0 auto; min-height:44px; padding:0 18px; border:none; border-radius:10px; background:var(--verde); color:#10240f; font-weight:700; font-size:14px; cursor:pointer; }
+    .destino-desejo { font-size:11px; color:var(--texto-tenue); margin-top:6px; }
+    .destino-desejo strong { color:var(--texto-fraco); font-weight:600; }
+    .destino-desejo button { border:none; background:none; color:var(--azul); font-size:11px; font-weight:600; cursor:pointer; padding:0; }
     .btn-foto:disabled { opacity:.45; cursor:default; }
     .icone-tem-foto { display:inline-flex; vertical-align:-1px; margin-left:6px; color:var(--texto-tenue); }
     .carrossel-ficha { margin:0 0 12px; }
@@ -1604,7 +1640,15 @@
            quem já tinha uma preferência salva não perde nada com a fusão.
            Com um card só, não sobra o que reordenar em Ajustes. -->
       <div class="card" data-card="meusInvestimentos" data-card-titulo="Meus investimentos">
-        <h3 style="margin-bottom:10px;">Meus investimentos</h3>
+        <!-- abre e fecha: fechado, só o título e o valor total (nasce aberto) -->
+        <button type="button" class="card-header-toggle" onclick="alternarSecao('meusInvestimentos')">
+          <div style="display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;">
+            <h3>Meus investimentos</h3>
+            <span id="resumoFechado-meusInvestimentos" class="escondido" style="font-size:12px;color:var(--texto-fraco);font-weight:600;"></span>
+          </div>
+          <span class="chevron-sec" id="chevron-meusInvestimentos">▾</span>
+        </button>
+        <div id="corpo-meusInvestimentos" style="margin-top:10px;">
         <div id="listaInvestimentosUnificada"></div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-adicionar" style="margin:0;flex:1;" onclick="abrirFormAporte()">+ Novo aporte</button>
@@ -1625,6 +1669,7 @@
           <div id="corpo-consorciosEncerrados" style="margin-top:12px;">
             <div id="listaConsorciosEncerrados"></div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -2791,35 +2836,24 @@
       <div class="form-group">
         <textarea id="obsTemp" rows="3" placeholder="Ex: comprado para festa, dividido com alguém, nota fiscal..."></textarea>
       </div>
-      <!-- FOTOS: câmera na hora ou da galeria, até 5. A câmera tem o
-           capture (abre direto a câmera no celular); a galeria não, senão o
-           Android pula a escolha do arquivo. -->
+      <!-- FOTOS E LOCAL: uma linha só de ícones (câmera, galeria e local), sem
+           rótulo na tela; cada um tem o seu aria-label pro leitor de tela. A
+           câmera tem o capture (abre direto a câmera); a galeria não, senão o
+           Android pula a escolha do arquivo. O local marcado vira uma etiqueta
+           embaixo da linha, com ✕ pra tirar (ver renderizarLocalDoModalObs). -->
       <div class="fotos-obs">
-        <div style="font-size:12px;color:var(--texto-medio);margin-bottom:8px;">Fotos <span id="contadorFotosObs" style="color:var(--texto-tenue);">até 5</span></div>
         <div id="miniaturasObs" class="miniaturas-obs escondido"></div>
-        <div class="botoes-foto">
-          <button type="button" class="btn-mini btn-foto" onclick="document.getElementById('inputFotoCamera').click()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            Tirar foto</button>
-          <button type="button" class="btn-mini btn-foto" onclick="document.getElementById('inputFotoGaleria').click()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            Da galeria</button>
+        <div class="icones-obs">
+          <button type="button" class="btn-icone-obs btn-foto" aria-label="Tirar foto" title="Tirar foto" onclick="document.getElementById('inputFotoCamera').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+          <button type="button" class="btn-icone-obs btn-foto" aria-label="Escolher fotos da galeria" title="Da galeria" onclick="document.getElementById('inputFotoGaleria').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+          <button type="button" class="btn-icone-obs btn-local" id="btnMarcarLocal" aria-label="Marcar local" aria-pressed="false" title="Marcar local" onclick="tocarIconeLocal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button>
+          <span class="cont-fotos"><span id="contadorFotosObs">até 5</span> fotos</span>
         </div>
+        <div id="infoLocalObs" class="etiqueta-local escondido"></div>
         <input type="file" id="inputFotoCamera" class="escondido" accept="image/*" capture="environment" aria-label="Tirar foto" onchange="receberFotos(event)">
         <input type="file" id="inputFotoGaleria" class="escondido" accept="image/*" multiple aria-label="Escolher fotos da galeria" onchange="receberFotos(event)">
-        <p id="avisoFotosObs" style="font-size:11.5px;color:var(--texto-tenue);margin-top:6px;line-height:1.45;min-height:1em;"></p>
-      </div>
-      <!-- LOCAL: a posição do celular (GPS), sem internet. Vira um "ver no
-           mapa" na ficha do lançamento (ver marcarLocalDoFormulario). -->
-      <div class="fotos-obs">
-        <div style="font-size:12px;color:var(--texto-medio);margin-bottom:8px;">Local</div>
-        <div id="infoLocalObs" class="info-local escondido"></div>
-        <div class="botoes-foto">
-          <button type="button" class="btn-mini btn-local" id="btnMarcarLocal" onclick="marcarLocalDoFormulario()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span id="rotuloMarcarLocal">Marcar local</span></button>
-        </div>
-        <p id="avisoLocalObs" style="font-size:11.5px;color:var(--texto-tenue);margin-top:6px;line-height:1.45;min-height:1em;"></p>
+        <p id="avisoFotosObs" class="aviso-obs"></p>
+        <p id="avisoLocalObs" class="aviso-obs"></p>
       </div>
       <button type="button" class="btn-salvar" style="margin-top:0;" onclick="salvarObsModal()">OK</button>
     </div>
@@ -2830,7 +2864,7 @@
   <div id="modalNovaMetaPoup" class="modal-overlay escondido" onclick="if(event.target===this) fecharModal('modalNovaMetaPoup')">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Nova meta de poupança</h3>
+        <h3 id="tituloMetaPoup">Nova meta de poupança</h3>
         <button class="btn-fechar" onclick="fecharModal('modalNovaMetaPoup')">&times;</button>
       </div>
       <div class="form-group"><label for="nomeMetaPoup">Nome</label><input type="text" id="nomeMetaPoup" placeholder="ex: Reserva de emergência" maxlength="60" oninput="previaNovaMetaPoupanca()"></div>
@@ -2889,7 +2923,6 @@
         <button type="button" class="btn-cancelar" style="flex:1;margin:0;" onclick="fecharModal('modalDesejo')">Cancelar</button>
         <button type="button" class="btn-salvar" style="flex:1;margin:0;" onclick="salvarDesejo()">Salvar</button>
       </div>
-      <button type="button" class="btn-mini escondido" id="btnExcluirDesejo" style="margin-top:12px;color:var(--vermelho);border-color:var(--vermelho);" onclick="excluirDesejo()">Excluir desejo</button>
     </div>
   </div>
 
@@ -4386,7 +4419,8 @@
     // 'grupos' e 'gruposEncerrados' saíram daqui quando Grupos virou card em
     // Faturas: lá eles nascem recolhidos, como os outros cards da aba.
     const SECOES_ABERTAS_POR_PADRAO = new Set([
-      'consorciosEncerrados'
+      'consorciosEncerrados',
+      'meusInvestimentos'   // era sempre aberto: continua nascendo assim
     ]);
 
     function secaoEstaAberta(nome) {
@@ -4912,18 +4946,37 @@
       return local.nome || 'Local marcado';
     }
 
+    /* O ícone do local fica verde quando há local marcado. Tocar nele de novo
+       não marca outra vez: abre o detalhe da etiqueta (precisão, ver no mapa,
+       marcar de novo). O ✕ da etiqueta tira o local. */
+    let localDetalhado = false;
+
     function renderizarLocalDoModalObs() {
       const box = document.getElementById('infoLocalObs');
       if (!box) return;
-      const rot = document.getElementById('rotuloMarcarLocal');
-      if (rot) rot.textContent = localForm ? 'Marcar de novo' : 'Marcar local';
+      const bt = document.getElementById('btnMarcarLocal');
+      if (bt) {
+        bt.classList.toggle('ativo', !!localForm);
+        bt.setAttribute('aria-pressed', localForm ? 'true' : 'false');
+        const rot = localForm ? 'Local marcado: ver o local' : 'Marcar local';
+        bt.setAttribute('aria-label', rot);
+        bt.title = rot;
+      }
       box.classList.toggle('escondido', !localForm);
-      if (!localForm) { box.innerHTML = ''; return; }
-      box.innerHTML = `<span class="onde"><span class="nome-local"></span>
-          <small>${localForm.lat.toFixed(5)}, ${localForm.lng.toFixed(5)}${localForm.precisao ? ' · ±' + localForm.precisao + ' m' : ''}</small></span>
-        <a class="link-mapa" href="${linkDoMapa(localForm)}" target="_blank" rel="noopener">ver no mapa</a>
-        <button type="button" class="btn-mini" style="padding:2px 9px;" onclick="tirarLocalDoFormulario()">tirar</button>`;
-      box.querySelector('.nome-local').textContent = '📍 ' + textoDoLocal(localForm);
+      if (!localForm) { box.innerHTML = ''; localDetalhado = false; return; }
+      const coord = localForm.lat.toFixed(5) + ', ' + localForm.lng.toFixed(5);
+      box.innerHTML = `<span class="linha-et"><span class="nome-local"></span>
+          <button type="button" class="tirar-local" aria-label="Tirar o local" title="Tirar o local" onclick="tirarLocalDoFormulario()">✕</button></span>`
+        + (localDetalhado ? `<span class="det-local">${localForm.nome ? coord + ' · ' : ''}${localForm.precisao ? '±' + localForm.precisao + ' m · ' : ''}
+            <a class="link-mapa" href="${linkDoMapa(localForm)}" target="_blank" rel="noopener">ver no mapa</a>
+            <button type="button" onclick="marcarLocalDoFormulario()">marcar de novo</button></span>` : '');
+      box.querySelector('.nome-local').textContent = '📍 ' + (localForm.nome || coord);
+    }
+
+    function tocarIconeLocal() {
+      if (!localForm) { marcarLocalDoFormulario(); return; }
+      localDetalhado = !localDetalhado;
+      renderizarLocalDoModalObs();
     }
 
     function avisoLocal(texto) {
@@ -4940,6 +4993,7 @@
 
     function carregarLocalDoFormulario(l) {
       localForm = l && l.local && isFinite(l.local.lat) && isFinite(l.local.lng) ? Object.assign({}, l.local) : null;
+      localDetalhado = false;
       avisoLocal('');
       renderizarLocalDoModalObs();
     }
@@ -4948,11 +5002,13 @@
       const bt = document.getElementById('btnMarcarLocal');
       if (!navigator.geolocation) { avisoLocal('Este aparelho não informa a localização.'); return; }
       bt.disabled = true;
-      document.getElementById('rotuloMarcarLocal').textContent = 'Procurando o local…';
-      avisoLocal('Pode levar alguns segundos, principalmente sem internet.');
+      bt.classList.add('procurando');
+      bt.setAttribute('aria-label', 'Procurando o local…');
+      avisoLocal('Procurando o local… pode levar alguns segundos, principalmente sem internet.');
       const r6 = v => Math.round(v * 1e6) / 1e6;
       navigator.geolocation.getCurrentPosition(pos => {
         bt.disabled = false;
+        bt.classList.remove('procurando');
         const alvo = { lat: r6(pos.coords.latitude), lng: r6(pos.coords.longitude),
           precisao: Math.round(pos.coords.accuracy || 0), em: new Date().toISOString() };
         localForm = alvo;
@@ -4972,6 +5028,7 @@
         }
       }, erro => {
         bt.disabled = false;
+        bt.classList.remove('procurando');
         renderizarLocalDoModalObs();
         avisoLocal(erro && erro.code === 1
           ? 'O app não tem permissão de usar a localização. Libere nas configurações do navegador (ou do app) e tente de novo.'
@@ -21568,6 +21625,9 @@
       const totalAtual = investimentos.reduce((s, i) => s + valorAtualDoAporte(i), 0) + consorcioTudo;
       const totalTudo = investimentos.reduce((s, i) => s + parseVal(i.valor), 0) + consorcioTudo;
       totalEl.textContent = fmtOculto(totalAportado);
+      // "Meus investimentos" fechado: o valor total de tudo, hoje
+      const resumoMeus = document.getElementById('resumoFechado-meusInvestimentos');
+      if (resumoMeus) resumoMeus.textContent = fmtOculto(totalAtual);
 
       const rotuloEl = document.getElementById('rotuloTotalInvestido');
       if (rotuloEl) rotuloEl.textContent = per === 'tudo' ? 'Total investido' : 'Investido no período';
@@ -22089,7 +22149,13 @@
       return { marcados, guardado, n, pct: meta.total ? Math.min(100, Math.round(guardado / meta.total * 100)) : 0 };
     }
 
+    // A mesma janela serve pra criar e pra editar (metaEditando = id da meta)
+    let metaEditando = null;
+
     function abrirNovaMetaPoupanca() {
+      metaEditando = null;
+      document.getElementById('tituloMetaPoup').textContent = 'Nova meta de poupança';
+      document.getElementById('btnCriarMetaPoup').textContent = 'Criar e sortear';
       document.getElementById('nomeMetaPoup').value = '';
       document.getElementById('valorMetaPoup').value = '';
       document.getElementById('qtdMetaPoup').value = '50';
@@ -22098,30 +22164,68 @@
       document.getElementById('nomeMetaPoup').focus();
     }
 
-    // A conta da meta antes de criar: média por quadradinho, ou o que mudar
+    /* EDITAR UMA META: valor total e quantidade de quadradinhos. O que já foi
+       marcado é dinheiro guardado e fica como está; o que falta pra nova meta
+       é sorteado de novo só nos quadradinhos vazios, na mesma faixa (R$ 1 a
+       R$ 300). Não cabendo, a janela avisa e diz quantos quadradinhos usar. */
+    function abrirEditarMetaPoupanca(id) {
+      const m = metasPoupanca.find(x => x.id === id);
+      if (!m) return;
+      metaEditando = m.id;
+      document.getElementById('tituloMetaPoup').textContent = 'Editar meta';
+      document.getElementById('btnCriarMetaPoup').textContent = 'Salvar e sortear os vazios';
+      document.getElementById('nomeMetaPoup').value = m.nome;
+      document.getElementById('valorMetaPoup').value = fmtVal(reaisDe(m.total));
+      document.getElementById('qtdMetaPoup').value = String(m.quadrados.length);
+      previaNovaMetaPoupanca();
+      document.getElementById('modalNovaMetaPoup').classList.remove('escondido');
+    }
+
+    // A conta da meta antes de criar (ou de salvar a edição): média por
+    // quadradinho, ou o que mudar pra caber
     function previaNovaMetaPoupanca() {
       const totalCent = Math.round(lerDinheiro('valorMetaPoup') * 100);
       const n = parseInt(document.getElementById('qtdMetaPoup').value, 10) || 0;
       const el = document.getElementById('previaMetaPoup');
       const bt = document.getElementById('btnCriarMetaPoup');
+      const meta = metaEditando ? metasPoupanca.find(x => x.id === metaEditando) : null;
+      // na edição, os marcados ficam: a conta é só com o que falta e os vazios
+      let marcadosN = 0, marcadosCent = 0;
+      if (meta) {
+        const e = estadoDaMeta(meta);
+        meta.quadrados.forEach((c, k) => { if (e.marcados[k]) { marcadosN++; marcadosCent += c; } });
+      }
+      const restoCent = totalCent - marcadosCent;
+      const vazios = n - marcadosN;
       let ok = false, txt = '', cor = 'var(--texto-medio)';
+      const amarelo = t => { txt = t; cor = 'var(--amarelo)'; };
+      const jaMarcados = !marcadosN ? '' : (marcadosN === 1
+        ? `O quadradinho já marcado fica como está (${fmtVal(reaisDe(marcadosCent))}). `
+        : `Os ${marcadosN} quadradinhos já marcados ficam como estão (${fmtVal(reaisDe(marcadosCent))}). `);
       if (!(totalCent > 0)) txt = 'Digite o valor total da meta.';
       else if (!(n >= 1)) txt = 'Digite quantos quadradinhos você quer.';
-      else if (n > QUADRADINHOS_NO_MAXIMO) { txt = `O máximo é ${QUADRADINHOS_NO_MAXIMO} quadradinhos.`; cor = 'var(--amarelo)'; }
-      else {
-        const f = faixaDeQuadradinhos(totalCent);
-        if (n < f.min) {
-          cor = 'var(--amarelo)';
-          txt = f.min > QUADRADINHOS_NO_MAXIMO
-            ? `Com até R$ 300 por quadradinho, ${fmtVal(reaisDe(totalCent))} não cabe nem em ${QUADRADINHOS_NO_MAXIMO} quadradinhos. Diminua o valor da meta.`
-            : `Com ${n} quadradinhos a média passa de R$ 300 (o teto de cada um). Aumente pra pelo menos ${f.min}.`;
-        } else if (n > f.max) {
-          cor = 'var(--amarelo)';
-          txt = `Com ${n} quadradinhos a média fica abaixo de R$ 1 (o mínimo de cada um). Use no máximo ${f.max}.`;
-        } else {
-          ok = true;
-          txt = `Média de ${fmtVal(reaisDe(totalCent) / n)} por quadradinho. O app sorteia valores de R$ 1 a R$ 300 que somam exatamente ${fmtVal(reaisDe(totalCent))}. Cada quadradinho marcado vira um aporte em ${CAIXINHA_DAS_METAS}.`;
-        }
+      else if (n > QUADRADINHOS_NO_MAXIMO) amarelo(`O máximo é ${QUADRADINHOS_NO_MAXIMO} quadradinhos.`);
+      else if (n < marcadosN) amarelo(`Você já marcou ${marcadosN} quadradinhos: a meta precisa de pelo menos ${marcadosN}.`);
+      else if (meta && vazios === 0) {
+        if (restoCent === 0) { ok = true; txt = jaMarcados + 'Com isso a meta fica completa.'; }
+        else if (restoCent > 0) amarelo(`${jaMarcados}Faltam ${fmtVal(reaisDe(restoCent))} e não sobra quadradinho vazio. Aumente pra pelo menos ${marcadosN + Math.ceil(restoCent / QUADRADINHO_MAX)}.`);
+        else amarelo(`${jaMarcados}O que já foi guardado passa da nova meta. Aumente o valor total pra pelo menos ${fmtVal(reaisDe(marcadosCent))}.`);
+      } else if (meta && restoCent < vazios * QUADRADINHO_MIN) {
+        amarelo(restoCent < QUADRADINHO_MIN
+          ? `${jaMarcados}O que já foi guardado chega perto ou passa da nova meta: não sobra pelo menos R$ 1 pra cada quadradinho vazio. Aumente o valor total ou diminua os quadradinhos pra ${marcadosN}${restoCent === 0 ? '' : ' e acerte o valor'}.`
+          : `${jaMarcados}Faltam ${fmtVal(reaisDe(restoCent))} pra ${vazios} quadradinhos vazios: menos de R$ 1 cada. Use no máximo ${marcadosN + Math.floor(restoCent / QUADRADINHO_MIN)} quadradinhos.`);
+      } else if (restoCent > vazios * QUADRADINHO_MAX) {
+        const min = marcadosN + Math.ceil(restoCent / QUADRADINHO_MAX);
+        amarelo(min > QUADRADINHOS_NO_MAXIMO
+          ? `${jaMarcados}Com até R$ 300 por quadradinho, ${fmtVal(reaisDe(restoCent))} não cabe nem em ${QUADRADINHOS_NO_MAXIMO} quadradinhos. Diminua o valor da meta.`
+          : `${jaMarcados}Com ${n} quadradinhos a média ${meta ? 'dos vazios ' : ''}passa de R$ 300 (o teto de cada um). Aumente pra pelo menos ${min}.`);
+      } else if (!meta && restoCent < n * QUADRADINHO_MIN) {
+        amarelo(`Com ${n} quadradinhos a média fica abaixo de R$ 1 (o mínimo de cada um). Use no máximo ${Math.floor(restoCent / QUADRADINHO_MIN)}.`);
+      } else {
+        ok = true;
+        txt = meta
+          ? `${jaMarcados}Os ${vazios} vazios são sorteados de novo pra somar ${fmtVal(reaisDe(restoCent))} (média de ${fmtVal(reaisDe(restoCent) / vazios)}).`
+          : `Média de ${fmtVal(reaisDe(totalCent) / n)} por quadradinho. O app sorteia valores de R$ 1 a R$ 300 que somam exatamente ${fmtVal(reaisDe(totalCent))}. Cada quadradinho marcado vira um aporte em ${CAIXINHA_DAS_METAS}.`;
       }
       el.textContent = txt;
       el.style.color = cor;
@@ -22132,20 +22236,60 @@
 
     function criarMetaPoupanca() {
       if (!previaNovaMetaPoupanca()) return;
+      if (metaEditando) { salvarEdicaoMetaPoupanca(); return; }
       const nome = document.getElementById('nomeMetaPoup').value.trim() || 'Minha meta';
       const totalCent = Math.round(lerDinheiro('valorMetaPoup') * 100);
       const n = parseInt(document.getElementById('qtdMetaPoup').value, 10);
       const quadrados = sortearQuadradinhos(totalCent, n);
       if (!quadrados) return;
-      metasPoupanca.push({ id: 'm' + Date.now() + Math.floor(Math.random() * 1000), nome, total: totalCent, quadrados, criadaEm: obterDataBrasilia() });
+      const id = 'm' + Date.now() + Math.floor(Math.random() * 1000);
+      metasPoupanca.push({ id, nome, total: totalCent, quadrados, criadaEm: obterDataBrasilia() });
       salvarMetasPoupanca();
       uiPrefs.secao_metasPoupanca = true;
+      uiPrefs['secao_metaPoup-' + id] = true;   // a meta nova já abre com a grade
       salvarUiPrefs();
       aplicarSecao('metasPoupanca');
       fecharModal('modalNovaMetaPoup');
       renderizarMetasPoupanca();
     }
 
+    function salvarEdicaoMetaPoupanca() {
+      const m = metasPoupanca.find(x => x.id === metaEditando);
+      if (!m) return;
+      const totalCent = Math.round(lerDinheiro('valorMetaPoup') * 100);
+      const n = parseInt(document.getElementById('qtdMetaPoup').value, 10);
+      const e = estadoDaMeta(m);
+      const itens = m.quadrados.map((c, k) => ({ c, inv: e.marcados[k] }));
+      const marcados = itens.filter(x => x.inv);
+      const vazios = n - marcados.length;
+      const restoCent = totalCent - marcados.reduce((sm, x) => sm + x.c, 0);
+      const novos = vazios ? sortearQuadradinhos(restoCent, vazios) : [];
+      if (!novos) return;
+      // na ordem de antes: os marcados ficam; dos vazios, fica o começo (ou entram novos no fim)
+      const lista = [];
+      let vaziosMantidos = 0;
+      itens.forEach(x => {
+        if (x.inv) lista.push(x);
+        else if (vaziosMantidos < vazios) { lista.push(x); vaziosMantidos++; }
+      });
+      while (lista.length < n) lista.push({ c: 0, inv: null });
+      let j = 0;
+      lista.forEach((x, idx) => {
+        if (x.inv) x.inv.metaQuadrado = idx;   // o aporte acompanha o quadradinho, se ele mudou de lugar
+        else x.c = novos[j++];
+      });
+      m.quadrados = lista.map(x => x.c);
+      m.total = totalCent;
+      m.nome = document.getElementById('nomeMetaPoup').value.trim() || m.nome;
+      salvarInvest();
+      salvarMetasPoupanca();
+      metaEditando = null;
+      fecharModal('modalNovaMetaPoup');
+      renderizarMetasPoupanca();
+    }
+
+    /* Cada meta abre e fecha sozinha (secao_metaPoup-<id>): fechada, só o
+       nome, a barra e quanto já foi guardado; aberta, a grade inteira. */
     function renderizarMetasPoupanca() {
       const box = document.getElementById('listaMetasPoupanca');
       if (!box) return;
@@ -22161,24 +22305,33 @@
         somaG += e.guardado; somaT += m.total;
         const feita = e.n === m.quadrados.length;
         const faltam = m.quadrados.length - e.n;
-        return `<div class="meta-poup" data-meta="${esc(m.id)}">
-          <div class="cab"><strong>${feita ? '🎉 ' : ''}${esc(m.nome)}</strong><span>${fmtOculto(reaisDe(e.guardado))} de ${fmtOculto(reaisDe(m.total))}</span></div>
+        const aberta = secaoEstaAberta('metaPoup-' + m.id);
+        return `<div class="meta-poup${aberta ? ' aberta' : ''}" data-meta="${esc(m.id)}">
+          <button type="button" class="cab-item" data-alternar aria-expanded="${aberta}">
+            <span class="cab"><strong>${feita ? '🎉 ' : ''}${esc(m.nome)}</strong><span>${fmtOculto(reaisDe(e.guardado))} de ${fmtOculto(reaisDe(m.total))}</span></span>
+            <span class="chevron-sec">${aberta ? '▾' : '▸'}</span>
+          </button>
           <div class="barra-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.pct}"><span style="width:${e.pct}%"></span></div>
-          <div class="sub-progresso">${feita ? 'Meta concluída! ' : ''}${e.n} de ${m.quadrados.length} quadradinhos · ${e.pct}% · cada um vira aporte em ${CAIXINHA_DAS_METAS}</div>
+          ${aberta ? `<div class="sub-progresso">${feita ? 'Meta concluída! ' : ''}${e.n} de ${m.quadrados.length} quadradinhos · ${e.pct}% · cada um vira aporte em ${CAIXINHA_DAS_METAS}</div>
           <div class="grade-quadradinhos">${m.quadrados.map((c, k) => `<button type="button" class="quadradinho${e.marcados[k] ? ' marcado' : ''}" data-quadradinho="${k}"
               aria-pressed="${e.marcados[k] ? 'true' : 'false'}" aria-label="${e.marcados[k] ? 'Marcado: ' : 'Guardar '}R$ ${fmtQuadradinho(c)}"><small>R$</small>${fmtQuadradinho(c)}${e.marcados[k] ? '<small>✓</small>' : ''}</button>`).join('')}</div>
           <div class="acoes-meta">
+            <button type="button" class="btn-mini" data-editar-meta>editar</button>
             ${faltam ? `<button type="button" class="btn-mini" data-sortear>sortear de novo</button>` : ''}
             <button type="button" class="btn-mini" data-excluir-meta>excluir meta</button>
-          </div>
+          </div>` : ''}
         </div>`;
       }).join('');
       box.querySelectorAll('.meta-poup').forEach(el => {
         const id = el.dataset.meta;
+        el.querySelector('[data-alternar]').onclick = () => { alternarSecao('metaPoup-' + id); renderizarMetasPoupanca(); };
         el.querySelectorAll('[data-quadradinho]').forEach(b => { b.onclick = () => abrirQuadradinho(id, +b.dataset.quadradinho); });
+        const be = el.querySelector('[data-editar-meta]');
+        if (be) be.onclick = () => abrirEditarMetaPoupanca(id);
         const bs = el.querySelector('[data-sortear]');
         if (bs) bs.onclick = () => sortearDeNovo(id);
-        el.querySelector('[data-excluir-meta]').onclick = () => excluirMetaPoupanca(id);
+        const bx = el.querySelector('[data-excluir-meta]');
+        if (bx) bx.onclick = () => excluirMetaPoupanca(id);
       });
       if (resumo) resumo.textContent = `${metasPoupanca.length} ${metasPoupanca.length === 1 ? 'meta' : 'metas'} · ${somaT ? Math.round(somaG / somaT * 100) : 0}%`;
     }
@@ -22276,6 +22429,8 @@
        desejoId carimbado: "quanto já foi guardado" é a soma desses aportes,
        mesmo misturados com outros na mesma poupança. */
     function chaveFotoDesejo(d) { return 'd:' + d.id; }
+    const SVG_LAPIS_DESEJO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+    const SVG_LIXO_DESEJO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
 
     function guardadoNoDesejo(d) {
       return investimentos.filter(i => i.desejoId === d.id).reduce((s, i) => s + Math.round(parseVal(i.valor) * 100), 0);
@@ -22293,6 +22448,18 @@
       return url;
     }
 
+    /* Cada desejo abre e fecha (secao_desejo-<id>): fechado, só o nome e a
+       porcentagem; aberto, a foto, a barra, quanto foi e quanto falta, o lápis
+       e a lixeira no canto e, embaixo, o valor + "Guardar". Guardar usa a
+       conta e a caixinha da linha de baixo (a última usada); "trocar" abre a
+       janela pra escolher outras. */
+    function destinoDoDesejo(d) {
+      const conta = [d.conta, uiPrefs.contaDosDesejos].find(c => c && contas.some(x => x.nome === c)) || primeiraConta();
+      const caixinha = [d.caixinha, uiPrefs.caixinhaDosDesejos].find(t => t && tiposAtivo.includes(t))
+        || (tiposAtivo.includes('Poupança') ? 'Poupança' : tipoAtivoPadrao());
+      return { conta, caixinha };
+    }
+
     function renderizarDesejos() {
       const box = document.getElementById('listaDesejos');
       if (!box) return;
@@ -22306,25 +22473,41 @@
         const g = guardadoNoDesejo(d);
         const falta = Math.max(0, d.total - g);
         const pct = d.total ? Math.round(g / d.total * 100) : 0;
-        return `<div class="desejo" data-desejo="${esc(d.id)}">
-          <div class="linha">
+        const aberto = secaoEstaAberta('desejo-' + d.id);
+        const dest = destinoDoDesejo(d);
+        return `<div class="desejo${aberto ? ' aberto' : ''}" data-desejo="${esc(d.id)}">
+          <button type="button" class="cab-item" data-alternar aria-expanded="${aberto}">
+            <span class="cab"><strong>${pct >= 100 ? '🎉 ' : ''}${esc(d.nome)}</strong><span>${pct}%</span></span>
+            <span class="chevron-sec">${aberto ? '▾' : '▸'}</span>
+          </button>
+          ${aberto ? `<div class="linha">
             <div class="foto-desejo" data-foto-desejo>🎁</div>
             <div class="miolo">
-              <div class="cab"><strong>${pct >= 100 ? '🎉 ' : ''}${esc(d.nome)}</strong><span>${pct}%</span></div>
               <div class="barra-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, pct)}"><span style="width:${Math.min(100, pct)}%"></span></div>
               <div class="sub-progresso">${fmtOculto(reaisDe(g))} de ${fmtOculto(reaisDe(d.total))} · ${falta ? 'falta ' + fmtOculto(reaisDe(falta)) : 'você juntou tudo!'}</div>
             </div>
+            <div class="icones-desejo">
+              <button type="button" class="btn-icone-desejo" data-editar-desejo aria-label="Editar ${esc(d.nome)}" title="Editar">${SVG_LAPIS_DESEJO}</button>
+              <button type="button" class="btn-icone-desejo" data-excluir-desejo aria-label="Excluir ${esc(d.nome)}" title="Excluir">${SVG_LIXO_DESEJO}</button>
+            </div>
           </div>
-          <div class="acoes-meta" style="margin-top:8px;">
-            <button type="button" class="btn-mini" data-guardar>guardar dinheiro</button>
-            <button type="button" class="btn-mini" data-editar-desejo>editar</button>
+          <div class="guardar-desejo">
+            <input type="text" inputmode="numeric" placeholder="R$ 0,00" data-valor-desejo aria-label="Quanto guardar em ${esc(d.nome)}" oninput="mascaraMoeda(this)">
+            <button type="button" class="btn-guardar-desejo" data-guardar>Guardar</button>
           </div>
+          <div class="destino-desejo">sai de <strong>${esc(dest.conta)}</strong> · entra em <strong>${esc(dest.caixinha)}</strong> · <button type="button" data-trocar>trocar</button></div>` : ''}
         </div>`;
       }).join('');
       box.querySelectorAll('.desejo').forEach(el => {
         const d = desejos.find(x => x.id === el.dataset.desejo);
-        el.querySelector('[data-guardar]').onclick = () => abrirGuardarDesejo(d.id);
+        el.querySelector('[data-alternar]').onclick = () => { alternarSecao('desejo-' + d.id); renderizarDesejos(); };
+        if (!secaoEstaAberta('desejo-' + d.id)) return;
         el.querySelector('[data-editar-desejo]').onclick = () => abrirDesejo(d.id);
+        el.querySelector('[data-excluir-desejo]').onclick = () => excluirDesejo(d.id);
+        const campo = el.querySelector('[data-valor-desejo]');
+        el.querySelector('[data-guardar]').onclick = () => guardarNoDesejo(d.id, campo.value);
+        campo.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); guardarNoDesejo(d.id, campo.value); } };
+        el.querySelector('[data-trocar]').onclick = () => abrirGuardarDesejo(d.id, campo.value);
         carregarFotoDesejo(d).then(url => {
           const alvo = el.querySelector('[data-foto-desejo]');
           if (url && alvo) alvo.outerHTML = `<img class="foto-desejo" src="${url}" alt="Foto de ${esc(d.nome)}">`;
@@ -22332,6 +22515,18 @@
       });
       const somaG = desejos.reduce((s, d) => s + guardadoNoDesejo(d), 0);
       if (resumo) resumo.textContent = `${desejos.length} ${desejos.length === 1 ? 'desejo' : 'desejos'} · ${fmtOculto(reaisDe(somaG))} guardados`;
+    }
+
+    // "Guardar" do próprio card: aporte direto, na conta e caixinha mostradas
+    function guardarNoDesejo(id, texto) {
+      const d = desejos.find(x => x.id === id);
+      if (!d) return;
+      const valor = parseVal(String(texto || '').replace('R$', '').trim());
+      if (!(valor > 0)) { avisar('valorInvalido'); return; }
+      const dest = destinoDoDesejo(d);
+      registrarAporteComLancamento(valor, dest.conta, dest.caixinha, obterDataBrasilia(), 'Aporte - desejo: ' + d.nome, '', { desejoId: d.id });
+      renderizarInvestimentos();
+      atualizarTudo();
     }
 
     // janela do desejo: novo ou editar (a foto só vai pro banco no Salvar)
@@ -22343,7 +22538,6 @@
       document.getElementById('tituloDesejo').textContent = d ? 'Editar desejo' : 'Novo desejo';
       document.getElementById('nomeDesejo').value = d ? d.nome : '';
       document.getElementById('valorDesejo').value = d ? fmtVal(reaisDe(d.total)) : '';
-      document.getElementById('btnExcluirDesejo').classList.toggle('escondido', !d);
       const g = d ? guardadoNoDesejo(d) : 0;
       document.getElementById('notaDesejo').textContent = d && g
         ? `Já guardado: ${fmtVal(reaisDe(g))}, em aportes ligados a este desejo.` : '';
@@ -22387,7 +22581,11 @@
       if (!nome) { avisar('semDescricao'); return; }
       if (!(totalCent > 0)) { avisar('valorInvalido'); return; }
       let d = da.id ? desejos.find(x => x.id === da.id) : null;
-      if (!d) { d = { id: 'd' + Date.now() + Math.floor(Math.random() * 1000), criadoEm: obterDataBrasilia() }; desejos.push(d); }
+      if (!d) {
+        d = { id: 'd' + Date.now() + Math.floor(Math.random() * 1000), criadoEm: obterDataBrasilia() };
+        desejos.push(d);
+        uiPrefs['secao_desejo-' + d.id] = true;   // o desejo novo já abre com os detalhes
+      }
       d.nome = nome;
       d.total = totalCent;
       salvarDesejos();
@@ -22415,8 +22613,8 @@
       renderizarDesejos();
     }
 
-    function excluirDesejo() {
-      const d = desejoAberto && desejos.find(x => x.id === desejoAberto.id);
+    function excluirDesejo(id) {
+      const d = desejos.find(x => x.id === (id || (desejoAberto && desejoAberto.id)));
       if (!d) return;
       const ligados = investimentos.filter(i => i.desejoId === d.id);
       if (!confirm(`Excluir o desejo "${d.nome}"?` + (ligados.length
@@ -22436,12 +22634,12 @@
     // guardar dinheiro num desejo: um aporte de verdade, ligado a ele
     let desejoGuardando = null;
 
-    function abrirGuardarDesejo(id) {
+    function abrirGuardarDesejo(id, valorTexto) {
       const d = desejos.find(x => x.id === id);
       if (!d) return;
       desejoGuardando = d.id;
       document.getElementById('tituloGuardarDesejo').textContent = 'Guardar pra: ' + d.nome;
-      document.getElementById('valorGuardarDesejo').value = '';
+      document.getElementById('valorGuardarDesejo').value = valorTexto || '';
       const selC = document.getElementById('contaGuardarDesejo');
       selC.innerHTML = contas.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
       const ultima = uiPrefs.contaDosDesejos;
@@ -22477,6 +22675,7 @@
       uiPrefs.caixinhaDosDesejos = caixinha;
       salvarUiPrefs();
       d.caixinha = caixinha;
+      d.conta = conta;
       salvarDesejos();
       registrarAporteComLancamento(valor, conta, caixinha, obterDataBrasilia(), 'Aporte - desejo: ' + d.nome, '', { desejoId: d.id });
       desejoGuardando = null;
@@ -23644,12 +23843,25 @@ function desligarMic() {
   mostrarEscutaObsVoz(false);
 }
 
-// o botão "Adicionar observação" vira "ouvindo…" enquanto o mic está aberto
+// o microfone da observação pulsa enquanto ouve, e a linha diz "ouvindo…"
 function mostrarEscutaObsVoz(ouvindo) {
   const bt = document.getElementById('btnObsVoz');
   if (!bt) return;
   bt.classList.toggle('mic-animando', !!ouvindo);
-  bt.textContent = ouvindo ? '🎙️ Ouvindo… fale a observação' : '🎙️ Adicionar observação';
+  mostrarObservacaoVoz(ouvindo);
+}
+
+// a observação no card da confirmação; com texto, o microfone passa a regravar
+function mostrarObservacaoVoz(ouvindo) {
+  const el = document.getElementById('vozObservacao');
+  const bt = document.getElementById('btnObsVoz');
+  if (!el || !bt) return;
+  const obs = lancamentoVozPendente && lancamentoVozPendente.observacao;
+  el.textContent = ouvindo ? 'ouvindo…' : (obs || 'nenhuma');
+  el.classList.toggle('vazia', ouvindo || !obs);
+  const rot = obs ? 'Regravar a observação' : 'Ditar a observação';
+  bt.setAttribute('aria-label', rot);
+  bt.title = rot;
 }
 
 function avisoObsVoz(texto) {
@@ -23717,12 +23929,12 @@ function abrirDitado(primeiraVez) {
   const obs = destinoFalaVoz === 'observacao';
   document.getElementById('tituloDitado').textContent = obs ? 'Ditar a observação' : 'Ditar o lançamento';
   document.getElementById('exemploDitado').classList.toggle('escondido', obs);
-  document.getElementById('btnLancarDitado').textContent = obs ? 'Salvar com a observação' : 'Entendi, lançar';
+  document.getElementById('btnLancarDitado').textContent = obs ? 'Usar na observação' : 'Entendi, lançar';
   document.getElementById('textoDitado').placeholder = obs ? 'ex: almoço com o pessoal do trabalho' : 'mercado 50 reais no crédito';
   const dica = document.getElementById('dicaDitado');
   if (dica) {
     dica.textContent = obs
-      ? 'Toque no campo e use o microfone do seu teclado pra falar a observação. O lançamento é salvo com ela.'
+      ? 'Toque no campo e use o microfone do seu teclado pra falar a observação. Ela aparece na confirmação, pra você conferir antes de salvar.'
       : primeiraVez
       ? 'Este aparelho não deixa o app ouvir direto. Mas dá no mesmo: toque no campo abaixo e use o microfone do seu teclado.'
       : 'Toque no campo e use o microfone do seu teclado — ou escreva do jeito que você falaria.';
@@ -23737,27 +23949,28 @@ function lancarTextoDitado() {
   const texto = document.getElementById('textoDitado').value.trim();
   if (!texto) { avisar('vozNaoEntendi'); return; }
   fecharModal('modalDitado');
-  if (destinoFalaVoz === 'observacao') { salvarVozComObservacao(texto); return; }
+  if (destinoFalaVoz === 'observacao') { definirObservacaoVoz(texto); return; }
   interpretarFala(texto);        // exatamente o mesmo caminho da voz do Android
 }
 
-/* "Adicionar observação" na tela de confirmação: abre o microfone de novo e,
-   com o texto ouvido, já salva o lançamento — sem voltar pra confirmação.
-   Errou a transcrição? Corrige depois, abrindo o lançamento. Não ouviu nada
-   ou foi cancelado? Nada é salvo: a confirmação continua ali. */
+/* O microfone ao lado de "Observação", na confirmação: abre o microfone de
+   novo e o texto ouvido aparece ali mesmo, pra conferir. NADA é salvo aqui:
+   o lançamento só sai no Confirmar, como sempre (briefing de 30/12, que
+   trocou o "salvar na hora" de 29/12). Ficou ruim? Toque de novo e regrave. */
 function ouvirObservacaoVoz() {
   if (!lancamentoVozPendente) return;
   avisoObsVoz('');
   iniciarReconhecimentoVoz('observacao');
 }
 
-function salvarVozComObservacao(texto) {
-  // fechou a confirmação no ✕ enquanto ouvia: desistiu, nada é salvo
+function definirObservacaoVoz(texto) {
+  // fechou a confirmação no ✕ enquanto ouvia: desistiu, nada muda
   if (!lancamentoVozPendente || document.getElementById('modalVoz').classList.contains('escondido')) return;
   const t = String(texto || '').trim();
-  if (!t) { avisoObsVoz('Não ouvi a observação. Toque de novo, ou confirme sem ela.'); return; }
+  if (!t) { avisoObsVoz('Não ouvi a observação. Toque no microfone de novo, ou confirme sem ela.'); mostrarObservacaoVoz(false); return; }
   lancamentoVozPendente.observacao = t.charAt(0).toUpperCase() + t.slice(1);
-  confirmarLancamentoVoz();
+  avisoObsVoz('');
+  mostrarObservacaoVoz(false);
 }
 
 function iniciarReconhecimentoVoz(destino) {
@@ -23810,7 +24023,7 @@ function iniciarReconhecimentoVoz(destino) {
     marcarMotorDeVoz(false);       // ouviu: este aparelho está de boa
     desligarMic();
     const fala = event.results[0][0].transcript;
-    if (paraObs) { salvarVozComObservacao(fala); return; }
+    if (paraObs) { definirObservacaoVoz(fala); return; }
     interpretarFala(fala);
   };
 
@@ -23827,7 +24040,7 @@ function iniciarReconhecimentoVoz(destino) {
       return;
     }
     // na observação o aviso fica na própria confirmação: nada foi salvo
-    if (paraObs) { avisoObsVoz('Não entendi. Toque de novo, ou confirme sem observação.'); return; }
+    if (paraObs) { avisoObsVoz('Não entendi. Toque no microfone de novo, ou confirme sem observação.'); return; }
     avisar('vozNaoEntendi');
   };
 
@@ -24348,13 +24561,20 @@ function confirmarLancamentoVoz() {
 
     // Versão do app. Ao publicar, mude aqui E a constante VERSAO no sw.js, e
     // acrescente o que mudou no começo de NOVIDADES (o teste 15 confere).
-    const APP_VERSION = '2026.12.30-1';
+    const APP_VERSION = '2026.12.30-2';
 
     /* NOVIDADES — o que mudou em cada versão, da mais nova pra mais velha. É o
        que aparece em Ajustes → Manual e novidades → O que mudou, e na faixa que
        surge uma vez depois de cada atualização. Escrito pra quem usa o app, sem
        termo técnico. */
     const NOVIDADES = [
+      { versao: '2026.12.30-2', data: '30/12/2026', itens: [
+        'Observação mais limpa: câmera, galeria e local viraram três ícones numa linha só. Com local marcado, o alfinete fica verde e aparece uma etiqueta pequena embaixo, com ✕ pra tirar; tocar no alfinete de novo mostra o local (ver no mapa, marcar de novo).',
+        'Lançamento por voz: no lugar do botão grande, um microfone pequeno ao lado de "Observação", no card da confirmação. A observação ditada aparece ali pra você conferir (tocando de novo, regrava) e o lançamento só é salvo no Confirmar.',
+        'Metas de poupança: cada meta abre e fecha (fechada, só o nome, a barra e quanto foi guardado), e ganhou "editar": troque o valor ou os quadradinhos, os já marcados ficam como estão e só os vazios são sorteados de novo. Não cabendo, o app avisa quantos quadradinhos usar.',
+        'Desejos: cada um abre e fecha (fechado, nome e porcentagem). Aberto, lápis e lixeira no canto e, embaixo, o valor e o botão "Guardar" em verde, com a conta e a caixinha mostradas embaixo ("trocar" escolhe outras).',
+        'O card Meus investimentos agora abre e fecha: fechado, mostra só o valor total.'
+      ] },
       { versao: '2026.12.30-1', data: '30/12/2026', itens: [
         'Lançamento por voz: a observação não ganha mais "Lançamento via voz" sozinha — fica vazia, como em qualquer lançamento. E a confirmação ganhou "🎙️ Adicionar observação": toque, fale a observação e o lançamento já é salvo com ela. Transcrição torta? Corrija depois, abrindo o lançamento.',
         'Local do lançamento: na janela de observação, "Marcar local" grava onde você está pelo GPS do celular, sem internet. A ficha ganha "ver no mapa", que abre a posição no Google Maps. Quem quiser o nome do lugar pode ligar "Buscar nome do local pela internet" em Ajustes → Preferências → Local dos lançamentos (desligada, o padrão, nada sai do aparelho).',
@@ -24537,6 +24757,7 @@ function confirmarLancamentoVoz() {
     aplicarOrdemCards('abaFaturas');
     aplicarOrdemCards('abaGraficos');
     aplicarOrdemCards('abaInvestimentos');
+    aplicarSecao('meusInvestimentos');
     aplicarSecao('metasPoupanca');
     aplicarSecao('desejos');
     aplicarSecao('indicadores');
@@ -24725,17 +24946,19 @@ function confirmarLancamentoVoz() {
       <h3>Confira seu lançamento</h3>
       <button class="btn-fechar" onclick="fecharModal('modalVoz')">&times;</button>
     </div>
-    <p style="color:var(--texto-medio); font-size:13px; margin-bottom:12px;">Entendemos o seguinte da sua fala. Se estiver tudo certo, toque em Confirmar; se quiser ajustar algo antes, toque em Editar. Quer contar mais? Toque em Adicionar observação e fale: o lançamento já é salvo com ela.</p>
+    <p style="color:var(--texto-medio); font-size:13px; margin-bottom:12px;">Entendemos o seguinte da sua fala. Se estiver tudo certo, toque em Confirmar; se quiser ajustar algo antes, toque em Editar. O microfone ao lado de Observação dita uma observação (tocando de novo, você regrava).</p>
     <div class="resumo-voz">
       <p><strong>Tipo:</strong> <span id="vozTipo" style="font-weight:bold;"></span></p>
       <p><strong>Descrição:</strong> <span id="vozDescricao"></span></p>
       <p><strong>Valor:</strong> <span id="vozValor" style="color:var(--azul-forte); font-weight:bold;"></span></p>
       <p><strong>Categoria:</strong> <span id="vozCategoria"></span></p>
       <p><strong>Forma:</strong> <span id="vozForma"></span></p>
+      <!-- observação por voz: o microfone pequeno dita (e depois regrava);
+           o texto aparece aqui pra conferir e só vale no Confirmar -->
+      <p class="linha-obs-voz"><strong>Observação:</strong> <span id="vozObservacao" class="vazia">nenhuma</span>
+        <button type="button" id="btnObsVoz" class="btn-mic-pergunta btn-mic-obs" aria-label="Ditar a observação" title="Ditar a observação" onclick="ouvirObservacaoVoz()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button></p>
     </div>
-    <!-- terceiro caminho: falar a observação e já salvar (ver ouvirObservacaoVoz) -->
-    <button type="button" class="btn-cancelar" id="btnObsVoz" style="width:100%; margin:0 0 10px;" onclick="ouvirObservacaoVoz()">🎙️ Adicionar observação</button>
-    <p id="statusObsVoz" class="escondido" style="font-size:11.5px; color:var(--amarelo); margin:-4px 0 10px; line-height:1.4;"></p>
+    <p id="statusObsVoz" class="escondido" style="font-size:11.5px; color:var(--amarelo); margin:-8px 0 12px; line-height:1.4;"></p>
     <div style="display:flex; gap:10px;">
       <button type="button" class="btn-cancelar" style="flex:1; margin:0;" onclick="editarLancamentoVoz()">Editar</button>
       <button type="button" class="btn-salvar" style="flex:1; margin:0; background-color:var(--verde); color:var(--texto);" onclick="confirmarLancamentoVoz()">Confirmar</button>

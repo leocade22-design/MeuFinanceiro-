@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.30-1 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.30-2 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -180,9 +180,9 @@
           aparece marcado e continua vinculado quando você salva.</li>
       <li><strong>Emprestei para alguém</strong> — marque e diga o nome. Vira uma cobrança na aba Faturas.</li>
       <li><strong>Observação e fotos</strong> — o link <em>adicionar observação</em>, embaixo da descrição, abre uma janela
-          pra escrever o que quiser e guardar <strong>até 5 fotos</strong>: <em>Tirar foto</em> abre a câmera e
-          <em>Da galeria</em> escolhe fotos que já estão no celular (várias de uma vez). A nota fiscal, o presente,
-          a viagem. Veja o item 6.</li>
+          pra escrever o que quiser e guardar <strong>até 5 fotos</strong>. Embaixo do texto fica uma linha de três
+          ícones: a <em>câmera</em> abre a câmera, a <em>galeria</em> escolhe fotos que já estão no celular (várias de
+          uma vez) e o <em>alfinete</em> marca o local. A nota fiscal, o presente, a viagem. Veja o item 6.</li>
     </ul>
     <div class="tela metade"><img src="img/obs_fotos.png" alt="Janela de observação com duas fotos"></div>
     <div class="legenda">A janela da observação com duas fotos. O ✕ de cada miniatura tira aquela foto.</div>
@@ -224,15 +224,15 @@
       3x, e não R$ 3). A descrição e o nome de quem deve voltam com acento: <em>Pão</em>,
       <em>João</em>.
     </div>
-    <div class="tela metade"><img src="img/voz_observacao.png" alt="Confirmação do lançamento por voz com os botões Adicionar observação, Editar e Confirmar"></div>
-    <div class="legenda">Depois de falar: <em>Confirmar</em>, <em>Editar</em> ou <em>Adicionar observação</em>.</div>
+    <div class="tela metade"><img src="img/voz_observacao.png" alt="Confirmação do lançamento por voz com a observação ditada e o microfone pequeno ao lado"></div>
+    <div class="legenda">Depois de falar: a observação ditada aparece no card, com o microfone pequeno pra regravar.</div>
     <div class="nota">
-      <strong>A observação, também por voz.</strong> O app mostra o que entendeu da sua fala. Três caminhos:
-      <em>Confirmar</em> salva como está; <em>Editar</em> abre o formulário pra ajustar; e
-      <em>🎙️ Adicionar observação</em> abre o microfone de novo — fale a observação e o lançamento
-      já é salvo com ela, sem passar pela confirmação outra vez. Se a transcrição vier torta, abra o
-      lançamento e corrija à mão. Se o microfone não ouvir nada, nada é salvo: a confirmação continua
-      ali.
+      <strong>A observação, também por voz.</strong> O app mostra o que entendeu da sua fala. Na linha
+      <em>Observação</em> do card tem um <strong>microfone pequeno</strong>, igual ao do formulário: toque, fale,
+      e o texto aparece ali mesmo pra você conferir. Não ficou bom? Toque no mesmo microfone e regrave.
+      <strong>Nada é salvo nessa hora</strong>: o lançamento só sai quando você toca em <em>Confirmar</em>.
+      <em>Editar</em> continua levando pro formulário completo, já com a observação. Se o microfone não ouvir
+      nada, a confirmação continua ali, sem observação.
       <br><br>Lançamento por voz não ganha mais texto automático na observação: ela fica vazia, como num
       lançamento feito de qualquer outro jeito, a não ser que você fale uma.
     </div>
@@ -439,20 +439,22 @@
       </ul>
     </div>
     <h3>Local do lançamento</h3>
-    <p>Na mesma janela da observação, embaixo das fotos, <strong>Marcar local</strong> grava onde você está,
+    <p>Na mesma janela da observação, o terceiro ícone (o <strong>alfinete</strong>) grava onde você está,
        pelo GPS do celular — <strong>funciona sem internet</strong>. Na ficha do lançamento aparece a linha
        <em>Local</em> com <strong>ver no mapa</strong>, que abre a posição no Google Maps (ou no app de mapas
        do celular).</p>
     <div class="tela metade"><img src="img/local_obs.png" alt="Janela de observação com o local marcado"></div>
     <div class="tela metade"><img src="img/local_ficha.png" alt="Ficha do lançamento com a linha Local e o ver no mapa"></div>
-    <div class="legenda">O local marcado na observação (com a precisão do GPS) e, na ficha, o <em>ver no mapa</em>.</div>
+    <div class="legenda">O local marcado vira uma etiqueta embaixo dos ícones, com ✕ pra tirar; na ficha, o <em>ver no mapa</em>.</div>
     <div class="nota">
       <ul>
         <li><strong>O nome do lugar</strong> você escreve na observação, se quiser — o mapa já mostra onde foi.
             Quem preferir que o app tente descobrir o nome pode ligar <em>Buscar nome do local pela internet</em>
             em Ajustes (capítulo 14). Desligada, que é o padrão, nada sai do aparelho.</li>
-        <li><strong>Marcar de novo</strong> troca a posição; <strong>tirar</strong> apaga. Como as fotos, só vale
-            quando você salva o lançamento. Na compra parcelada, todas as parcelas ficam com o local.</li>
+        <li><strong>Com local marcado, o alfinete fica verde</strong> e aparece uma etiqueta embaixo da linha de ícones
+            (a coordenada, ou o nome do lugar) com um <strong>✕</strong> pra tirar. Tocar no alfinete de novo mostra o
+            local: a precisão, <em>ver no mapa</em> e <em>marcar de novo</em>. Como as fotos, só vale quando você
+            salva o lançamento. Na compra parcelada, todas as parcelas ficam com o local.</li>
         <li><strong>Sem permissão de localização</strong>, o app avisa como liberar nas configurações do
             navegador (ou do app instalado).</li>
       </ul>
@@ -1530,6 +1532,7 @@
     </div>
     <div class="nota">
       <strong>Aportes e consórcios moram na mesma lista — <em>Meus investimentos</em>.</strong>
+      O card abre e fecha pelo título: fechado, mostra só o valor total de tudo, hoje.
       Cada tipo de ativo e cada consórcio é um item dessa lista, com um selo dizendo o que é
       (<em>Aporte</em> ou <em>Consórcio</em>), ordenados pela <strong>atividade mais recente</strong> —
       quem você acabou de aportar ou pagar sobe pro topo sozinho, sem precisar arrastar nada.
@@ -1594,7 +1597,18 @@
             dinheiro guardado e ficam como estão.</li>
         <li><strong>Excluir a meta</strong> não desfaz nada: os aportes continuam na carteira, só deixam de
             contar pra meta.</li>
+        <li><strong>Cada meta abre e fecha.</strong> Fechada, mostra só o nome, a barra e quanto já foi guardado;
+            toque no nome pra ver a grade inteira. Com várias metas (a viagem, o fundo de emergência), o card fica
+            curto.</li>
       </ul>
+    </div>
+    <div class="tela metade"><img src="img/meta_editar.png" alt="Janela de editar a meta, com o aviso de quantos quadradinhos ficam e quantos são sorteados"></div>
+    <div class="legenda">Editar a meta: o que já foi marcado fica, só os vazios são sorteados de novo.</div>
+    <div class="nota">
+      <strong>Editar a meta.</strong> Com a meta aberta, <em>editar</em> troca o nome, o valor total e a quantidade
+      de quadradinhos. Os já marcados (que viraram aporte) <strong>não mudam</strong>: o app calcula quanto falta
+      pra nova meta e sorteia de novo só os vazios, de R$ 1 a R$ 300 cada. Se não couber — por exemplo, muito
+      dinheiro pra poucos quadradinhos vazios —, a janela avisa e diz quantos quadradinhos usar.
     </div>
 
     <h3>Desejos</h3>
@@ -1604,13 +1618,18 @@
        percentual.</p>
     <div class="tela metade"><img src="img/desejos.png" alt="Card Desejos com dois desejos e a barra de progresso"></div>
     <div class="tela metade"><img src="img/desejo_guardar.png" alt="Janela de guardar dinheiro num desejo, com conta e caixinha"></div>
-    <div class="legenda">Os desejos e o <em>guardar dinheiro</em>: de qual conta sai, em qual caixinha entra.</div>
+    <div class="legenda">Um desejo aberto (o outro, fechado) e a janela do <em>trocar</em>: de qual conta sai, em qual caixinha entra.</div>
     <div class="nota">
-      <strong>Guardar dinheiro num desejo também é aporte de verdade.</strong> Escolha de qual conta sai e em
-      qual <em>caixinha</em> entra — os mesmos grupos de investimento de sempre (Poupança, um Tesouro Direto…).
-      O aporte fica ligado ao desejo: mesmo misturado com outros na mesma poupança, o app sabe quanto foi
-      guardado pra ele. <em>editar</em> troca nome, valor e foto; <em>Excluir desejo</em> mantém o dinheiro
-      nos seus investimentos.
+      <strong>Cada desejo abre e fecha.</strong> Fechado, mostra só o nome e a porcentagem; toque pra ver a foto, a
+      barra, quanto foi e quanto falta. No canto ficam o <strong>lápis</strong> (troca nome, valor e foto) e a
+      <strong>lixeira</strong> (exclui o desejo; o dinheiro guardado continua nos seus investimentos).
+    </div>
+    <div class="nota">
+      <strong>Guardar dinheiro num desejo também é aporte de verdade.</strong> Embaixo do desejo aberto ficam o
+      campo de valor e o botão <strong>Guardar</strong>, em verde. A linha de baixo diz de qual conta sai e em qual
+      <em>caixinha</em> entra (os mesmos grupos de investimento de sempre: Poupança, um Tesouro Direto…), e
+      <em>trocar</em> abre a janela pra escolher outras — o desejo lembra a escolha. O aporte fica ligado ao
+      desejo: mesmo misturado com outros na mesma poupança, o app sabe quanto foi guardado pra ele.
     </div>
   </div>
 </section>
