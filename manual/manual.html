@@ -86,7 +86,7 @@
     Controle de gastos que funciona no seu celular, sem conta pra criar,
     sem internet e sem ninguém vendo seus dados.
   </p>
-  <div class="rodape" style="margin-top:40px;">Versão 2026.12.11-1 · Leia em 30 minutos</div>
+  <div class="rodape" style="margin-top:40px;">Versão 2026.12.30-1 · Leia em 30 minutos</div>
 </div>
 
 <!-- ============================================================ -->
@@ -223,6 +223,18 @@
       mercado”</em> (R$ 45,90) e <em>“duzentos e cinquenta no cartão em 3 vezes”</em> (R$ 250 em
       3x, e não R$ 3). A descrição e o nome de quem deve voltam com acento: <em>Pão</em>,
       <em>João</em>.
+    </div>
+    <div class="tela metade"><img src="img/voz_observacao.png" alt="Confirmação do lançamento por voz com os botões Adicionar observação, Editar e Confirmar"></div>
+    <div class="legenda">Depois de falar: <em>Confirmar</em>, <em>Editar</em> ou <em>Adicionar observação</em>.</div>
+    <div class="nota">
+      <strong>A observação, também por voz.</strong> O app mostra o que entendeu da sua fala. Três caminhos:
+      <em>Confirmar</em> salva como está; <em>Editar</em> abre o formulário pra ajustar; e
+      <em>🎙️ Adicionar observação</em> abre o microfone de novo — fale a observação e o lançamento
+      já é salvo com ela, sem passar pela confirmação outra vez. Se a transcrição vier torta, abra o
+      lançamento e corrija à mão. Se o microfone não ouvir nada, nada é salvo: a confirmação continua
+      ali.
+      <br><br>Lançamento por voz não ganha mais texto automático na observação: ela fica vazia, como num
+      lançamento feito de qualquer outro jeito, a não ser que você fale uma.
     </div>
     <div class="nota">
       <strong>No iPhone o microfone abre uma caixa de ditado.</strong> Nem todo aparelho deixa
@@ -424,6 +436,25 @@
             (esvaziar, ou passar dos 30 guardados) as fotos dele são apagadas.</li>
         <li><strong>Pra pôr foto num lançamento que já existe</strong>, toque nele, <em>Editar lançamento</em>
             e abra a observação. Foto nova e foto tirada só valem quando você salva.</li>
+      </ul>
+    </div>
+    <h3>Local do lançamento</h3>
+    <p>Na mesma janela da observação, embaixo das fotos, <strong>Marcar local</strong> grava onde você está,
+       pelo GPS do celular — <strong>funciona sem internet</strong>. Na ficha do lançamento aparece a linha
+       <em>Local</em> com <strong>ver no mapa</strong>, que abre a posição no Google Maps (ou no app de mapas
+       do celular).</p>
+    <div class="tela metade"><img src="img/local_obs.png" alt="Janela de observação com o local marcado"></div>
+    <div class="tela metade"><img src="img/local_ficha.png" alt="Ficha do lançamento com a linha Local e o ver no mapa"></div>
+    <div class="legenda">O local marcado na observação (com a precisão do GPS) e, na ficha, o <em>ver no mapa</em>.</div>
+    <div class="nota">
+      <ul>
+        <li><strong>O nome do lugar</strong> você escreve na observação, se quiser — o mapa já mostra onde foi.
+            Quem preferir que o app tente descobrir o nome pode ligar <em>Buscar nome do local pela internet</em>
+            em Ajustes (capítulo 14). Desligada, que é o padrão, nada sai do aparelho.</li>
+        <li><strong>Marcar de novo</strong> troca a posição; <strong>tirar</strong> apaga. Como as fotos, só vale
+            quando você salva o lançamento. Na compra parcelada, todas as parcelas ficam com o local.</li>
+        <li><strong>Sem permissão de localização</strong>, o app avisa como liberar nas configurações do
+            navegador (ou do app instalado).</li>
       </ul>
     </div>
   </div>
@@ -1502,9 +1533,9 @@
       Cada tipo de ativo e cada consórcio é um item dessa lista, com um selo dizendo o que é
       (<em>Aporte</em> ou <em>Consórcio</em>), ordenados pela <strong>atividade mais recente</strong> —
       quem você acabou de aportar ou pagar sobe pro topo sozinho, sem precisar arrastar nada.
-      <br><br>Antes eram dois cards separados (Aportes e Consórcios), cada um com o seu
-      reordenamento em Ajustes. Como agora é uma lista só, essa tela de ordenação saiu do ar —
-      não tinha mais o que reordenar.
+      <br><br>Embaixo dele vêm os cards <em>Metas de poupança</em> e <em>Desejos</em> (a seguir). Os três
+      podem mudar de ordem, ou sumir da aba, em <em>Ajustes → Preferências → Ordem dos cards</em>; o card do
+      topo fica sempre no lugar.
     </div>
     <div class="nota">
       <strong>Cada item fecha sozinho — não tem mais um botão que recolha todos de uma vez.</strong>
@@ -1543,6 +1574,44 @@
        <strong>Encerrar grupo</strong> ficam no rodapé dele. Excluindo pelo Editar, as parcelas que já
        passaram continuam no histórico e os boletos futuros somem — sem deixar cobrança fantasma
        na fatura.</p>
+
+    <h3>Metas de poupança: o desafio dos quadradinhos</h3>
+    <p>Em <strong>+ Nova meta</strong>, dê um nome, o valor total (por exemplo R$ 10.000) e quantos
+       quadradinhos você quer. <strong>O app sorteia o valor de cada um</strong>, de R$ 1 a R$ 300, somando
+       exatamente o total — sem sobrar nem faltar centavo. Se não couber (R$ 10.000 em 20 quadradinhos dá
+       média de R$ 500, acima do teto), ele avisa quantos quadradinhos precisam, no mínimo.</p>
+    <div class="tela metade"><img src="img/metas_poupanca.png" alt="Card Metas de poupança com a grade de quadradinhos, alguns marcados"></div>
+    <div class="tela metade"><img src="img/meta_quadradinho.png" alt="Janela perguntando de qual conta saiu o dinheiro do quadradinho"></div>
+    <div class="legenda">A grade da meta (os verdes já foram guardados) e a pergunta ao marcar um quadradinho.</div>
+    <div class="nota">
+      <ul>
+        <li><strong>Marcar é guardar de verdade.</strong> Tocou num quadradinho vazio, o app pergunta de qual
+            conta saiu o dinheiro. Confirmando, vira um <strong>aporte em Poupança</strong> naquele valor: o saldo
+            da conta desce e o total de Investimentos sobe. Só então o quadradinho fica verde.</li>
+        <li><strong>Desmarcar desfaz o aporte.</strong> Tocando num verde, o app pergunta se quer desmarcar e
+            avisa que o aporte sai junto (o lançamento dele vai pra lixeira, e o dinheiro volta pro saldo).</li>
+        <li><strong>Sortear de novo</strong> reembaralha só os quadradinhos que faltam. Os já marcados são
+            dinheiro guardado e ficam como estão.</li>
+        <li><strong>Excluir a meta</strong> não desfaz nada: os aportes continuam na carteira, só deixam de
+            contar pra meta.</li>
+      </ul>
+    </div>
+
+    <h3>Desejos</h3>
+    <p>Outra coisa, outro card: aqui não tem quadradinho. Em <strong>+ Novo desejo</strong>, diga o que é (uma
+       viagem, um celular, um curso), quanto custa e, se quiser, ponha uma foto — ela fica só no aparelho,
+       como as fotos dos lançamentos. O card mostra a barra, quanto já foi guardado, quanto falta e o
+       percentual.</p>
+    <div class="tela metade"><img src="img/desejos.png" alt="Card Desejos com dois desejos e a barra de progresso"></div>
+    <div class="tela metade"><img src="img/desejo_guardar.png" alt="Janela de guardar dinheiro num desejo, com conta e caixinha"></div>
+    <div class="legenda">Os desejos e o <em>guardar dinheiro</em>: de qual conta sai, em qual caixinha entra.</div>
+    <div class="nota">
+      <strong>Guardar dinheiro num desejo também é aporte de verdade.</strong> Escolha de qual conta sai e em
+      qual <em>caixinha</em> entra — os mesmos grupos de investimento de sempre (Poupança, um Tesouro Direto…).
+      O aporte fica ligado ao desejo: mesmo misturado com outros na mesma poupança, o app sabe quanto foi
+      guardado pra ele. <em>editar</em> troca nome, valor e foto; <em>Excluir desejo</em> mantém o dinheiro
+      nos seus investimentos.
+    </div>
   </div>
 </section>
 
@@ -1642,6 +1711,18 @@
       pede pra exportar um backup. Pra ter ideia: um ano de uso dá perto de 1 MB, e o limite costuma
       ser de 5 MB ou mais.
     </div>
+    <h3>Preferências: Local dos lançamentos</h3>
+    <p>Em <em>Preferências → Local dos lançamentos</em> fica a única chave do app que liga a internet:
+       <strong>Buscar nome do local pela internet</strong>. Ela nasce <strong>desligada</strong>, e assim o app é
+       100% offline: o <em>Marcar local</em> usa só o GPS do celular.</p>
+    <div class="tela metade"><img src="img/pref_local.png" alt="Preferências, Local dos lançamentos, com a chave Buscar nome do local pela internet"></div>
+    <div class="nota atencao">
+      <strong>Ligada</strong> (o app pede confirmação), a posição de cada local que você marcar é enviada ao
+      OpenStreetMap (nominatim.openstreetmap.org), um serviço de mapas fora do app, pra tentar descobrir o nome
+      do lugar. Vai só a latitude e a longitude — nada do lançamento. É o único ponto do app que conversa com
+      a internet, e o app trava qualquer outra conexão.
+    </div>
+
     <h3>Preferências: Acessibilidade e Ajuda</h3>
     <p>A <em>Acessibilidade</em> é uma das partes do card <strong>Preferências</strong>, que fica logo depois de <em>Contatos de cobrança</em>. Tudo nela vale só neste aparelho e <strong>não mexe nos seus dados</strong>. Os botões de ajuda (tutorial e passo a passo) ficam em <em>Manual e novidades</em>.</p>
     <div class="tela metade"><img src="img/acessibilidade.png" alt="Card Preferências com a parte Acessibilidade aberta"></div>
