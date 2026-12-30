@@ -8,6 +8,14 @@
    5. Cada desejo abre e fecha: fechado, nome e porcentagem.
    6. Desejo com lápis e lixeira no canto, e o valor + "Guardar" destacado.
    7. "Meus investimentos" abre e fecha: fechado, título e valor total.
+   PARTE 2 (30/12, à tarde)
+   8. Meta: editar e excluir viram lápis e lixeira no canto; "sortear de
+      novo" segue como botão no rodapé.
+   9. Desejo: a linha do valor + Guardar + "sai de… entra em…" sai; no
+      lugar, um botão só, "Incluir valor", que abre a janela (valor, conta
+      e caixinha). Substitui o item 6 acima, na parte do Guardar.
+  10. Local: com a busca ligada, a lista dos estabelecimentos em volta (do
+      mais perto pro mais longe), pra tocar no certo; sem nenhum, a rua.
    Nomes e valores fictícios. */
 const { iniciar } = require('./ajuda');
 
@@ -76,6 +84,20 @@ iniciar('26 · ajustes de observação, metas e desejos', async t => {
   t.ok(aberta.q === 20 && aberta.marcados === 2 && aberta.editar && !aberta.outra, 'tocar abre a grade inteira só daquela meta (com o botão editar)');
   t.ok(aberta.pref === true, 'e o app lembra que ela está aberta');
 
+  t.secao('8 · META: LÁPIS E LIXEIRA NO CANTO, "SORTEAR DE NOVO" NO RODAPÉ');
+  const rodape = await p.evaluate(() => { const el = document.querySelector('.meta-poup[data-meta="mV"]');
+    const ic = [...el.querySelectorAll('.btn-icone-desejo')];
+    const grade = el.querySelector('.grade-quadradinhos').getBoundingClientRect();
+    return { icones: ic.map(b => b.getAttribute('aria-label') + ':' + b.textContent.trim() + ':' + !!b.querySelector('svg')),
+      acima: ic.every(b => b.getBoundingClientRect().bottom <= grade.top),
+      direita: ic.every(b => b.getBoundingClientRect().right > el.getBoundingClientRect().right - 110),
+      rodape: [...el.querySelectorAll('.acoes-meta button')].map(b => b.textContent.trim()),
+      mesmoDoDesejo: ic.every(b => b.className === 'btn-icone-desejo') }; });
+  t.ok(rodape.icones.join('|') === 'Editar Viagem::true|Excluir Viagem::true' && rodape.mesmoDoDesejo,
+    'editar e excluir viram lápis e lixeira, só o desenho (o mesmo botão dos desejos)');
+  t.ok(rodape.acima && rodape.direita, 'no canto da meta, à direita, acima da grade');
+  t.ok(rodape.rodape.join('|') === 'sortear de novo', 'no rodapé fica só o "sortear de novo", como antes');
+
   t.secao('4 · EDITAR A META: OS MARCADOS FICAM, OS VAZIOS SÃO SORTEADOS');
   await p.click('.meta-poup[data-meta="mV"] [data-editar-meta]');
   const janela = await p.evaluate(() => ({ titulo: __texto('#tituloMetaPoup'), nome: document.getElementById('nomeMetaPoup').value, valor: document.getElementById('valorMetaPoup').value,
@@ -113,31 +135,43 @@ iniciar('26 · ajustes de observação, metas e desejos', async t => {
     'diminuindo pra 6: saem vazios, os 2 marcados ficam, na mesma ordem (o aporte acompanha o quadradinho)');
   t.ok(antes.inv.length === 2, '(os aportes da meta são os mesmos de antes)');
 
-  t.secao('5 E 6 · DESEJOS: FECHADO, ABERTO, LÁPIS, LIXEIRA E GUARDAR');
+  t.secao('5, 6 E 9 · DESEJOS: FECHADO, ABERTO, LÁPIS, LIXEIRA E "INCLUIR VALOR"');
   const desF = await p.evaluate(() => [...document.querySelectorAll('#listaDesejos .desejo')].map(el => el.innerText.replace(/\s+/g, ' ').trim()));
   t.ok(desF.length === 2 && desF[0] === 'Celular novo 0% ▸' && desF[1] === 'Curso 0% ▸', 'os desejos nascem fechados: só o nome e a porcentagem');
   await p.click('.desejo[data-desejo="dC"] [data-alternar]');
   const desA = await p.evaluate(() => { const el = document.querySelector('.desejo[data-desejo="dC"]');
+    const bt = el.querySelector('[data-incluir]'); const novo = document.querySelector('[data-card="desejos"] .btn-adicionar');
+    const cs = getComputedStyle(bt), cn = getComputedStyle(novo);
     return { txt: el.innerText.replace(/\s+/g, ' ').trim(), icones: [...el.querySelectorAll('.btn-icone-desejo')].map(b => b.getAttribute('aria-label') + ':' + b.textContent.trim()),
-      guardar: !!el.querySelector('[data-valor-desejo]') && __texto('.desejo[data-desejo="dC"] [data-guardar]'),
-      cor: getComputedStyle(el.querySelector('[data-guardar]')).backgroundColor, botoesGrandes: [...el.querySelectorAll('.btn-mini')].length }; });
-  t.ok(/R\$ 0,00 de R\$ 3\.000,00 · falta R\$ 3\.000,00/.test(desA.txt) && /sai de Itaú · entra em Poupança · trocar/.test(desA.txt),
-    'tocar abre: barra, quanto foi e quanto falta, e de onde sai e pra onde vai');
-  t.ok(desA.icones.join('|') === 'Editar Celular novo:|Excluir Celular novo:', 'editar e excluir viram ícones pequenos (lápis e lixeira), sem texto');
-  t.ok(desA.guardar === 'Guardar' && desA.botoesGrandes === 0 && !/0, 0, 0, 0|transparent/.test(desA.cor), 'embaixo, só o valor e o "Guardar", com cor própria');
-  await p.evaluate(() => { document.querySelector('.desejo[data-desejo="dC"] [data-valor-desejo]').value = 'R$ 450,00'; });
-  await p.click('.desejo[data-desejo="dC"] [data-guardar]');
-  const guardou = await p.evaluate(() => ({ inv: investimentos.find(i => i.desejoId === 'dC'), txt: __texto('.desejo[data-desejo="dC"]'), saldo: saldoHojeDaConta('Itaú') }));
-  t.ok(guardou.inv && guardou.inv.valor === '450,00' && guardou.inv.origem === 'Itaú' && guardou.inv.tipoAtivo === 'Poupança' && guardou.saldo === -450,
-    '"Guardar" no card: aporte de R$ 450,00 saindo do Itaú pra Poupança (o que a linha mostrava)');
-  t.ok(/15%/.test(guardou.txt) && /R\$ 450,00 de R\$ 3\.000,00/.test(guardou.txt), 'a barra anda (15%) e o card continua aberto');
-  await p.evaluate(() => { document.querySelector('.desejo[data-desejo="dC"] [data-valor-desejo]').value = 'R$ 100,00'; });
-  await p.click('.desejo[data-desejo="dC"] [data-trocar]');
-  const trocar = await p.evaluate(() => ({ aberto: !document.getElementById('modalGuardarDesejo').classList.contains('escondido'), valor: document.getElementById('valorGuardarDesejo').value }));
-  t.ok(trocar.aberto && trocar.valor === 'R$ 100,00', '"trocar" abre a janela de conta e caixinha, com o valor que já estava digitado');
-  await p.evaluate(() => { document.getElementById('contaGuardarDesejo').value = 'PicPay'; document.getElementById('caixinhaGuardarDesejo').value = 'Tesouro Direto'; confirmarGuardarDesejo(); });
-  t.ok(await p.evaluate(() => /sai de PicPay · entra em Tesouro Direto/.test(__texto('.desejo[data-desejo="dC"]')) && investimentos.filter(i => i.desejoId === 'dC').length === 2),
-    'guardado pela janela, o card passa a mostrar a conta e a caixinha escolhidas');
+      botoes: [...el.querySelectorAll('button:not([data-alternar])')].map(b => b.textContent.trim()).filter(Boolean), campos: el.querySelectorAll('input').length,
+      mesmaCor: cs.color === cn.color && cs.backgroundColor === cn.backgroundColor, menor: bt.getBoundingClientRect().height < novo.getBoundingClientRect().height
+        && bt.getBoundingClientRect().width < novo.getBoundingClientRect().width }; });
+  t.ok(/R\$ 0,00 de R\$ 3\.000,00 · falta R\$ 3\.000,00/.test(desA.txt), 'tocar abre: a barra, quanto foi e quanto falta (como estava)');
+  t.ok(desA.icones.join('|') === 'Editar Celular novo:|Excluir Celular novo:', 'editar e excluir são ícones pequenos (lápis e lixeira), sem texto');
+  t.ok(desA.campos === 0 && !/sai de|entra em|trocar|Guardar/.test(desA.txt), 'a linha do valor, do Guardar e do "sai de… entra em…" saiu');
+  t.ok(desA.botoes.join('|') === 'Incluir valor', 'no lugar, um botão só: "Incluir valor" (além do lápis e da lixeira)');
+  t.ok(desA.mesmaCor && desA.menor, 'verde como o "+ Novo desejo", só que menor');
+  await p.click('.desejo[data-desejo="dC"] [data-incluir]');
+  const janelaD = await p.evaluate(() => ({ aberto: !document.getElementById('modalGuardarDesejo').classList.contains('escondido'), titulo: __texto('#tituloGuardarDesejo'),
+    valor: document.getElementById('valorGuardarDesejo').value, conta: document.getElementById('contaGuardarDesejo').value, cx: document.getElementById('caixinhaGuardarDesejo').value,
+    foco: document.activeElement && document.activeElement.id, botao: __texto('#modalGuardarDesejo .btn-salvar') }));
+  t.ok(janelaD.aberto && janelaD.titulo === 'Incluir valor · Celular novo' && janelaD.valor === '' && janelaD.foco === 'valorGuardarDesejo',
+    'o botão abre a janela, com o cursor já no valor');
+  t.ok(janelaD.conta === 'Itaú' && janelaD.cx === 'Poupança' && janelaD.botao === 'Incluir', 'nela: de qual conta sai e em qual caixinha entra (Itaú e Poupança, de início)');
+  await p.evaluate(() => { document.getElementById('valorGuardarDesejo').value = 'R$ 450,00'; previaGuardarDesejo(); confirmarGuardarDesejo(); });
+  const guardou = await p.evaluate(() => ({ inv: investimentos.find(i => i.desejoId === 'dC'), txt: __texto('.desejo[data-desejo="dC"]'), saldo: saldoHojeDaConta('Itaú'),
+    fechou: document.getElementById('modalGuardarDesejo').classList.contains('escondido') }));
+  t.ok(guardou.fechou && guardou.inv && guardou.inv.valor === '450,00' && guardou.inv.origem === 'Itaú' && guardou.inv.tipoAtivo === 'Poupança' && guardou.saldo === -450,
+    'confirmando: aporte de verdade, R$ 450,00 saindo do Itaú pra Poupança');
+  t.ok(/15%/.test(guardou.txt) && /R\$ 450,00 de R\$ 3\.000,00/.test(guardou.txt), 'e a barra do desejo anda (15%)');
+  await p.click('.desejo[data-desejo="dC"] [data-incluir]');
+  await p.evaluate(() => { document.getElementById('valorGuardarDesejo').value = 'R$ 100,00'; document.getElementById('contaGuardarDesejo').value = 'PicPay';
+    document.getElementById('caixinhaGuardarDesejo').value = 'Tesouro Direto'; previaGuardarDesejo(); confirmarGuardarDesejo(); });
+  await p.click('.desejo[data-desejo="dC"] [data-incluir]');
+  const lembra = await p.evaluate(() => ({ conta: document.getElementById('contaGuardarDesejo').value, cx: document.getElementById('caixinhaGuardarDesejo').value,
+    n: investimentos.filter(i => i.desejoId === 'dC').length }));
+  t.ok(lembra.n === 2 && lembra.conta === 'PicPay' && lembra.cx === 'Tesouro Direto', 'da próxima vez, a janela já vem com a última conta e caixinha usadas nesse desejo');
+  await p.evaluate(() => fecharModal('modalGuardarDesejo'));
   await p.click('.desejo[data-desejo="dC"] [data-editar-desejo]');
   t.ok(await p.evaluate(() => !document.getElementById('modalDesejo').classList.contains('escondido') && document.getElementById('nomeDesejo').value === 'Celular novo'
     && !document.getElementById('btnExcluirDesejo')), 'o lápis abre a edição (o excluir agora mora na lixeira do card)');
@@ -145,6 +179,79 @@ iniciar('26 · ajustes de observação, metas e desejos', async t => {
   await p.click('.desejo[data-desejo="dC"] [data-excluir-desejo]');
   t.ok(await p.evaluate(() => !desejos.some(d => d.id === 'dC') && investimentos.filter(i => i.tipoAtivo === 'Tesouro Direto' || i.tipoAtivo === 'Poupança').length === 4 && !investimentos.some(i => i.desejoId === 'dC')),
     'a lixeira exclui o desejo (com confirmação) e o dinheiro guardado continua nos investimentos');
+
+  t.secao('10 · LOCAL: LUGARES PERTO, DO MAIS PERTO PRO MAIS LONGE');
+  const ctx = p.context();
+  await ctx.grantPermissions(['geolocation']);
+  await ctx.setGeolocation({ latitude: -23.561414, longitude: -46.655881, accuracy: 10 });
+  const fora = [];
+  p.on('request', r => { if (/^https?:\/\//.test(r.url()) && !r.url().startsWith(t.BASE)) fora.push(r.method() + ' ' + r.url()); });
+  let consulta = '';
+  let lugares = [
+    { type: 'node', lat: -23.5620, lon: -46.6563, tags: { name: 'Farmácia Modelo', amenity: 'pharmacy' } },
+    { type: 'node', lat: -23.5617, lon: -46.6559, tags: { name: 'Padaria Exemplo', shop: 'bakery' } },
+    { type: 'way', center: { lat: -23.5615, lon: -46.65585 }, tags: { name: 'Café da Esquina', amenity: 'cafe' } },
+    { type: 'node', lat: -23.56145, lon: -46.65595, tags: { name: 'Café da Esquina', amenity: 'cafe' } },
+    { type: 'node', lat: -23.5650, lon: -46.6600, tags: { name: 'Loja Longe', shop: 'clothes' } }
+  ];
+  await p.route('https://overpass-api.de/**', r => { consulta = decodeURIComponent((r.request().postData() || '').replace(/^data=/, ''));
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: lugares }) }); });
+  await p.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: '', display_name: 'Rua Exemplo, 100, Bairro Exemplo' }) }));
+  await p.evaluate(() => { uiPrefs.buscarNomeLocal = true; salvarUiPrefs(); abrirModalObs(); });
+  await p.click('#btnMarcarLocal');
+  await p.waitForFunction(() => document.querySelector('#infoLocalObs .lugares-perto'), null, { timeout: 10000 });
+  const lista = await p.evaluate(() => [...document.querySelectorAll('#infoLocalObs .lugar-perto')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
+  t.ok(lista.join('|') === 'Café da Esquina café · 10 m|Padaria Exemplo padaria · 30 m|Farmácia Modelo farmácia · 80 m',
+    'mostra os lugares em volta, do mais perto pro mais longe, com o tipo e a distância: ' + lista.join(' / '));
+  t.ok(!lista.some(l => /Loja Longe/.test(l)) && lista.filter(l => /Café da Esquina/.test(l)).length === 1, 'o que passa de 100 m fica de fora, e o mesmo nome aparece uma vez só');
+  t.ok(/around:100,-23\.561414,-46\.655881/.test(consulta) && /\["shop"\]/.test(consulta) && /\["amenity"\]/.test(consulta) && /\["name"\]/.test(consulta),
+    'a busca pede ao OpenStreetMap os estabelecimentos com nome num raio de 100 m');
+  t.ok(fora.length === 1 && fora[0] === 'POST https://overpass-api.de/api/interpreter', 'achando lugares, nem pergunta a rua: uma conexão só, pro OpenStreetMap');
+  await p.click('#infoLocalObs [data-lugar="1"]');
+  const escolhido = await p.evaluate(() => ({ nome: localForm.nome, etiqueta: __texto('#infoLocalObs'), lista: !!document.querySelector('#infoLocalObs .lugares-perto') }));
+  t.ok(escolhido.nome === 'Padaria Exemplo' && escolhido.etiqueta === '📍 Padaria Exemplo ✕' && !escolhido.lista, 'tocou na padaria: a etiqueta vira "Padaria Exemplo" e a lista fecha');
+  await p.click('#btnMarcarLocal');
+  t.ok(await p.evaluate(() => /trocar o lugar/.test(__texto('#infoLocalObs'))), 'tocando no alfinete de novo, dá pra trocar o lugar escolhido');
+  await p.evaluate(() => salvarObsModal());
+  // salva com o nome escolhido (o caminho de salvar o local já é testado na 25)
+  await p.evaluate(() => { __lancar({ descricao: 'Pão e café', valor: 18, conta: 'PicPay', forma: 'Débito' }); });
+  t.ok(await p.evaluate(() => { const l = lancamentos.find(x => x.descricao === 'Pão e café'); return !!(l && l.local && l.local.nome === 'Padaria Exemplo'); }),
+    'o lançamento é salvo com o nome do lugar escolhido');
+  // "nenhum destes": cai na rua
+  fora.length = 0;
+  await p.evaluate(() => abrirModalObs());
+  await p.click('#btnMarcarLocal');
+  await p.waitForFunction(() => document.querySelector('#infoLocalObs .nenhum-lugar'), null, { timeout: 10000 });
+  await p.click('#infoLocalObs .nenhum-lugar');
+  await p.waitForFunction(() => localForm && localForm.nome, null, { timeout: 10000 });
+  t.ok(await p.evaluate(() => localForm.nome === 'Rua Exemplo, 100' && !document.querySelector('#infoLocalObs .lugares-perto')), '"nenhum destes" usa o nome da rua');
+  await p.click('#infoLocalObs .tirar-local');
+  // nenhum lugar em volta: a rua, como antes
+  lugares = [];
+  fora.length = 0;
+  await p.click('#btnMarcarLocal');
+  await p.waitForFunction(() => localForm && localForm.nome, null, { timeout: 10000 });
+  t.ok(await p.evaluate(() => localForm.nome === 'Rua Exemplo, 100' && !document.querySelector('#infoLocalObs .lugares-perto')),
+    'sem nenhum estabelecimento cadastrado em 100 m, fica a rua, como antes');
+  t.ok(fora.length === 2 && /overpass-api\.de/.test(fora[0]) && /nominatim\.openstreetmap\.org\/reverse/.test(fora[1]), '(primeiro os lugares, depois a rua)');
+  // serviço fora do ar: a rua também
+  await p.unroute('https://overpass-api.de/**');
+  await p.route('https://overpass-api.de/**', r => r.fulfill({ status: 504, body: '' }));
+  await p.click('#infoLocalObs .tirar-local');
+  await p.click('#btnMarcarLocal');
+  await p.waitForFunction(() => localForm && localForm.nome, null, { timeout: 10000 });
+  t.ok(await p.evaluate(() => localForm.nome === 'Rua Exemplo, 100'), 'se a busca dos lugares falhar (serviço fora), também fica a rua');
+  await p.evaluate(() => { fecharModal('modalObs'); uiPrefs.buscarNomeLocal = false; salvarUiPrefs(); });
+  // desligada: nada
+  fora.length = 0;
+  await p.evaluate(() => abrirModalObs());
+  await p.click('#infoLocalObs .tirar-local').catch(() => {});
+  await p.click('#btnMarcarLocal');
+  await p.waitForFunction(() => localForm, null, { timeout: 10000 });
+  await p.waitForTimeout(300);
+  t.ok(fora.length === 0 && await p.evaluate(() => !localForm.nome && !document.querySelector('#infoLocalObs .lugares-perto')),
+    'com a busca desligada (o padrão), nada sai do aparelho: fica só a coordenada');
+  await p.evaluate(() => fecharModal('modalObs'));
 
   t.secao('7 · "MEUS INVESTIMENTOS" ABRE E FECHA');
   const meus = await p.evaluate(() => ({ aberto: !document.getElementById('corpo-meusInvestimentos').classList.contains('escondido'),

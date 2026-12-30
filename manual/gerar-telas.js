@@ -838,6 +838,20 @@ fs.mkdirSync(OUT, { recursive: true });
   await tiro('local_ficha', '#modalDetalheCobranca .modal-content');
   await page.evaluate(id=>{ fecharModal('modalDetalheCobranca'); lancamentos = lancamentos.filter(l => l.id !== id); salvarLocalStorage(); atualizarTudo(); }, idLocal);
 
+  // 41b) lugares perto: a lista (fictícia; a busca de verdade só com a chave ligada e internet)
+  await page.evaluate(()=>{
+    abrirModalObs();
+    document.getElementById('obsTemp').value = '';
+    localForm = { lat: -23.561414, lng: -46.655881, precisao: 10, em: new Date().toISOString() };
+    lugaresPerto = { alvo: localForm, aberta: true, lista: [
+      { nome: 'Café da Esquina', tipo: 'café', dist: 12 }, { nome: 'Padaria Exemplo', tipo: 'padaria', dist: 31 },
+      { nome: 'Farmácia Modelo', tipo: 'farmácia', dist: 58 }, { nome: 'Mercadinho do Bairro', tipo: 'supermercado', dist: 86 } ] };
+    renderizarLocalDoModalObs(); atualizarLinkObs();
+  });
+  await page.waitForTimeout(300);
+  await tiro('local_lugares', '#modalObs .modal-content');
+  await page.evaluate(()=>{ localForm = null; renderizarLocalDoModalObs(); fecharModal('modalObs'); });
+
   // 42) a chave da busca de nome, em Ajustes → Preferências
   await abrir('Ajustes');
   await page.evaluate(()=>{ ['preferencias', 'localPref'].forEach(n => { uiPrefs['secao_' + n] = true; aplicarSecao(n); }); salvarUiPrefs();
@@ -888,7 +902,7 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.evaluate(()=>{ fecharModal('modalQuadradinho'); document.querySelector('[data-card="desejos"]').scrollIntoView({ block: 'start' }); });
   await page.waitForTimeout(500);
   await tiro('desejos', '[data-card="desejos"]');
-  await page.evaluate(()=>{ abrirGuardarDesejo(desejos[0].id, 'R$ 300,00'); previaGuardarDesejo(); });
+  await page.evaluate(()=>{ abrirGuardarDesejo(desejos[0].id, 'R$ 300,00'); previaGuardarDesejo(); document.activeElement.blur(); });
   await page.waitForTimeout(300);
   await tiro('desejo_guardar', '#modalGuardarDesejo .modal-content');
   await page.evaluate(()=>fecharModal('modalGuardarDesejo'));
